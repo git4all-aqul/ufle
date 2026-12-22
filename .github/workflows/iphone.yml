@@ -1,0 +1,32 @@
+name: iPhone
+# Mac dakikaları hızlı tükendiği için elle başlatılır: Actions > iPhone > Run workflow
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run sync -- ios
+      - name: İmzasız derle (imzayı Sideloadly atar)
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -n 80
+      - name: IPA paketle
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry Ufle.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: ufle-iphone, path: Ufle.ipa, if-no-files-found: error }

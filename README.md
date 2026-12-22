@@ -1,2 +1,31 @@
-# ufle
-ufle bakalım
+# Üfle
+
+Yan flüt için seni dinleyen çalışma arkadaşı: https://git4all-aqul.github.io/ufle/
+
+Uygulama saf JavaScript ve reponun kökünde durur. `main`'e gönderilen her değişiklik bu adreste yayınlanır.
+
+## Klasörler
+- Kök, `fonts/`, `flute/`: uygulamanın kendisi
+- `test/`: testler
+- `ios/`, `android/`: telefona kurulan uygulama projeleri (Capacitor)
+- `scripts/www.js`: uygulama dosyalarını iPhone ve Android derlemesi için `www/` klasörüne toplar
+
+## Bilgisayarda denemek
+Kurulum gerekmez, Node 22 yeter.
+```
+npm test
+npm run dev
+```
+Sonra http://localhost:5173 adresini aç.
+
+## iPhone projesi
+Mac ve Xcode 26 ile:
+```
+npm install
+npm run sync -- ios
+npx cap open ios
+```
+Mac olmadan: Actions > iPhone > Run workflow. Çıkan `Ufle.ipa` imzasızdır, telefona kurmadan önce imzalanması gerekir.
+
+## Kaynaklar
+Flüt kayıtları: [tonejs-instruments](https://github.com/Makefully-Studios/tonejs-instruments), CC BY 3.0, kısaltılarak. Yazı tiplerinin lisansları `fonts/` içinde.

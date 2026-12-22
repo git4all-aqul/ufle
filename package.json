@@ -1,9 +1,20 @@
 {
   "name": "ufle",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "node dev-server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "www": "node scripts/www.js",
+    "sync": "npm run www && cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/ios": "^8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1"
   }
 }

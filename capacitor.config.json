@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.git4allaqul.ufle",
+  "appName": "Üfle",
+  "webDir": "www",
+  "backgroundColor": "#141a38",
+  "plugins": { "SystemBars": { "style": "DARK" } }
+}
