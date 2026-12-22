@@ -1,5 +1,6 @@
 // Mikrofonu açar, her karede perdeyi ölçüp onFrame'e verir.
 import { detectPitch, bufferNeeded } from './pitch.js';
+import { loudness } from './listener.js';
 
 let audio = null;
 export const mic = { onFrame: () => {}, onStop: () => {}, get on() { return !!audio; }, get ctx() { return audio?.ctx; }, start, stop };
@@ -68,7 +69,5 @@ function frame(now) {
     for (let k = 0; k < step; k++) s += raw[from + i * step + k];
     buf[i] = s / step;
   }
-  let e = 0;
-  for (let i = buf.length - 512; i < buf.length; i++) e += buf[i] * buf[i];
-  mic.onFrame({ ...detectPitch(buf, rate), level: Math.sqrt(e / 512) }, now);
+  mic.onFrame({ ...detectPitch(buf, rate), ...loudness(buf, rate) }, now);
 }
