@@ -95,10 +95,32 @@ export const TILES = {
   av: svg(64, 64, `<path d="M0 0h64v64H0z" fill="${C.red}"/><g transform="rotate(-9 32 50)"><path d="M-8 38h80v40H-8z" fill="${C.cream}"/>
     <path d="M4 38v34M17 38v34M30 38v34M43 38v34M56 38v34" stroke="${C.ink}" stroke-width="1.500"/><path d="M0 38h8v17H0zM13 38h8v17h-8zM39 38h8v17h-8zM52 38h8v17h-8z" fill="${C.ink}"/></g>
     <ellipse cx="30" cy="25" rx="7.500" ry="5.500" transform="rotate(-20 30 25)" fill="${C.ink}"/><path d="M36.500 23V5l9 7" stroke="${C.ink}" stroke-width="3" fill="none"/>`),
+  // Parmaklar: flüt gövdesi ve perdeler
+  parmak: svg(64, 64, `<path d="M0 0h64v64H0z" fill="${C.plum}"/><g transform="rotate(-24 32 32)"><path d="M-14 21h92v22h-92z" fill="#c8d0e4"/><path d="M-14 23h92v4h-92z" fill="#fff"/><path d="M-14 38h92v5h-92z" fill="#97a3c9"/>
+    <circle cx="10" cy="32" r="8.500" fill="${C.brass}"/><circle cx="32" cy="32" r="8.500" fill="${C.brass}"/><circle cx="54" cy="32" r="8.500" fill="${C.ink}"/></g>`),
   // Ezgi: plak
   ezgi: svg(64, 64, `<path d="M0 0h64v64H0z" fill="${C.brass}"/><circle cx="29" cy="35" r="24" fill="${C.ink}"/><circle cx="29" cy="35" r="18" fill="none" stroke="#39406a" stroke-width="1.500"/><circle cx="29" cy="35" r="13.500" fill="none" stroke="#39406a" stroke-width="1.500"/>
     <circle cx="29" cy="35" r="9" fill="${C.red}"/><circle cx="29" cy="35" r="2" fill="${C.cream}"/><path d="M57 5v24l-12 14" stroke="${C.cream}" stroke-width="4" fill="none"/><circle cx="57" cy="7" r="5" fill="${C.teal}"/>`),
 };
+
+/** Parmaklar: flüt çalanın gözünden, ağızlık solda. on: fingering.js'teki basılan perdeler. 390x210 */
+export function fluteChart(on) {
+  const tone = (id) => `fill="${on.has(id) ? C.brass : C.ink}" stroke="${on.has(id) ? C.brass : C.cream}" stroke-width="1.500"`;
+  const cup = (id, x) => `<circle cx="${x}" cy="98" r="16.500" ${tone(id)}/>${on.has(id) ? `<circle cx="${x}" cy="98" r="9" fill="#e0a647"/>` : ''}`;
+  const trill = (id, x) => `<path d="M${x - 2} 72h4v18h-4z" fill="#8a96bd"/><rect x="${x - 8}" y="46" width="16" height="28" rx="8" ${tone(id)}/>`;
+  const lever = (id, x, w, r = 0) => `<path d="M${x + w / 2 - 3} 118h6v18h-6z" fill="#8a96bd"/><rect x="${x}" y="131" width="${w}" height="28" rx="10" transform="rotate(${r} ${x + w / 2} 145)" ${tone(id)}/>`;
+  const word = (x, y, s, lit) => `<text x="${x}" y="${y}" style="font-size:14px" fill="${lit ? C.brass : '#adb8d9'}">${s}</text>`;
+  return svg(390, 210, `
+    <path d="M-6 75H292v46H-6z" fill="#c8d0e4"/><path d="M292 77H396v42H292z" fill="#c8d0e4"/>
+    <path d="M-6 79H292v6H-6zM292 81H396v6H292z" fill="#fff"/><path d="M-6 113H292v8H-6zM292 112H396v7H292z" fill="#97a3c9"/>
+    <path d="M287 72h10v52h-10zM42 72h8v52h-8z" fill="#8a96bd"/>
+    <path d="M-10 71Q14 64 34 75q6 22-4 42-18 11-40 5z" fill="#97a3c9"/><path d="M-10 67Q14 60 32 71q4 18-4 34-16 9-38 5z" fill="#e6ebf6"/><ellipse cx="9" cy="88" rx="11" ry="7.500" fill="${C.ink}"/>
+    ${trill('D', 214)}${trill('D#', 249)}
+    ${lever('T', 66, 52, -3)}${lever('G#', 148, 36, 4)}${lever('Eb', 298, 28, -3)}${lever('C#', 329, 27)}${lever('C', 359, 27, 3)}
+    ${cup('L1', 73)}${cup('L2', 112)}${cup('L3', 148)}${cup('R1', 196)}${cup('R2', 231)}${cup('R3', 266)}
+    ${word(111, 30, 'Sol el')}${word(231, 30, 'Sağ el')}
+    ${word(92, 180, 'baş parmak', on.has('T'))}${word(92, 197, '(arkada)', on.has('T'))}${word(166, 180, 'serçe', on.has('G#'))}${word(342, 180, 'serçe', on.has('Eb') || on.has('C#'))}`);
+}
 
 /** Ezgilerin plak kapakları, 100x100. Valse: yağmurlu pencere, gökkuşağı, piyano */
 export const COVERS = {

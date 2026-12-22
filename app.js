@@ -4,7 +4,8 @@ import { NoteListener } from './listener.js';
 import { Tracker, advice } from './tracker.js';
 import { noteName, fullName, midiToHz, register, octave, FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
 import { drawStaff } from './staff.js';
-import { clubScene, TILES, COVERS, MIC } from './art.js';
+import { pressed, fingers } from './fingering.js';
+import { clubScene, fluteChart, TILES, COVERS, MIC } from './art.js';
 import { TUNES, LEVELS, pickNotes } from './tunes.js';
 
 const $ = (id) => document.getElementById(id);
@@ -16,7 +17,7 @@ const full = (m) => `${register(m)} ${noteName(m)}`;
 
 /* ---------- kayıtlar ---------- */
 const KEY = 'ufle.v1';
-const store = { target: 71, a4: 440, debug: false, level: 0, takes: [], days: {}, hunt: {}, tunes: {}, songs: {}, lens: {}, hat: true };
+const store = { target: 71, a4: 440, debug: false, level: 0, takes: [], days: {}, hunt: {}, tunes: {}, songs: {}, lens: {}, hat: true, finger: 71 };
 try { Object.assign(store, JSON.parse(localStorage.getItem(KEY))); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -46,8 +47,8 @@ function paintScene() {
 
 /* ---------- ekranlar ---------- */
 const listener = new NoteListener(store.a4);
-const TITLES = { dinle: 'Dinle', uzun: 'Uzun ses', av: 'Nota avı', ezgi: 'Ezgi' };
-const views = { dinle: { enter: dEnter, frame: dFrame }, uzun: { enter: uEnter, frame: uFrame, leave: () => tracker.finish() }, av: { enter: aEnter, frame: aFrame, leave: () => clearTimeout(hunt?.timer) }, ezgi: { enter: eEnter, frame: eFrame, leave: eSilence } };
+const TITLES = { dinle: 'Dinle', uzun: 'Uzun ses', av: 'Nota avı', parmak: 'Parmaklar', ezgi: 'Ezgi' };
+const views = { dinle: { enter: dEnter, frame: dFrame }, uzun: { enter: uEnter, frame: uFrame, leave: () => tracker.finish() }, av: { enter: aEnter, frame: aFrame, leave: () => clearTimeout(hunt?.timer) }, parmak: { enter: pEnter, leave: stopNotes }, ezgi: { enter: eEnter, frame: eFrame, leave: eSilence } };
 let view = null;
 
 async function route() {
@@ -60,7 +61,11 @@ async function route() {
   if (!view) { mic.stop(); paintHome(); return; }
   text('title', TITLES[view]);
   views[view].enter();
-  await listen();
+  if (view !== 'parmak') return listen();
+  // Burada dinlemez, yalnızca gösterir ve çalar
+  $('notice').hidden = true;
+  $(view).hidden = false;
+  $('ear').style.setProperty('--on', 0);
 }
 
 async function listen() {
@@ -284,6 +289,26 @@ function aFrame(r, _, t) {
   }, 650);
 }
 
+/* ---------- Parmaklar ---------- */
+let pReg = 5;
+function pEnter() {
+  loadFlute();
+  pReg = Math.min(6, octave(store.finger));
+  pShow(store.finger);
+}
+function pShow(m) {
+  store.finger = m; save();
+  const { left, right } = fingers(m);
+  $('pName').innerHTML = `${noteName(m)}<small>${octave(m)}</small>`;
+  drawStaff($('pStaff'), [{ m, plain: true }], 1);
+  $('pFlute').innerHTML = fluteChart(pressed(m));
+  text('pLeft', left.join(', ') || 'boş');
+  text('pRight', right.join(', ') || 'boş');
+  pills('pRegs', REGS, pReg, (r) => { const to = m + (r - pReg) * 12; pReg = r; pTap(to); });
+  pianoKeys('pKeys', pReg, pTap, m);
+}
+function pTap(m) { pShow(m); playNotes([{ m, ms: 900 }], store.a4, () => {}, () => {}, 0.01); }
+
 /* ---------- Ezgi ---------- */
 let tune = null, step = 0, tuneT = 0, teaching = false;
 const song = () => (store.songs[tune.id] ??= []);
@@ -341,6 +366,20 @@ function eSetMode(tap) {
   if (tap) { mic.stop(); $('ear').style.setProperty('--on', 0); ePads(); } else listen();
   eShow();
 }
+const REGS = [[4, 'Kalın'], [5, 'Orta'], [6, 'İnce']];
+/** Do'dan Do'ya bir oktav piyano tuşu */
+function pianoKeys(id, oct, tap, sel) {
+  $(id).replaceChildren(...Array.from({ length: 13 }, (_, k) => {
+    const b = document.createElement('button'), m = (oct + 1) * 12 + k, black = [1, 3, 6, 8, 10].includes(k);
+    b.className = black ? 'bk' : 'wk';
+    if (black) b.style.left = `${({ 1: 1, 3: 2, 6: 4, 8: 5, 10: 6 })[k] * 12.5}%`;
+    b.textContent = noteName(m);
+    b.setAttribute('aria-label', full(m));
+    if (sel !== undefined) b.setAttribute('aria-pressed', m === sel);
+    b.onclick = () => tap(m);
+    return b;
+  }));
+}
 const durIcon = (b) => `<svg viewBox="0 0 26 34"><ellipse cx="10" cy="26" rx="5.500" ry="4" transform="rotate(-20 10 26)" ${b < 2 ? 'class="f"' : ''}/><path d="M15 24V5${b < 1 ? 'q2 7 7 10' : ''}"/>${b === 1.5 || b === 3 ? '<circle cx="21" cy="26" r="1.600" class="f"/>' : ''}</svg>`;
 function ePads() {
   pills('eDurs', DURS.map(([b, n]) => [b, n, durIcon(b)]), dur, (b) => {
@@ -348,17 +387,8 @@ function ePads() {
     if (sel >= 0) { lens()[sel] = b * BEAT; save(); eShow(); }
     ePads();
   });
-  pills('eRegs', [[4, 'Kalın'], [5, 'Orta'], [6, 'İnce']], reg, (r) => { reg = r; ePads(); });
-  const base = (reg + 1) * 12;
-  $('eKeys').replaceChildren(...Array.from({ length: 13 }, (_, k) => {
-    const b = document.createElement('button'), m = base + k, black = [1, 3, 6, 8, 10].includes(k);
-    b.className = black ? 'bk' : 'wk';
-    if (black) b.style.left = `${({ 1: 1, 3: 2, 6: 4, 8: 5, 10: 6 })[k] * 12.5}%`;
-    b.textContent = noteName(m);
-    b.setAttribute('aria-label', full(m));
-    b.onclick = () => { eSilence(); eInsert(m, dur * BEAT); playNotes([{ m, ms: Math.min(700, dur * BEAT) }], store.a4, () => {}, () => {}, 0.01); };
-    return b;
-  }));
+  pills('eRegs', REGS, reg, (r) => { reg = r; ePads(); });
+  pianoKeys('eKeys', reg, (m) => { eSilence(); eInsert(m, dur * BEAT); playNotes([{ m, ms: Math.min(700, dur * BEAT) }], store.a4, () => {}, () => {}, 0.01); });
 }
 function eInsert(m, ms) {
   song().splice(sel + 1, 0, m);
@@ -491,7 +521,7 @@ $('eHear').onclick = () => {
 $('hat').checked = store.hat;
 $('hat').onchange = (e) => { store.hat = e.target.checked; save(); paintScene(); };
 addEventListener('hashchange', route);
-document.addEventListener('visibilitychange', () => { if (document.hidden) editing() ? eSilence() : pause(); else if (!view) paintHome(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) view === 'parmak' ? stopNotes() : editing() ? eSilence() : pause(); else if (!view) paintHome(); });
 new ResizeObserver(drawRibbon).observe(cv);
 
 for (const el of document.querySelectorAll('[data-tile]')) el.innerHTML = TILES[el.dataset.tile];
