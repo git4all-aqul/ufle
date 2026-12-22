@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node dev-server.js",
     "test": "node --test",
+    "cizim": "node cizim/uret.js",
     "www": "node scripts/www.js",
     "sync": "npm run www && cap sync"
   },

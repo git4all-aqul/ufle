@@ -5,7 +5,7 @@ import { Tracker, advice } from './tracker.js';
 import { noteName, fullName, midiToHz, register, octave, FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
 import { drawStaff } from './staff.js';
 import { pressed, fingers } from './fingering.js';
-import { clubScene, fluteChart, TILES, COVERS, MIC } from './art.js';
+import { clubScene, fluteChart, COVERS, MIC } from './art.js';
 import { TUNES, LEVELS, pickNotes } from './tunes.js';
 
 const $ = (id) => document.getElementById(id);
@@ -27,10 +27,6 @@ const bestOf = (note) => store.takes.reduce((m, t) => (t.note === note && t.ms >
 function paintHome() {
   const ms = store.days[dayKey()] ?? 0, min = Math.floor(ms / 60000);
   text('today', ms < 1000 ? 'Flütünü al, bir ses ver.' : min < 1 ? `Bugün ${Math.round(ms / 1000)} saniye üfledin.` : `Bugün ${min} dakika üfledin.`);
-  const best = store.takes.reduce((m, t) => Math.max(m, t.ms), 0);
-  text('infoUzun', best ? `En uzunun ${num(best / 1000, 1)} saniye` : 'Tek nefeste ne kadar tutarsın?');
-  const h = store.hunt[store.level];
-  text('infoAv', h ? `${LEVELS[store.level].name} seviyede en iyin 10'da ${h}` : 'Gördüğün notayı çal');
   paintScene();
 }
 
@@ -120,12 +116,15 @@ function dEnter() {
   text('dName', ''); text('dHz', '');
   $('dinle').classList.add('idle');
   $('dName').parentElement.classList.add('quiet');
+  $('dName').parentElement.classList.remove('good');
   $('dTuner').firstChild.style.opacity = 0;
   say('dSay', 'Bir ses ver');
   drawStaff($('dStaff'), []);
 }
 function dFrame(r, _, t) {
-  $('dName').parentElement.classList.toggle('quiet', r.note === null);
+  const disc = $('dName').parentElement.classList;
+  disc.toggle('quiet', r.note === null);
+  if (r.note === null) disc.remove('good');
   const dot = $('dTuner').firstChild;
   if (r.note === null) { dot.style.opacity = 0; if (trail.length) say('dSay', ''); return; }
   if (r.played) {
@@ -143,6 +142,7 @@ function dFrame(r, _, t) {
   dot.style.opacity = 1;
   dot.style.left = `${50 + Math.max(-48, Math.min(48, smooth))}%`;
   dot.className = ok ? 'ok' : '';
+  disc.toggle('good', ok);
   say('dSay', ok ? 'Tam yerinde' : smooth < 0 ? 'Biraz pes' : 'Biraz tiz', ok ? 'good' : 'off');
 }
 
@@ -159,7 +159,8 @@ function setTarget(m) {
   text('uName', noteName(m)); text('uReg', register(m)); text('uSecs', '0,0');
   say('uSay', 'Derin nefes al ve üfle');
   const best = bestOf(m);
-  text('uTip', best ? `Bu notada en uzunun ${num(best / 1000, 1)} saniye.` : '');
+  const all = store.takes.reduce((a, t) => Math.max(a, t.ms), 0);
+  text('uTip', best ? `Bu notada en uzunun ${num(best / 1000, 1)} saniye.` : all ? `En uzun nefesin ${num(all / 1000, 1)} saniye.` : '');
   $('prev').disabled = m <= FLUTE_LOW;
   $('next').disabled = m >= FLUTE_HIGH;
   drawRibbon();
@@ -201,7 +202,7 @@ function drawRibbon() {
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, w, h);
   const y = (c) => h / 2 - (Math.max(-RANGE, Math.min(RANGE, c)) / RANGE) * (h / 2 - 8);
-  g.fillStyle = '#232b58';
+  g.fillStyle = '#132557';
   g.fillRect(0, y(GOOD), w, y(-GOOD) - y(GOOD));
   const pts = shown?.points;
   if (!pts || pts.length < 2) return;
@@ -211,7 +212,7 @@ function drawRibbon() {
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1], b = pts[i];
     if (b.t - a.t > 80) continue;
-    g.strokeStyle = Math.abs(b.cents) <= GOOD ? '#ffca6e' : '#ff9a7b';
+    g.strokeStyle = Math.abs(b.cents) <= GOOD ? '#f2ac3c' : '#ff9a80';
     g.lineWidth = 1.5 + 3.5 * Math.sqrt(b.rms / peak);
     g.beginPath(); g.moveTo(x(a.t), y(a.cents)); g.lineTo(x(b.t), y(b.cents)); g.stroke();
   }
@@ -252,6 +253,8 @@ function aEnter() {
   clearTimeout(hunt?.timer);
   hunt = { notes: pickNotes(LEVELS[store.level].notes, 10), i: 0, marks: [], from: null, hinted: false, wait: false };
   $('aAgain').hidden = true;
+  const top = store.hunt[store.level];
+  text('aBest', top ? `Bu seviyede en iyin 10'da ${top}` : '');
   $('aDots').hidden = false;
   listener.reset();
   aShow();
@@ -524,7 +527,6 @@ addEventListener('hashchange', route);
 document.addEventListener('visibilitychange', () => { if (document.hidden) view === 'parmak' ? stopNotes() : editing() ? eSilence() : pause(); else if (!view) paintHome(); });
 new ResizeObserver(drawRibbon).observe(cv);
 
-for (const el of document.querySelectorAll('[data-tile]')) el.innerHTML = TILES[el.dataset.tile];
 $('dIdle').innerHTML = MIC;
 setA4(store.a4);
 setDebug(store.debug);
