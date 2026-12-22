@@ -9,8 +9,8 @@
 /* Afiş: çivit mavisi zemin, krem kâğıt, kırmızı ve hardal. --r-* yalnızca çizimlerin renkleri */
 :root {
   --bg: #1b3479; --well: #132557; --line: #6d83c0; --text: #f7ebce; --dim: #c5cbdd; --good: #f2ac3c; --off: #ff9f88; --now: #f2ac3c;
-  --card: #f3e3bd; --accent: #c0301f; --onAccent: #fff6e0; --gold: #f2ac3c; --ink: #17142a;
-  --r-leke: #f3e0b4; --r-murekkep: #17142a; --r-sac: #1d1730; --r-sacIsik: #5d5285; --r-ten: #f5c6a2; --r-golge: #dc8a70; --r-dudak: #a31f2a;
+  --card: #efdcb2; --accent: #bd2b21; --kagit: url(img/kagit.png) 0 0 / 200px; --onAccent: #fff6e0; --gold: #f2ac3c; --ink: #17142a;
+  --r-leke: #efdcb2; --r-murekkep: #17142a; --r-sac: #1d1730; --r-sacIsik: #5d5285; --r-ten: #f5c6a2; --r-golge: #dc8a70; --r-dudak: #a31f2a;
   --r-kirmizi: #d23a28; --r-kirmiziK: #a0251f; --r-kirmiziC: #7d1a1a; --r-mercan: #ec7350; --r-altin: #f0a733; --r-altinK: #c27a17; --r-lila: #9fbbe2; --r-deniz: #2a9486; --r-krem: #fff4da;
   --r-yun: #2a9486; --r-yunK: #1b6b66; --r-mont: #231f3a; --r-montA: #393260; --r-montC: #7d75ab; --r-cizgiTen: #b9644f; --r-cam: #3f4a80; --r-eldiven: #3a3358; --r-eldivenC: #f0a733;
   --r-gumus: #e3e8f3; --r-gumusK: #a3aecb; --r-gumusKK: #66739c; --r-parlak: #ffffff; --r-cizgi: var(--ink);
@@ -23,7 +23,7 @@
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 html, body { overscroll-behavior: none; }
-html { background: var(--bg); color: var(--text); font: 400 17px/1.4 Bric, system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
+html { background: var(--bg) var(--kagit); color: var(--text); font: 400 17px/1.4 Bric, system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
 button, input { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--good); outline-offset: 3px; }
@@ -35,7 +35,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round
 .round { width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--dim); font-size: 24px; }
 .round svg { width: 26px; height: 26px; }
 .round:disabled { opacity: .25; }
-.main { width: 100%; min-height: 58px; border-radius: 16px; background: var(--accent); color: var(--onAccent); font: 700 20px var(--serif); display: grid; place-items: center; text-decoration: none; }
+.main { width: 100%; min-height: 58px; border-radius: 16px; background: var(--accent) var(--kagit); color: var(--onAccent); font: 700 20px var(--serif); display: grid; place-items: center; text-decoration: none; }
 
 /* ---- ana sayfa ---- */
 h1, h2, h3, .big b, .note p, #today { font-family: var(--serif); }
@@ -48,7 +48,7 @@ h1 { font-size: 34px; font-weight: 800; letter-spacing: -.025em; }
 .art text { font-size: 14px; font-family: Bric, sans-serif; text-anchor: middle; stroke: none; }
 
 /* Haftanın özeti: dokununca takvim açılır */
-.sheet { position: relative; margin: 0 -20px calc(-20px - var(--bot)); padding: 18px 20px calc(var(--bot) + 20px); background: var(--card); border-radius: 26px 26px 0 0; }
+.sheet { position: relative; margin: 0 -20px calc(-20px - var(--bot)); padding: 18px 20px calc(var(--bot) + 20px); background: var(--card) var(--kagit); border-radius: 26px 26px 0 0; }
 #week { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 12px 10px; padding: 0 0 2px; color: inherit; text-decoration: none; }
 #today { font-size: 20px; font-weight: 700; letter-spacing: -.015em; }
 #today.sigdir { font-size: 17px; white-space: nowrap; }
@@ -62,8 +62,9 @@ h1 { font-size: 34px; font-weight: 800; letter-spacing: -.025em; }
 
 nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; margin-top: 14px; }
 nav a { color: inherit; text-decoration: none; text-align: center; font-size: clamp(13px, 3.8vw, 15.500px); line-height: 1.2; font-weight: 600; white-space: nowrap; }
-nav i { display: block; width: min(100%, 72px); margin: 0 auto 6px; }
-nav .hero { grid-column: 1 / -1; position: relative; text-align: left; background: var(--accent); color: var(--onAccent); border-radius: 20px; padding: 14px 20px 16px; }
+nav i { position: relative; display: block; width: min(100%, 72px); margin: 0 auto 6px; }
+nav i::after { content: ''; position: absolute; inset: 5%; border-radius: 48%; opacity: .32; background: url(img/gren.png) 0 0 / 96px; -webkit-mask: linear-gradient(155deg, transparent 30%, #000); mask: linear-gradient(155deg, transparent 30%, #000); }
+nav .hero { grid-column: 1 / -1; position: relative; text-align: left; background: var(--accent) var(--kagit); color: var(--onAccent); border-radius: 20px; padding: 14px 20px 16px; }
 .hero strong { display: block; font: 800 28px/1.2 var(--serif); letter-spacing: -.02em; }
 .hero span { font-size: 16px; font-weight: 500; }
 nav .hero i { position: absolute; right: 16px; top: 50%; width: 58px; margin: 0; transform: translateY(-50%); }
@@ -73,8 +74,8 @@ nav a:active, .main:active, #week:active { opacity: .8; }
 #back { margin-left: -14px; }
 h2 { font-size: 20px; font-weight: 600; }
 /* Büyük daire: her bölümde sesin yeri. Ses yerine oturunca altına döner */
-.disc { background: var(--card); border-radius: 50% 48% 52% 49% / 49% 52% 48% 51%; transition: background-color .3s, color .3s; }
-.disc.good, .disc:has(.nt.good) { background: var(--gold); color: var(--ink); }
+.disc { background: var(--card) var(--kagit); border-radius: 50% 48% 52% 49% / 49% 52% 48% 51%; transition: background-color .3s, color .3s; }
+.disc.good, .disc:has(.nt.good) { background-color: var(--gold); color: var(--ink); }
 #dinle .big.disc { width: min(76vw, 37vh, 320px); aspect-ratio: 1; margin: 2vh auto 0; display: grid; align-content: center; }
 .big.disc span { color: var(--dim); } .big.disc.good span { color: var(--ink); }
 #dinle .disc b { font-size: min(27vw, 13vh, 112px); }
@@ -147,7 +148,7 @@ h3 { font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -.02e
 #raw { text-align: center; font-size: 14px; color: var(--dim); font-variant-numeric: tabular-nums; padding-top: 10px; }
 
 dialog { width: 100%; max-width: 520px; max-height: 88dvh; margin: auto auto 0; border: 0; border-radius: 24px 24px 0 0; overflow-y: auto;
-  background: var(--card); padding: 12px 20px calc(var(--bot) + 20px); }
+  background: var(--card) var(--kagit); padding: 12px 20px calc(var(--bot) + 20px); }
 dialog::backdrop { background: rgb(12 20 50 / .7); }
 .close { min-height: 48px; color: var(--dim); }
 #grid h4 { font-size: 15px; font-weight: 400; color: var(--dim); margin: 10px 0 6px; }
@@ -204,7 +205,7 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 14px; text-align: center; }
 .stats div + div { border-left: 1.500px solid var(--well); }
 .stats dt { font-size: 14px; color: var(--dim); } .stats dd { margin: 0; font: 700 19px/1.3 var(--serif); letter-spacing: -.02em; }
-.cal { background: var(--card); border-radius: 20px; padding: 6px 10px 12px; }
+.cal { background: var(--card) var(--kagit); border-radius: 20px; padding: 6px 10px 12px; }
 .calHead { display: flex; align-items: center; justify-content: space-between; } .calHead h3 { font-size: 17px; margin: 0; letter-spacing: -.01em; }
 #calDays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px 0; justify-items: center; }
 #calDays span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; font-size: 15px; font-variant-numeric: tabular-nums; }
