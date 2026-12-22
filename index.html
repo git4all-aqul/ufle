@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#141a38">
+<meta name="theme-color" content="#1b3479">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Üfle">
 <title>Üfle</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg">
+<link rel="icon" href="icon-180.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -18,15 +18,17 @@
 
 <main id="home" class="screen">
   <header><h1>Üfle</h1><button id="settings" class="round" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 8h9m5 0h2M4 16h2m5 0h9"/><circle cx="15.5" cy="8" r="2.5"/><circle cx="8.5" cy="16" r="2.5"/></svg></button></header>
-  <div id="scene" role="img"></div>
-  <p id="today"></p>
+  <div id="scene" aria-hidden="true"></div>
+  <div class="sheet">
+  <a id="week" href="#takip"><strong id="today"></strong><span id="goalLeft"></span><ol id="days"></ol></a>
   <nav>
     <a class="hero" href="#dinle"><strong>Dinle</strong><span>Sen çal, ben notaya dökeyim</span></a>
-    <a href="#uzun"><i data-tile="uzun"></i><strong>Uzun ses</strong><span id="infoUzun"></span></a>
-    <a href="#av"><i data-tile="av"></i><strong>Nota avı</strong><span id="infoAv"></span></a>
-    <a href="#parmak"><i data-tile="parmak"></i><strong>Parmaklar</strong><span>Hangi nota nasıl basılır?</span></a>
-    <a href="#ezgi"><i data-tile="ezgi"></i><strong>Ezgi</strong><span id="infoEzgi">Parçanı nota nota çalış</span></a>
+    <a href="#uzun"><i data-tile="uzun"></i>Uzun ses</a>
+    <a href="#av"><i data-tile="av"></i>Nota avı</a>
+    <a href="#parmak"><i data-tile="parmak"></i>Parmaklar</a>
+    <a href="#ezgi"><i data-tile="ezgi"></i>Ezgi</a>
   </nav>
+  </div>
 </main>
 
 <main id="work" class="screen" hidden>
@@ -34,7 +36,7 @@
 
   <section id="dinle" class="view" hidden>
     <div id="dIdle" aria-hidden="true"></div>
-    <div class="big"><b id="dName"></b><span id="dHz"></span></div>
+    <div class="big disc"><b id="dName"></b><span id="dHz"></span></div>
     <div class="tuner" id="dTuner"><i></i></div>
     <p class="say" id="dSay" role="status"></p>
     <svg class="staff" id="dStaff" aria-hidden="true"></svg>
@@ -42,7 +44,7 @@
 
   <section id="uzun" class="view" hidden>
     <div class="pick"><button id="prev" class="round" aria-label="Bir önceki nota"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
-      <button id="uNote" class="big" aria-label="Nota seç"><b id="uName"></b><span id="uReg"></span></button>
+      <button id="uNote" class="big disc" aria-label="Nota seç"><b id="uName"></b><span id="uReg"></span></button>
       <button id="next" class="round" aria-label="Bir sonraki nota"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button></div>
     <p class="say" id="uSay" role="status"></p>
     <canvas id="ribbon" aria-hidden="true"></canvas>
@@ -52,9 +54,10 @@
 
   <section id="av" class="view" hidden>
     <div class="seg" id="levels"></div>
-    <svg class="staff one" id="aStaff" role="img"></svg>
+    <div class="disc"><svg class="staff one" id="aStaff" role="img"></svg></div>
     <p class="say" id="aSay" role="status"></p>
     <div class="dots" id="aDots" aria-hidden="true"></div>
+    <p class="best" id="aBest"></p>
     <button class="main" id="aAgain" hidden>Yeni tur</button>
   </section>
 
@@ -87,6 +90,16 @@
     </div>
   </section>
 
+  <section id="takip" class="view" hidden>
+    <div class="ring" id="tRing"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="52" pathLength="100" id="tArc"/></svg><p><b id="tMin"></b><span id="tOf"></span></p></div>
+    <p class="say" id="tSay"></p>
+    <dl class="stats"><div><dt>Art arda</dt><dd id="tStreak"></dd></div><div><dt id="tMonthName"></dt><dd id="tMonth"></dd></div><div><dt>Toplam</dt><dd id="tAll"></dd></div></dl>
+    <div class="cal"><div class="calHead"><button class="round" id="calPrev" aria-label="Önceki ay"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h3 id="calName"></h3><button class="round" id="calNext" aria-label="Sonraki ay"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button></div>
+      <div id="calDays"></div></div>
+    <div class="pref"><span>Günlük hedef<small>Flütten ses çıkan süre sayılır</small></span><button id="goalDown" class="round" aria-label="Azalt">−</button><output id="goal"></output><button id="goalUp" class="round" aria-label="Artır">+</button></div>
+    <a class="main" href="#dinle">Çalmaya başla</a>
+  </section>
+
   <div id="notice" hidden><p id="noticeText"></p><button class="main" id="retry">Dinlemeye başla</button></div>
   <p id="raw" hidden></p>
 </main>
@@ -101,7 +114,7 @@
   <div class="pref"><span>La akordu</span><button id="a4down" class="round" aria-label="Azalt">−</button><output id="a4"></output><button id="a4up" class="round" aria-label="Artır">+</button></div>
   <label class="pref"><span>Bere</span><input type="checkbox" id="hat"></label>
   <label class="pref"><span>Ölçüm bilgisini göster<small>Algılama tuhaf davranırsa işe yarar</small></span><input type="checkbox" id="debug"></label>
-  <p class="ver">Sürüm 13. Flüt sesi: <a href="https://github.com/Makefully-Studios/tonejs-instruments">tonejs-instruments</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, kısaltılarak.</p>
+  <p class="ver">Sürüm 16. Flüt sesi: <a href="https://github.com/Makefully-Studios/tonejs-instruments">tonejs-instruments</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, kısaltılarak.</p>
 </dialog>
 
 <script type="module" src="app.js"></script>

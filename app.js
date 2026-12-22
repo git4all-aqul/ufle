@@ -5,7 +5,9 @@ import { Tracker, advice } from './tracker.js';
 import { noteName, fullName, midiToHz, register, octave, FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
 import { drawStaff } from './staff.js';
 import { pressed, fingers } from './fingering.js';
-import { clubScene, fluteChart, TILES, COVERS, MIC } from './art.js';
+import { fluteChart, TILES, COVERS, MIC } from './art.js';
+import { afis } from './resim.js';
+import { HEDEFLER, gunAnahtari as dayKey, hafta, seri, ay, sure } from './takip.js';
 import { TUNES, LEVELS, pickNotes } from './tunes.js';
 
 const $ = (id) => document.getElementById(id);
@@ -17,38 +19,72 @@ const full = (m) => `${register(m)} ${noteName(m)}`;
 
 /* ---------- kayıtlar ---------- */
 const KEY = 'ufle.v1';
-const store = { target: 71, a4: 440, debug: false, level: 0, takes: [], days: {}, hunt: {}, tunes: {}, songs: {}, lens: {}, hat: true, finger: 71 };
+const store = { target: 71, a4: 440, debug: false, level: 0, takes: [], days: {}, hunt: {}, tunes: {}, songs: {}, lens: {}, hat: true, finger: 71, goal: 5 };
 try { Object.assign(store, JSON.parse(localStorage.getItem(KEY))); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
-const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const bestOf = (note) => store.takes.reduce((m, t) => (t.note === note && t.ms > m ? t.ms : m), 0);
 
 /* ---------- ana sayfa ---------- */
+const KISA = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
+const GUN = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
+const bugunMs = () => store.days[dayKey()] ?? 0;
+const kalan = () => Math.ceil(store.goal - bugunMs() / 60000); // hedefe kalan dakika
+const doluluk = (g) => (g.oran >= 1 ? 'hedef tamam' : g.on ? 'çalıştın' : g.gelecek ? '' : g.bugun ? 'bugün' : 'boş');
+
 function paintHome() {
-  const ms = store.days[dayKey()] ?? 0, min = Math.floor(ms / 60000);
-  text('today', ms < 1000 ? 'Flütünü al, bir ses ver.' : min < 1 ? `Bugün ${Math.round(ms / 1000)} saniye üfledin.` : `Bugün ${min} dakika üfledin.`);
-  const best = store.takes.reduce((m, t) => Math.max(m, t.ms), 0);
-  text('infoUzun', best ? `En uzunun ${num(best / 1000, 1)} saniye` : 'Tek nefeste ne kadar tutarsın?');
-  const h = store.hunt[store.level];
-  text('infoAv', h ? `${LEVELS[store.level].name} seviyede en iyin 10'da ${h}` : 'Gördüğün notayı çal');
-  paintScene();
+  const ms = bugunMs(), h = hafta(store.days, store.goal);
+  $('scene').innerHTML = afis(store.hat);
+  text('today', ms < 1000 ? 'Bugün bir ses ver' : `Bugün ${sure(ms)} çaldın`);
+  text('goalLeft', kalan() <= 0 ? 'Hedef tamam' : `Hedef ${store.goal} dk`);
+  $('days').replaceChildren(...h.map((g, i) => {
+    const li = document.createElement('li');
+    li.className = `${g.bugun ? 'bugun' : ''} ${g.gelecek ? 'gelecek' : ''} ${g.oran >= 1 ? 'tam' : ''}`;
+    li.style.setProperty('--p', g.on ? Math.max(0.12, g.oran) : 0);
+    li.textContent = KISA[i];
+    li.setAttribute('aria-label', `${GUN[i]} ${doluluk(g)}`);
+    return li;
+  }));
 }
 
-// Flütün yedi perdesi haftanın yedi günü: çalıştığın gün altına döner
-function paintScene() {
-  const now = new Date(), today = (now.getDay() + 6) % 7;
-  const keys = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'].map((label, i) => {
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - today + i);
-    return { label, on: (store.days[dayKey(d)] ?? 0) >= 1000, today: i === today };
-  });
-  $('scene').setAttribute('aria-label', `Bu hafta ${keys.filter((k) => k.on).length} gün çalıştın`);
-  $('scene').innerHTML = clubScene(keys, store.hat);
+/* ---------- Çalışma takibi ---------- */
+let calAt = null;
+function tEnter() {
+  const now = new Date();
+  calAt = new Date(now.getFullYear(), now.getMonth(), 1);
+  tShow();
 }
+function tShow() {
+  const ms = bugunMs(), left = kalan(), n = seri(store.days), now = new Date();
+  const p = Math.min(1, ms / (store.goal * 60000));
+  $('tArc').style.strokeDasharray = `${p * 100} 100`;
+  $('tArc').style.opacity = p ? 1 : 0;
+  $('tRing').classList.toggle('tam', p >= 1);
+  text('tMin', ms && ms < 60000 ? sure(ms) : String(Math.floor(ms / 60000)));
+  text('tOf', `/ ${store.goal} dakika`);
+  say('tSay', left <= 0 ? 'Bugünkü hedef tamam, eline sağlık!' : ms < 1000 ? (n ? `${n} günlük serin seni bekliyor` : 'Bir iki dakika bile yeter') : `Hedefe ${left} dakika kaldı`, left <= 0 ? 'good' : '');
+  text('tStreak', `${n} gün`);
+  text('tMonthName', 'Bu ay');
+  text('tMonth', `${ay(store.days, store.goal, now.getFullYear(), now.getMonth()).filter((g) => g?.on).length} gün`);
+  text('tAll', sure(Object.values(store.days).reduce((a, b) => a + b, 0)));
+  text('goal', `${store.goal} dk`);
+  const at = HEDEFLER.indexOf(store.goal);
+  $('goalDown').disabled = at === 0;
+  $('goalUp').disabled = at === HEDEFLER.length - 1;
+  text('calName', calAt.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }));
+  $('calNext').disabled = calAt.getFullYear() === now.getFullYear() && calAt.getMonth() === now.getMonth();
+  const kutu = (etiket, sinif, ad) => { const e = document.createElement('span'); e.textContent = etiket; e.className = sinif; if (ad) { e.setAttribute('role', 'img'); e.setAttribute('aria-label', ad); } return e; };
+  $('calDays').replaceChildren(...KISA.map((g) => kutu(g, 'ad')), ...ay(store.days, store.goal, calAt.getFullYear(), calAt.getMonth()).map((g) => {
+    if (!g) return kutu('', '');
+    const e = kutu(g.d.getDate(), `${g.oran >= 1 ? 'tam' : g.on ? 'az' : ''} ${g.bugun ? 'bugun' : ''} ${g.gelecek ? 'gelecek' : ''}`, `${g.d.getDate()} ${doluluk(g)}`);
+    return e;
+  }));
+}
+function setGoal(d) { store.goal = HEDEFLER[Math.max(0, Math.min(HEDEFLER.length - 1, HEDEFLER.indexOf(store.goal) + d))]; save(); tShow(); }
 
 /* ---------- ekranlar ---------- */
 const listener = new NoteListener(store.a4);
-const TITLES = { dinle: 'Dinle', uzun: 'Uzun ses', av: 'Nota avı', parmak: 'Parmaklar', ezgi: 'Ezgi' };
-const views = { dinle: { enter: dEnter, frame: dFrame }, uzun: { enter: uEnter, frame: uFrame, leave: () => tracker.finish() }, av: { enter: aEnter, frame: aFrame, leave: () => clearTimeout(hunt?.timer) }, parmak: { enter: pEnter, leave: stopNotes }, ezgi: { enter: eEnter, frame: eFrame, leave: eSilence } };
+const TITLES = { dinle: 'Dinle', uzun: 'Uzun ses', av: 'Nota avı', parmak: 'Parmaklar', ezgi: 'Ezgi', takip: 'Çalışma' };
+const views = { dinle: { enter: dEnter, frame: dFrame }, uzun: { enter: uEnter, frame: uFrame, leave: () => tracker.finish() }, av: { enter: aEnter, frame: aFrame, leave: () => clearTimeout(hunt?.timer) }, parmak: { enter: pEnter, leave: stopNotes }, takip: { enter: tEnter }, ezgi: { enter: eEnter, frame: eFrame, leave: eSilence } };
 let view = null;
 
 async function route() {
@@ -61,7 +97,7 @@ async function route() {
   if (!view) { mic.stop(); paintHome(); return; }
   text('title', TITLES[view]);
   views[view].enter();
-  if (view !== 'parmak') return listen();
+  if (view !== 'parmak' && view !== 'takip') return listen();
   // Burada dinlemez, yalnızca gösterir ve çalar
   $('notice').hidden = true;
   $(view).hidden = false;
@@ -120,12 +156,15 @@ function dEnter() {
   text('dName', ''); text('dHz', '');
   $('dinle').classList.add('idle');
   $('dName').parentElement.classList.add('quiet');
+  $('dName').parentElement.classList.remove('good');
   $('dTuner').firstChild.style.opacity = 0;
   say('dSay', 'Bir ses ver');
   drawStaff($('dStaff'), []);
 }
 function dFrame(r, _, t) {
-  $('dName').parentElement.classList.toggle('quiet', r.note === null);
+  const disc = $('dName').parentElement.classList;
+  disc.toggle('quiet', r.note === null);
+  if (r.note === null) disc.remove('good');
   const dot = $('dTuner').firstChild;
   if (r.note === null) { dot.style.opacity = 0; if (trail.length) say('dSay', ''); return; }
   if (r.played) {
@@ -143,6 +182,7 @@ function dFrame(r, _, t) {
   dot.style.opacity = 1;
   dot.style.left = `${50 + Math.max(-48, Math.min(48, smooth))}%`;
   dot.className = ok ? 'ok' : '';
+  disc.toggle('good', ok);
   say('dSay', ok ? 'Tam yerinde' : smooth < 0 ? 'Biraz pes' : 'Biraz tiz', ok ? 'good' : 'off');
 }
 
@@ -159,7 +199,8 @@ function setTarget(m) {
   text('uName', noteName(m)); text('uReg', register(m)); text('uSecs', '0,0');
   say('uSay', 'Derin nefes al ve üfle');
   const best = bestOf(m);
-  text('uTip', best ? `Bu notada en uzunun ${num(best / 1000, 1)} saniye.` : '');
+  const all = store.takes.reduce((a, t) => Math.max(a, t.ms), 0);
+  text('uTip', best ? `Bu notada en uzunun ${num(best / 1000, 1)} saniye.` : all ? `En uzun nefesin ${num(all / 1000, 1)} saniye.` : '');
   $('prev').disabled = m <= FLUTE_LOW;
   $('next').disabled = m >= FLUTE_HIGH;
   drawRibbon();
@@ -193,6 +234,7 @@ function uEnd(result, take) {
   drawRibbon();
 }
 
+const css = getComputedStyle(document.documentElement);
 const cv = $('ribbon'), g = cv.getContext('2d');
 function drawRibbon() {
   const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight, RANGE = 60;
@@ -201,7 +243,8 @@ function drawRibbon() {
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, w, h);
   const y = (c) => h / 2 - (Math.max(-RANGE, Math.min(RANGE, c)) / RANGE) * (h / 2 - 8);
-  g.fillStyle = '#232b58';
+  const renk = (n) => css.getPropertyValue(n);
+  g.fillStyle = renk('--well');
   g.fillRect(0, y(GOOD), w, y(-GOOD) - y(GOOD));
   const pts = shown?.points;
   if (!pts || pts.length < 2) return;
@@ -211,7 +254,7 @@ function drawRibbon() {
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1], b = pts[i];
     if (b.t - a.t > 80) continue;
-    g.strokeStyle = Math.abs(b.cents) <= GOOD ? '#ffca6e' : '#ff9a7b';
+    g.strokeStyle = Math.abs(b.cents) <= GOOD ? renk('--good') : renk('--off');
     g.lineWidth = 1.5 + 3.5 * Math.sqrt(b.rms / peak);
     g.beginPath(); g.moveTo(x(a.t), y(a.cents)); g.lineTo(x(b.t), y(b.cents)); g.stroke();
   }
@@ -252,6 +295,8 @@ function aEnter() {
   clearTimeout(hunt?.timer);
   hunt = { notes: pickNotes(LEVELS[store.level].notes, 10), i: 0, marks: [], from: null, hinted: false, wait: false };
   $('aAgain').hidden = true;
+  const top = store.hunt[store.level];
+  text('aBest', top ? `Bu seviyede en iyin 10'da ${top}` : '');
   $('aDots').hidden = false;
   listener.reset();
   aShow();
@@ -496,6 +541,9 @@ for (const d of document.querySelectorAll('dialog')) {
   d.querySelector('.close').onclick = () => d.close();
   d.onclick = (e) => { if (e.target === d) d.close(); };
 }
+$('goalDown').onclick = () => setGoal(-1);
+$('goalUp').onclick = () => setGoal(1);
+for (const [id, d] of [['calPrev', -1], ['calNext', 1]]) $(id).onclick = () => { calAt.setMonth(calAt.getMonth() + d); tShow(); };
 $('back').onclick = () => { if (view === 'ezgi' && tune) return eEnter(); location.hash = ''; };
 $('retry').onclick = () => { if (view === 'uzun') setTarget(store.target); if (view === 'av') aEnter(); listen(); };
 $('uNote').onclick = openNotes;
@@ -519,9 +567,9 @@ $('eHear').onclick = () => {
   playNotes(song().slice(from).map((m, i) => ({ m, ms: lens()[from + i] ?? 450 })), store.a4, (i) => eShow(from + i), () => { eSilence(); eShow(); });
 };
 $('hat').checked = store.hat;
-$('hat').onchange = (e) => { store.hat = e.target.checked; save(); paintScene(); };
+$('hat').onchange = (e) => { store.hat = e.target.checked; save(); paintHome(); };
 addEventListener('hashchange', route);
-document.addEventListener('visibilitychange', () => { if (document.hidden) view === 'parmak' ? stopNotes() : editing() ? eSilence() : pause(); else if (!view) paintHome(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) view === 'takip' ? 0 : view === 'parmak' ? stopNotes() : editing() ? eSilence() : pause(); else if (!view) paintHome(); else if (view === 'takip') tEnter(); });
 new ResizeObserver(drawRibbon).observe(cv);
 
 for (const el of document.querySelectorAll('[data-tile]')) el.innerHTML = TILES[el.dataset.tile];

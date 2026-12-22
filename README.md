@@ -6,6 +6,7 @@ Uygulama saf JavaScript ve reponun kökünde durur. `main`'e gönderilen her de�
 
 ## Klasörler
 - Kök, `fonts/`, `flute/`: uygulamanın kendisi
+- `resim.js`, `art.js`: elle yazılmış çizimler. Simgeler `npm run simge` ile üretilir (Playwright gerekir)
 - `test/`: testler
 - `ios/`, `android/`: telefona kurulan uygulama projeleri (Capacitor)
 - `scripts/www.js`: uygulama dosyalarını iPhone ve Android derlemesi için `www/` klasörüne toplar
@@ -29,3 +30,8 @@ Mac olmadan: Actions > iPhone > Run workflow. Çıkan `Ufle.ipa` imzasızdır, t
 
 ## Kaynaklar
 Flüt kayıtları: [tonejs-instruments](https://github.com/Makefully-Studios/tonejs-instruments), CC BY 3.0, kısaltılarak. Yazı tiplerinin lisansları `fonts/` içinde.
+
+## Temalar
+Her tema kendi dalında durur:
+- `tema/13-kesme-kagit`: gece sokağı, kesme kâğıt
+- `tema/16-mavi-afis`: düz renkli caz afişi, çivit mavisi palet, çalışma takibi, bereli karakter, yalnızca yan flüt
