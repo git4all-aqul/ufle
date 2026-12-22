@@ -11,8 +11,10 @@ export const TILES = {
   av: svg(80, 80, f('M10 28C16 8 46 2 62 14C78 26 78 54 64 68C48 80 18 76 10 58C4 46 6 40 10 28Z', 'mercan') + f('M47 14C50 26 66 28 64 46C60 38 54 36 51 36V58A12 9 -18 1 1 45 51V14Z', 'murekkep')),
   // Elin flütün üstünde
   parmak: svg(80, 80, f('M8 34C8 12 36 2 56 10C76 18 80 46 70 62C58 78 26 78 14 62C8 54 8 44 8 34Z', 'altin') + `<g transform="translate(-160 -213) scale(.96)"><path d="M150 266L262 258V272L150 280Z" fill="var(--r-gumus)"/><path d="M150 275L262 267V272L150 280Z" fill="var(--r-gumusK)"/></g><g transform="translate(-157 -213) scale(.95)">${EL_ON}</g>`),
-  // Plak
-  ezgi: svg(80, 80, f('M14 18C30 2 62 6 72 26C80 44 70 70 50 74C28 78 8 66 6 46C6 34 8 26 14 18Z', 'deniz') + daire(39, 41, 28, 'murekkep') + l('M22 30A20 20 0 0 1 32 22M56 52A20 20 0 0 1 46 60M27 34A14 14 0 0 1 34 28M51 48A14 14 0 0 1 44 54', 'sacIsik', 1.8) + daire(39, 41, 9.5, 'kirmizi') + daire(39, 41, 2, 'krem')),
+  // Kulak veren mikrofon
+  dinle: svg(80, 80, f('M12 22C24 4 58 2 70 20C80 36 78 62 60 72C40 82 14 76 8 56C4 42 4 34 12 22Z', 'lila') + l('M25 36V42C25 52 31 58 40 58C49 58 55 52 55 42V36M40 58V69M30 70H50', 'murekkep', 3) + f('M40 12C47 12 51 17 51 24V40C51 47 47 52 40 52C33 52 29 47 29 40V24C29 17 33 12 40 12Z', 'kirmizi') + f('M42 12C48 13 51 18 51 24V40C51 47 47 51 42 52C47 42 47 22 42 12Z', 'kirmiziK') + l('M34 21H44M33 27H43', 'krem', 1.8) + f('M28 33H52V40H28Z', 'krem')),
+  // Notaların yazıldığı defter
+  ezgi: svg(80, 80, f('M14 18C30 2 62 6 72 26C80 44 70 70 50 74C28 78 8 66 6 46C6 34 8 26 14 18Z', 'deniz') + `<g transform="rotate(-8 40 40)">${f('M22 15H57C60 15 61 16 61 19V63C61 66 60 67 57 67H22Z', 'kirmizi')}${f('M22 15H29V67H22Z', 'kirmiziK')}${f('M34 24H56V46H34Z', 'krem')}${l('M36 30H54M36 35H54M36 40H54', 'gumusKK', 1.1)}${f('M46 26C47 30 51 30 51 34C49 32 48 32 47.500 32V39A3.600 2.800 -18 1 1 45.500 36.700V26Z', 'murekkep')}${l('M19 23H25M19 32H25M19 41H25M19 50H25M19 59H25', 'gumus', 2.2)}</g>`),
 };
 
 /** Parmaklar: flüt çalanın gözünden, ağızlık solda. on: fingering.js'teki basılan perdeler. 390x210 */

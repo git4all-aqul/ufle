@@ -12,7 +12,7 @@
   --card: #f3e3bd; --accent: #c0301f; --onAccent: #fff6e0; --gold: #f2ac3c; --ink: #17142a;
   --r-leke: #f3e0b4; --r-murekkep: #17142a; --r-sac: #1d1730; --r-sacIsik: #5d5285; --r-ten: #f5c6a2; --r-golge: #dc8a70; --r-dudak: #a31f2a;
   --r-kirmizi: #d23a28; --r-kirmiziK: #a0251f; --r-kirmiziC: #7d1a1a; --r-mercan: #ec7350; --r-altin: #f0a733; --r-altinK: #c27a17; --r-lila: #9fbbe2; --r-deniz: #2a9486; --r-krem: #fff4da;
-  --r-yun: #2a9486; --r-yunK: #1b6b66; --r-mont: #231f3a; --r-montC: #645d8c; --r-eldiven: #3a3358; --r-eldivenC: #f0a733;
+  --r-yun: #2a9486; --r-yunK: #1b6b66; --r-mont: #231f3a; --r-montA: #393260; --r-montC: #7d75ab; --r-cizgiTen: #b9644f; --r-cam: #3f4a80; --r-eldiven: #3a3358; --r-eldivenC: #f0a733;
   --r-gumus: #e3e8f3; --r-gumusK: #a3aecb; --r-gumusKK: #66739c; --r-parlak: #ffffff; --r-cizgi: var(--ink);
   --serif: Besley, Georgia, serif;
   --top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
@@ -51,6 +51,7 @@ h1 { font-size: 34px; font-weight: 800; letter-spacing: -.025em; }
 .sheet { position: relative; margin: 0 -20px calc(-20px - var(--bot)); padding: 18px 20px calc(var(--bot) + 20px); background: var(--card); border-radius: 26px 26px 0 0; }
 #week { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 12px 10px; padding: 0 0 2px; color: inherit; text-decoration: none; }
 #today { font-size: 20px; font-weight: 700; letter-spacing: -.015em; }
+#today b { font-size: 1.28em; font-weight: 800; letter-spacing: -.025em; color: var(--accent); }
 #goalLeft { font-size: 15px; color: var(--dim); }
 #goalLeft::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 7px; border: solid; border-width: 2px 2px 0 0; transform: translateY(-1px) rotate(45deg); }
 #days { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, 1fr); padding: 0; list-style: none; text-align: center; font-size: 14px; font-weight: 500; color: var(--dim); }
@@ -62,9 +63,10 @@ h1 { font-size: 34px; font-weight: 800; letter-spacing: -.025em; }
 nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; margin-top: 14px; }
 nav a { color: inherit; text-decoration: none; text-align: center; font-size: clamp(13px, 3.8vw, 15.500px); line-height: 1.2; font-weight: 600; white-space: nowrap; }
 nav i { display: block; width: min(100%, 72px); margin: 0 auto 6px; }
-nav .hero { grid-column: 1 / -1; text-align: left; background: var(--accent); color: var(--onAccent); border-radius: 20px; padding: 14px 20px 16px; }
+nav .hero { grid-column: 1 / -1; position: relative; text-align: left; background: var(--accent); color: var(--onAccent); border-radius: 20px; padding: 14px 20px 16px; }
 .hero strong { display: block; font: 800 28px/1.2 var(--serif); letter-spacing: -.02em; }
 .hero span { font-size: 16px; font-weight: 500; }
+nav .hero i { position: absolute; right: 16px; top: 50%; width: 58px; margin: 0; transform: translateY(-50%); }
 nav a:active, .main:active, #week:active { opacity: .8; }
 
 /* ---- çalışma ekranları ---- */
@@ -159,7 +161,7 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 .pref input::before { content: ''; position: absolute; inset: 4px auto 4px 4px; width: 26px; border-radius: 50%; background: var(--dim); }
 .pref input:checked { background: var(--accent); } .pref input:checked::before { left: 26px; background: var(--onAccent); }
 
-@media (max-height: 700px) { .big b { font-size: 84px; } .time b { font-size: 48px; } .tip { min-height: 52px; font-size: 16px; } .sheet { padding-top: 12px; } #week { row-gap: 8px; } nav { row-gap: 8px; margin-top: 8px; } nav .hero { padding: 7px 18px 9px; } .hero strong { font-size: 24px; } nav i { width: 54px; margin-bottom: 3px; } }
+@media (max-height: 700px) { .big b { font-size: 84px; } .time b { font-size: 48px; } .tip { min-height: 52px; font-size: 16px; } .sheet { padding-top: 12px; } #week { row-gap: 8px; } nav { row-gap: 8px; margin-top: 8px; } nav .hero { padding: 7px 18px 9px; } .hero strong { font-size: 24px; } nav i { width: 54px; margin-bottom: 3px; } nav .hero i { width: 46px; } }
 @media (prefers-reduced-motion: no-preference) { .nt.good { animation: pop .3s; } @keyframes pop { 40% { opacity: .3; } } }
 .ver { color: var(--dim); font-size: 14px; padding-top: 8px; }
 

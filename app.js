@@ -34,7 +34,7 @@ const doluluk = (g) => (g.oran >= 1 ? 'hedef tamam' : g.on ? 'çalıştın' : g.
 function paintHome() {
   const ms = bugunMs(), h = hafta(store.days, store.goal);
   $('scene').innerHTML = afis(store.hat);
-  text('today', ms < 1000 ? 'Bugün bir ses ver' : `Bugün ${sure(ms)} çaldın`);
+  $('today').innerHTML = ms < 1000 ? 'Bugün bir <b>üfle</b>' : `Bugün ${sure(ms)} <b>üfle</b>din`;
   text('goalLeft', kalan() <= 0 ? 'Hedef tamam' : `Hedef ${store.goal} dk`);
   $('days').replaceChildren(...h.map((g, i) => {
     const li = document.createElement('li');
@@ -83,7 +83,7 @@ function setGoal(d) { store.goal = HEDEFLER[Math.max(0, Math.min(HEDEFLER.length
 
 /* ---------- ekranlar ---------- */
 const listener = new NoteListener(store.a4);
-const TITLES = { dinle: 'Dinle', uzun: 'Uzun ses', av: 'Nota avı', parmak: 'Parmaklar', ezgi: 'Ezgi', takip: 'Çalışma' };
+const TITLES = { dinle: 'Dinle', uzun: 'Üfle', av: 'Nota avı', parmak: 'Parmaklar', ezgi: 'Defterim', takip: 'Çalışma' };
 const views = { dinle: { enter: dEnter, frame: dFrame }, uzun: { enter: uEnter, frame: uFrame, leave: () => tracker.finish() }, av: { enter: aEnter, frame: aFrame, leave: () => clearTimeout(hunt?.timer) }, parmak: { enter: pEnter, leave: stopNotes }, takip: { enter: tEnter }, ezgi: { enter: eEnter, frame: eFrame, leave: eSilence } };
 let view = null;
 
@@ -186,7 +186,7 @@ function dFrame(r, _, t) {
   say('dSay', ok ? 'Tam yerinde' : smooth < 0 ? 'Biraz pes' : 'Biraz tiz', ok ? 'good' : 'off');
 }
 
-/* ---------- Uzun ses ---------- */
+/* ---------- Üfle: uzun ses ---------- */
 const tracker = new Tracker({ target: store.target, a4: store.a4, onEnd: uEnd });
 let shown = null;
 function uEnter() { setTarget(store.target ?? 71); }
@@ -354,7 +354,7 @@ function pShow(m) {
 }
 function pTap(m) { pShow(m); playNotes([{ m, ms: 900 }], store.a4, () => {}, () => {}, 0.01); }
 
-/* ---------- Ezgi ---------- */
+/* ---------- Defterim: ezgiler ---------- */
 let tune = null, step = 0, tuneT = 0, teaching = false;
 const song = () => (store.songs[tune.id] ??= []);
 const lens = () => (store.lens[tune.id] ??= []); // her notanın süresi (ms), öğretirken ölçülür
