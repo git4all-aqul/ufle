@@ -1,26 +1,32 @@
-// Kâğıt kolaj caz görselleri. Resimler cizim/ klasöründeki çizimlerden basılır (npm run cizim).
-const INK = '#15120f', CREAM = '#f5e8c8', BRASS = '#f2ac3c', DIM = '#c3c5cc';
+// Uygulamanın küçük resimleri: düz renkli, elle yazılmış SVG. Renkler style.css'teki --r-* değişkenlerinden.
+import { f, l, EL_ON } from './resim.js';
 const svg = (w, h, body, extra = '') => `<svg class="art" viewBox="0 0 ${w} ${h}" ${extra}>${body}</svg>`;
+const daire = (x, y, r, renk) => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--r-${renk})"/>`;
 
-/** Ana sayfa. keys: [{ label, on, today }] x 7. Günler flütün perdeleri; flüt 7 derece eğik (cizim/sahne.js). */
-export function clubScene(keys, hat = true) {
-  const k = keys.map(({ label, on, today }, i) => {
-    const x = 15 + i * 25.500, y = 272.500;
-    return `<circle cx="${x}" cy="${y}" r="11.500" fill="${on ? BRASS : INK}" stroke="${today ? CREAM : on ? INK : '#8d8574'}" stroke-width="${today ? 2.600 : 1}"/>
-      <text x="${x}" y="${y + 4}" transform="rotate(7 ${x} ${y})" fill="${on ? INK : CREAM}" font-weight="${today ? 800 : 600}">${label}</text>`;
-  }).join('');
-  return `<div class="art"><img src="img/sahne${hat ? '-bere' : ''}.webp" alt="">${svg(390, 520, `<g transform="rotate(-7 252 271)">${k}</g>`)}</div>`;
-}
+/** Bölüm resimleri, 80x80: renkli leke, üstünde tek nesne */
+export const TILES = {
+  // Tek nefes: uzayan bir tüy
+  uzun: svg(80, 80, f('M12 22C24 4 58 2 70 20C80 36 78 62 60 72C40 82 14 76 8 56C4 42 4 34 12 22Z', 'lila') + f('M20 74C22 48 34 20 62 8C66 34 50 58 26 66Z', 'krem') + f('M20 74C34 54 48 34 62 8C66 34 50 58 26 66Z', 'altin') + l('M16 78C26 56 42 34 58 14M27 58L24 46M37 44L36 32M35 52L46 50M45 38L56 35', 'murekkep', 2.2)),
+  // Bir nota
+  av: svg(80, 80, f('M10 28C16 8 46 2 62 14C78 26 78 54 64 68C48 80 18 76 10 58C4 46 6 40 10 28Z', 'mercan') + f('M47 14C50 26 66 28 64 46C60 38 54 36 51 36V58A12 9 -18 1 1 45 51V14Z', 'murekkep')),
+  // Elin flütün üstünde
+  parmak: svg(80, 80, f('M8 34C8 12 36 2 56 10C76 18 80 46 70 62C58 78 26 78 14 62C8 54 8 44 8 34Z', 'altin') + `<g transform="translate(-160 -213) scale(.96)"><path d="M150 266L262 258V272L150 280Z" fill="var(--r-gumus)"/><path d="M150 275L262 267V272L150 280Z" fill="var(--r-gumusK)"/></g><g transform="translate(-157 -213) scale(.95)">${EL_ON}</g>`),
+  // Plak
+  ezgi: svg(80, 80, f('M14 18C30 2 62 6 72 26C80 44 70 70 50 74C28 78 8 66 6 46C6 34 8 26 14 18Z', 'deniz') + daire(39, 41, 28, 'murekkep') + l('M22 30A20 20 0 0 1 32 22M56 52A20 20 0 0 1 46 60M27 34A14 14 0 0 1 34 28M51 48A14 14 0 0 1 44 54', 'sacIsik', 1.8) + daire(39, 41, 9.5, 'kirmizi') + daire(39, 41, 2, 'krem')),
+};
 
 /** Parmaklar: flüt çalanın gözünden, ağızlık solda. on: fingering.js'teki basılan perdeler. 390x210 */
 export function fluteChart(on) {
-  const pic = (ad, id, x, y, w, h, ek = '') => `<image href="img/${ad}-${on.has(id) ? 1 : 0}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none" ${ek}/>`;
-  const stem = (x, y, h) => `<path d="M${x - 2.500} ${y}h5v${h}h-5z" fill="#8d8574" stroke="${INK}" stroke-width=".8"/>`;
-  const cup = (id, x) => pic('perde', id, x - 18, 80, 36, 36);
-  const trill = (id, x) => stem(x, 70, 18) + pic('mandal', id, x - 16, 48, 32, 19, `transform="rotate(90 ${x} 57.500)"`);
-  const lever = (id, x, w, r = 0) => stem(x + w / 2, 116, 20) + pic('mandal', id, x - 1, 130, w + 2, 30, `transform="rotate(${r} ${x + w / 2} 145)"`);
-  const word = (x, y, s, lit) => `<text x="${x}" y="${y}" style="font-size:14px" fill="${lit ? BRASS : DIM}">${s}</text>`;
-  return svg(390, 210, `<image href="img/flut-govde.webp" x="0" y="53" width="390" height="90"/>
+  const ton = (id) => `fill="var(--r-${on.has(id) ? 'altin' : 'krem'})" stroke="var(--r-cizgi)" stroke-width="2"`;
+  const nokta = (id, x, y) => (on.has(id) ? `<circle cx="${x}" cy="${y}" r="4.500" fill="var(--r-murekkep)"/>` : '');
+  const cup = (id, x) => `<circle cx="${x}" cy="98" r="16.500" ${ton(id)}/>${nokta(id, x, 98)}`;
+  const trill = (id, x) => `<path d="M${x - 2} 72h4v18h-4z" fill="var(--r-gumusK)"/><rect x="${x - 8}" y="46" width="16" height="28" rx="8" ${ton(id)}/>${nokta(id, x, 60)}`;
+  const lever = (id, x, w, r = 0) => `<path d="M${x + w / 2 - 3} 118h6v18h-6z" fill="var(--r-gumusK)"/><rect x="${x}" y="131" width="${w}" height="28" rx="12" transform="rotate(${r} ${x + w / 2} 145)" ${ton(id)}/>${nokta(id, x + w / 2, 145)}`;
+  const word = (x, y, s, lit) => `<text x="${x}" y="${y}" fill="var(--${lit ? 'text' : 'dim'})" font-weight="${lit ? 700 : 500}">${s}</text>`;
+  return svg(390, 210, `
+    <path d="M-6 75H292v46H-6zM292 77H396v42H292z" fill="var(--r-gumus)"/><path d="M-6 109H292v12H-6zM292 108H396v11H292z" fill="var(--r-gumusK)"/>
+    <path d="M287 71h10v54h-10zM42 71h8v54h-8z" fill="var(--r-gumusK)"/><path d="M50 75H287M297 77H396" stroke="var(--r-gumusK)" stroke-width="2"/>
+    <path d="M-10 69Q14 62 34 73q6 23-4 44-18 11-40 5z" fill="var(--r-krem)" stroke="var(--r-gumusK)" stroke-width="2"/><ellipse cx="9" cy="90" rx="11" ry="7" fill="var(--r-murekkep)"/>
     ${trill('D', 214)}${trill('D#', 249)}
     ${lever('T', 66, 52, -3)}${lever('G#', 148, 36, 4)}${lever('Eb', 298, 28, -3)}${lever('C#', 329, 27)}${lever('C', 359, 27, 3)}
     ${cup('L1', 73)}${cup('L2', 112)}${cup('L3', 149)}${cup('R1', 196)}${cup('R2', 233)}${cup('R3', 270)}
@@ -28,8 +34,19 @@ export function fluteChart(on) {
     ${word(92, 180, 'baş parmak', on.has('T'))}${word(92, 197, '(arkada)', on.has('T'))}${word(166, 180, 'serçe', on.has('G#'))}${word(342, 180, 'serçe', on.has('Eb') || on.has('C#'))}`);
 }
 
-const pic = (ad) => `<img class="art" src="img/${ad}.webp" alt="">`;
-/** Ezgilerin plak kapakları; anahtar tunes.js'teki id */
-export const COVERS = { valse: pic('kapak-valse') };
-/** Dinle ekranı beklerken */
-export const MIC = pic('mikrofon');
+const kusak = (r, renk) => l(`M${50 - r} 72A${r} ${r} 0 0 1 ${50 + r} 72`, renk, 8.4, 'style="stroke-linecap:butt"');
+/** Ezgilerin plak kapakları, 100x100; anahtar tunes.js'teki id. Valse: yağmur, gökkuşağı, piyano */
+export const COVERS = {
+  valse: svg(100, 100, `<path d="M0 0H100V100H0Z" fill="var(--r-lila)"/>${f('M0 62C16 40 30 60 48 42C66 24 84 34 100 18V0H0Z', 'krem')}${l('M14 10l-3 11M32 18l-3 11M52 8l-3 11M72 14l-3 9M14 34l-3 10M90 6l-3 9', 'murekkep', 1.6)}
+    ${kusak(38, 'kirmizi')}${kusak(29.800, 'altin')}${kusak(21.600, 'deniz')}${kusak(13.400, 'murekkep')}<path d="M0 72H100V100H0Z" fill="var(--r-krem)"/>
+    <path d="M14.300 72v28M28.600 72v28M42.900 72v28M57.200 72v28M71.500 72v28M85.800 72v28" stroke="var(--r-murekkep)" stroke-width="1"/>
+    ${[10, 24.3, 53, 67.3, 81.5].map((x) => f(`M${x} 72h8.500v16q0 1.500-1.500 1.500h-5.500q-1.500 0-1.500-1.500z`, 'murekkep')).join('')}`),
+};
+
+/** Dinle ekranı beklerken: sahne mikrofonu, 200x190 */
+export const MIC = svg(200, 190, `${f('M32 60C44 16 112 2 150 26C188 50 192 118 160 148C126 178 58 172 36 136C22 112 24 86 32 60Z', 'leke')}
+  ${f('M30 176C6 150 10 116 40 104C30 128 44 148 62 176Z', 'mercan')}${f('M150 176C186 158 196 128 182 98C168 120 144 128 134 176Z', 'lila')}
+  ${f('M95 120h10v52h-10z', 'murekkep')}${f('M66 176C66 166 82 164 100 164C118 164 134 166 134 176Z', 'murekkep')}
+  ${l('M58 66V82C58 110 76 128 100 128C124 128 142 110 142 82V66', 'murekkep', 5)}
+  ${f('M100 18C122 18 134 34 134 56V80C134 102 120 116 100 116C80 116 66 102 66 80V56C66 34 78 18 100 18Z', 'kirmizi')}${f('M104 18C124 20 134 36 134 56V80C134 100 122 114 104 116C118 90 118 44 104 18Z', 'kirmiziK')}
+  ${l('M80 36H120M75 47H125M75 91H125M81 102H119', 'krem', 3)}${f('M64 58H136V78H64Z', 'krem')}`);

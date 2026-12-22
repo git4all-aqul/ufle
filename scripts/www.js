@@ -6,4 +6,4 @@ const kinds = ['.html', '.css', '.js', '.svg', '.png', '.webmanifest'];
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
 for (const f of readdirSync(root)) if (kinds.includes(extname(f)) && f !== 'dev-server.js') cpSync(join(root, f), join(out, f));
-for (const d of ['fonts', 'flute', 'img']) cpSync(join(root, d), join(out, d), { recursive: true });
+for (const d of ['fonts', 'flute']) cpSync(join(root, d), join(out, d), { recursive: true });

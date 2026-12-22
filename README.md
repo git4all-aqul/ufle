@@ -5,8 +5,8 @@ Yan flüt için seni dinleyen çalışma arkadaşı: https://git4all-aqul.github
 Uygulama saf JavaScript ve reponun kökünde durur. `main`'e gönderilen her değişiklik bu adreste yayınlanır.
 
 ## Klasörler
-- Kök, `fonts/`, `flute/`, `img/`: uygulamanın kendisi
-- `img/`: uygulamadaki resimler. `cizim/` içindeki çizimlerden `npm run cizim` ile basılır (Playwright gerekir), elle düzenlenmez
+- Kök, `fonts/`, `flute/`: uygulamanın kendisi
+- `resim.js`, `art.js`: elle yazılmış çizimler. Simgeler `npm run simge` ile üretilir (Playwright gerekir)
 - `test/`: testler
 - `ios/`, `android/`: telefona kurulan uygulama projeleri (Capacitor)
 - `scripts/www.js`: uygulama dosyalarını iPhone ve Android derlemesi için `www/` klasörüne toplar
@@ -31,5 +31,8 @@ Mac olmadan: Actions > iPhone > Run workflow. Çıkan `Ufle.ipa` imzasızdır, t
 ## Kaynaklar
 Flüt kayıtları: [tonejs-instruments](https://github.com/Makefully-Studios/tonejs-instruments), CC BY 3.0, kısaltılarak. Yazı tiplerinin lisansları `fonts/` içinde.
 
-## Eski görünüm
-Kesme kâğıt temalı son sürüm Sürüm 13: `git checkout 5345ae9`
+## Temalar
+Her tema kendi dalında durur:
+- `tema/13-kesme-kagit`: gece sokağı, kesme kâğıt
+- `tema/14-kolaj`: çivit mavisi, siyah beyaz kolaj
+- `tema/15-afis`: düz renkli afiş, üç renk seçeneği, çalışma takibi
