@@ -1,6 +1,6 @@
 // Önce ağ (güncelleme hemen gelsin), ağ yoksa ya da yavaşsa önbellek.
 const CACHE = 'ufle';
-const FILES = ['./', 'style.css', 'app.js', 'mic.js', 'pitch.js', 'listener.js', 'tracker.js', 'staff.js', 'tunes.js', 'manifest.webmanifest',
+const FILES = ['./', 'style.css', 'app.js', 'mic.js', 'player.js', 'pitch.js', 'listener.js', 'tracker.js', 'staff.js', 'art.js', 'tunes.js', 'manifest.webmanifest',
   'icon.svg', 'icon-180.png', 'icon-512.png', 'fonts/bricolage-grotesque-latin-wght-normal.woff2', 'fonts/bricolage-grotesque-latin-ext-wght-normal.woff2'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));

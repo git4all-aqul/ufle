@@ -4,7 +4,7 @@
   unicode-range: U+0100-0130, U+0132-02BA; }
 /* Flüt kutusu: lacivert kadife, gümüş gövde, altın ağızlık */
 :root {
-  --velvet: #141d3f; --lift: #212d5c; --line: #46548c;
+  --velvet: #141a38; --lift: #232b58; --line: #46548c;
   --silver: #eef1f8; --dim: #adb8d9; --gold: #ffca6e; --off: #ff9a7b;
   --top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --bot: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
@@ -28,19 +28,20 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round
 
 /* ---- ana sayfa ---- */
 h1 { font-size: 30px; font-weight: 750; letter-spacing: -.02em; }
-#settings { margin-right: -10px; }
-#flute { display: block; width: calc(100% + 20px); margin: auto 0 0; overflow: visible; }
-#flute text { fill: var(--dim); stroke: none; font: 400 13px Bric, sans-serif; text-anchor: middle; }
-#flute .now { fill: var(--silver); font-weight: 700; }
-#today { font-size: clamp(24px, 7vw, 30px); font-weight: 650; line-height: 1.15; letter-spacing: -.015em; margin: clamp(16px, 4vh, 36px) 0 auto; text-wrap: balance; }
+#settings { margin-right: -6px; width: 44px; height: 44px; background: var(--velvet); color: var(--silver); }
+#home { position: relative; }
+#home > header { position: relative; z-index: 1; }
+#scene { position: relative; flex: 1 1 200px; min-height: 180px; margin: calc(-60px - var(--top)) -20px 0; overflow: hidden; }
+#scene .art { position: absolute; left: 0; top: 50%; width: 100%; aspect-ratio: 390 / 520; transform: translateY(-50%); }
+#scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--velvet), transparent 90px); opacity: .55; }
+.art { display: block; stroke: none; stroke-linecap: butt; }
+.art text { font: 500 12px Bric, sans-serif; text-anchor: middle; stroke: none; }
+#today { font-size: clamp(24px, 7vw, 30px); font-weight: 650; line-height: 1.15; letter-spacing: -.015em; margin: clamp(14px, 2.6vh, 24px) 0; text-wrap: balance; }
 nav { display: grid; }
-nav a { color: inherit; text-decoration: none; display: grid; grid-template-columns: 48px 1fr; column-gap: 18px; align-items: center; padding: 13px 4px; }
-nav a svg { grid-row: 1 / 3; width: 48px; color: var(--silver); }
-nav a ellipse { fill: currentColor; stroke: none; }
-nav a .thin { stroke: var(--line); stroke-width: 1.5; }
+nav a { color: inherit; text-decoration: none; display: grid; grid-template-columns: 56px 1fr; column-gap: 16px; align-items: center; padding: 9px 0; }
+nav a i { grid-row: 1 / 3; width: 56px; height: 56px; border-radius: 10px; overflow: hidden; }
 nav strong { font-size: 20px; font-weight: 650; line-height: 1.2; align-self: end; }
 nav span { font-size: 15px; color: var(--dim); align-self: start; }
-nav a + a + a { border-top: 1px solid var(--lift); }
 nav .hero { display: block; background: var(--gold); color: var(--velvet); border-radius: 22px; padding: 18px 22px 20px; margin-bottom: 10px; }
 .hero strong { display: block; font-size: 30px; font-weight: 750; letter-spacing: -.02em; }
 .hero span { color: inherit; font-size: 17px; }
@@ -59,6 +60,8 @@ h2 { font-size: 19px; font-weight: 600; }
 .say { text-align: center; min-height: 56px; font-size: 20px; color: var(--dim); text-wrap: balance; }
 .say.off { color: var(--off); } .say.good { color: var(--gold); } .say.on { color: var(--silver); }
 
+#dIdle { display: none; width: min(56%, 28vh); margin: 5vh auto 0; }
+.idle #dIdle { display: block; } .idle .big, .idle .tuner { display: none; } .idle .say { margin-top: 20px; }
 #dinle .big { flex: none; margin-top: 5vh; }
 .tuner { position: relative; height: 44px; margin: 14px 8px 10px; }
 .tuner::before { content: ''; position: absolute; inset: 20px 0; border-radius: 2px; background: var(--lift); }
@@ -90,15 +93,22 @@ canvas { flex: 1 1 140px; min-height: 110px; width: calc(100% + 40px); margin: 0
 .dots .ok { background: var(--gold); border-color: var(--gold); } .dots .hint { background: var(--line); }
 
 #tunes { margin: auto 0; display: grid; }
-#tunes button { text-align: left; padding: 20px 4px; font-size: 26px; font-weight: 650; line-height: 1.2; letter-spacing: -.015em; }
-#tunes button + button { border-top: 1px solid var(--lift); }
+#tunes { gap: 22px; }
+#tunes button { display: flex; align-items: center; gap: 18px; text-align: left; font-size: 26px; font-weight: 650; line-height: 1.2; letter-spacing: -.015em; }
+#tunes .art { width: 150px; flex: none; border-radius: 8px; }
 #tunes small { display: block; font-size: 15px; font-weight: 400; letter-spacing: 0; color: var(--dim); }
+#tunes button:only-child { flex-direction: column; text-align: center; font-size: 40px; }
+#tunes button:only-child .art { width: min(74%, 38vh); border-radius: 12px; }
 #tune { flex: 1; display: flex; flex-direction: column; }
 h3 { font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; text-align: center; margin-top: 2vh; }
 .bar { height: 6px; border-radius: 3px; background: var(--lift); overflow: hidden; margin: 8px 0 20px; }
 .bar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .2s; }
 .row { display: flex; gap: 12px; }
 .ghost { flex: 1; min-height: 56px; border-radius: 28px; background: var(--lift); font-size: 18px; font-weight: 600; }
+
+.link { width: 100%; min-height: 48px; margin-top: 6px; color: var(--dim); }
+#eTeach .main { margin-top: 12px; }
+.main:disabled, .ghost:disabled { opacity: .4; }
 
 #notice { margin: auto; text-align: center; display: grid; gap: 20px; font-size: 20px; width: 100%; }
 #raw { text-align: center; font-size: 14px; color: var(--dim); font-variant-numeric: tabular-nums; padding-top: 10px; }
@@ -118,5 +128,5 @@ dialog::backdrop { background: rgb(8 12 30 / .65); }
 .pref input::before { content: ''; position: absolute; inset: 4px auto 4px 4px; width: 26px; border-radius: 50%; background: var(--dim); }
 .pref input:checked { background: var(--gold); } .pref input:checked::before { left: 26px; background: var(--velvet); }
 
-@media (max-height: 700px) { .big b { font-size: 84px; } .time b { font-size: 48px; } .tip { min-height: 52px; font-size: 16px; } nav a { padding-block: 9px; } #flute { margin-top: 0; } #today { margin: 12px 0 auto; } }
+@media (max-height: 700px) { .big b { font-size: 84px; } .time b { font-size: 48px; } .tip { min-height: 52px; font-size: 16px; } nav a { padding-block: 9px; } #today { margin: 10px 0; } }
 @media (prefers-reduced-motion: no-preference) { .nt.good { animation: pop .3s; } @keyframes pop { 40% { opacity: .3; } } }

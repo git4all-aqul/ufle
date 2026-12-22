@@ -10,6 +10,7 @@ async function start() {
   const mine = ++token;
   let ctx, stream;
   try {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch {}
     stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 },
     });
@@ -50,6 +51,7 @@ function stop() {
   a.stream.getTracks().forEach((t) => t.stop());
   a.lock?.release().catch(() => {});
   a.ctx.close();
+  try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch {}
 }
 
 let last = 0;

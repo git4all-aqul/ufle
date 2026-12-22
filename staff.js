@@ -13,7 +13,7 @@ const make = (tag, attrs, parent) => {
   return e;
 };
 
-/** notes: [{ m, beats?, cls?, label? }]; slots: genişliğin kaç notaya bölüneceği */
+/** notes: [{ m, beats?, plain? (sapsız), cls?, label? }]; slots: genişliğin kaç notaya bölüneceği */
 export function drawStaff(svg, notes, slots = 8) {
   const left = 40, slot = slots === 1 ? 70 : 34, w = left + slot * slots + 6;
   const ps = notes.map((n) => pos(n.m));
@@ -31,7 +31,7 @@ export function drawStaff(svg, notes, slots = 8) {
     for (let l = -6; l >= p; l -= 2) make('line', { x1: x - 11, x2: x + 11, y1: -l * 5, y2: -l * 5, class: 'ln' }, g);
     const b = n.beats ?? 1, up = p < 0;
     make('ellipse', { cx: x, cy: y, rx: b >= 2 ? 5.6 : 6.2, ry: b >= 2 ? 3.8 : 4.4, transform: `rotate(-20 ${x} ${y})`, class: b >= 2 ? 'open' : 'head' }, g);
-    if (b < 4) {
+    if (b < 4 && !n.plain) {
       const sx = up ? x + 5.6 : x - 5.6, ey = y + (up ? -32 : 32);
       make('line', { x1: sx, x2: sx, y1: y + (up ? -1.5 : 1.5), y2: ey, class: 'stem' }, g);
       if (b < 1) make('path', { d: up ? `M${sx} ${ey}q2 8 8 13` : `M${sx} ${ey}q2 -8 8 -13`, class: 'flag' }, g);
