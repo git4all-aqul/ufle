@@ -13,7 +13,7 @@ const make = (tag, attrs, parent) => {
   return e;
 };
 
-/** notes: [{ m, beats?, plain? (sapsız), cls?, label? }]; slots: genişliğin kaç notaya bölüneceği */
+/** notes: [{ m, beats?, plain? (sapsız), cls?, label?, i? (dokunulabilir) }]; slots: genişliğin kaç notaya bölüneceği */
 export function drawStaff(svg, notes, slots = 8) {
   const left = 40, slot = slots === 1 ? 70 : 34, w = left + slot * slots + 6;
   const ps = notes.map((n) => pos(n.m));
@@ -35,8 +35,9 @@ export function drawStaff(svg, notes, slots = 8) {
       const sx = up ? x + 5.6 : x - 5.6, ey = y + (up ? -32 : 32);
       make('line', { x1: sx, x2: sx, y1: y + (up ? -1.5 : 1.5), y2: ey, class: 'stem' }, g);
       if (b < 1) make('path', { d: up ? `M${sx} ${ey}q2 8 8 13` : `M${sx} ${ey}q2 -8 8 -13`, class: 'flag' }, g);
-      if (b === 1.5) make('circle', { cx: x + 11, cy: y - (p % 2 ? 0 : 5), r: 1.7, class: 'head' }, g);
+      if (b === 1.5 || b === 3) make('circle', { cx: x + 11, cy: y - (p % 2 ? 0 : 5), r: 1.7, class: 'head' }, g);
     }
+    if (n.i !== undefined) make('rect', { x: x - slot / 2, y: top, width: slot, height: bottom - top, class: 'hit', 'data-i': n.i }, g);
     if (ACC[n.m % 12]) make('text', { x: x - 17, y: y + 5, class: 'acc' }, g).textContent = ACC[n.m % 12];
     if (n.label) make('text', { x, y: bottom - 5, class: 'lbl' }, g).textContent = n.label;
   });

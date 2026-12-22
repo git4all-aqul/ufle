@@ -2,15 +2,15 @@
 // Web Audio, iPhone'da mikrofon kullanıldıktan sonra kısık kalabiliyor.
 import { midiToHz } from './pitch.js';
 
-const RATE = 22050, LEAD = 0.35; // baştaki sessizlik: kanal değişirken ilk nota kaybolmasın
+const RATE = 22050, LEAD_S = 0.35; // baştaki sessizlik: kanal değişirken ilk nota kaybolmasın
 let now = null;
 const session = (type) => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch {} };
 
 /** Notaları tek seferde hesaplar; dokunuş anında çalabilmek için eşzamanlıdır. */
-export function render(notes, a4) {
-  const total = LEAD + notes.reduce((s, n) => s + n.ms / 1000, 0) + 0.1;
+export function render(notes, a4, lead = LEAD_S) {
+  const total = lead + notes.reduce((s, n) => s + n.ms / 1000, 0) + 0.1;
   const pcm = new Int16Array(Math.ceil(total * RATE)), marks = [];
-  let at = LEAD;
+  let at = lead;
   for (const { m, ms } of notes) {
     marks.push(at);
     const len = ms / 1000, w = (2 * Math.PI * midiToHz(m, a4)) / RATE, from = Math.floor(at * RATE), n = Math.floor((len - 0.025) * RATE);
@@ -37,10 +37,10 @@ function wav(pcm) {
 }
 
 /** notes: [{ m, ms }]. onStep(i) her notada, onEnd() sona varınca ya da çalınamazsa çağrılır. */
-export function playNotes(notes, a4, onStep, onEnd) {
+export function playNotes(notes, a4, onStep, onEnd, lead) {
   stopNotes();
   session('playback'); // sessiz anahtarı açıkken de duyulsun
-  const { pcm, marks } = render(notes, a4), url = URL.createObjectURL(wav(pcm)), el = new Audio(url);
+  const { pcm, marks } = render(notes, a4, lead), url = URL.createObjectURL(wav(pcm)), el = new Audio(url);
   el.volume = 1;
   let i = -1;
   const me = (now = { el, url, id: setInterval(() => {

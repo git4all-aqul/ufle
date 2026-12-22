@@ -211,8 +211,7 @@ function drawRibbon() {
   }
 }
 
-function openNotes(pick, close = true) {
-  text('nTitle', close ? 'Hangi nota?' : 'Sırayla dokun');
+function openNotes() {
   const names = { 4: 'Kalın', 5: 'Orta', 6: 'İnce', 7: 'En ince' };
   $('grid').replaceChildren();
   let box;
@@ -226,8 +225,8 @@ function openNotes(pick, close = true) {
     const b = document.createElement('button');
     b.textContent = noteName(m);
     b.setAttribute('aria-label', full(m));
-    b.classList.toggle('sel', close && m === store.target);
-    b.onclick = () => { pick(m); if (close) $('notes').close(); };
+    b.classList.toggle('sel', m === store.target);
+    b.onclick = () => { setTarget(m); $('notes').close(); };
     box.append(b);
   }
   $('notes').showModal();
@@ -290,6 +289,7 @@ const song = () => (store.songs[tune.id] ??= []);
 const lens = () => (store.lens[tune.id] ??= []); // her notanın süresi (ms), öğretirken ölçülür
 let lastT = null;
 function eEnter() {
+  if (tune && !mic.on) listen();
   eSilence();
   tune = null;
   $('tune').hidden = true;
@@ -306,32 +306,84 @@ function eEnter() {
   }));
 }
 
-// Öğretme: çalınan her nota ezginin sonuna eklenir
+// Nota girişi: dokunarak (mikrofon kapalı) ya da çalarak. Yeni nota, seçili notanın arkasına yazılır.
+const BEAT = 500; // dokunarak girilen dörtlük (ms)
+const DURS = [[0.5, 'Sekizlik'], [1, 'Dörtlük'], [1.5, 'Noktalı dörtlük'], [2, 'İkilik'], [3, 'Noktalı ikilik']];
+const beatsOf = (ms) => DURS.find(([b]) => b * BEAT === ms)?.[0]; // çalarak ölçülen sürelerin nota değeri yoktur
+let hearing = false, sel = -1, tapping = true, dur = 1, reg = 5;
+const editing = () => view === 'ezgi' && tune && teaching && tapping;
+
 function eTeach() {
   teaching = true;
-  lastT = null;
-  listener.reset();
   $('ePractice').hidden = true;
-  $('eTeach').hidden = false;
-  say('eSay', song().length ? 'Çal, kaldığı yerden ekleyeyim' : 'Ağır ağır çal, notalarını öğreneyim');
-  eShow(song().length);
+  $('eTeach').hidden = $('eMode').hidden = false;
+  $('eName').hidden = true;
+  sel = song().length - 1;
+  eSetMode(tapping);
 }
-function eAppend(m, t = null) {
-  const l = lens(), n = song().length;
-  // Bir önceki notanın süresi: iki notanın başlangıcı arası
-  if (n && t !== null && lastT !== null) l[n - 1] = Math.round(Math.max(180, Math.min(1600, t - lastT)));
-  l[n] = 450;
-  lastT = t;
-  song().push(m);
+function pills(id, items, on, pick) {
+  $(id).replaceChildren(...items.map(([v, label, html]) => {
+    const b = document.createElement('button');
+    if (html) { b.innerHTML = html; b.setAttribute('aria-label', label); } else b.textContent = label;
+    b.setAttribute('aria-pressed', v === on);
+    b.onclick = () => pick(v);
+    return b;
+  }));
+}
+function eSetMode(tap) {
+  tapping = tap;
+  lastT = null;
+  eSilence();
+  pills('eMode', [[true, 'Dokunarak'], [false, 'Çalarak']], tap, eSetMode);
+  $('eTap').hidden = $('eHear').hidden = !tap;
+  if (tap) { mic.stop(); $('ear').style.setProperty('--on', 0); ePads(); } else listen();
+  eShow();
+}
+const durIcon = (b) => `<svg viewBox="0 0 26 34"><ellipse cx="10" cy="26" rx="5.500" ry="4" transform="rotate(-20 10 26)" ${b < 2 ? 'class="f"' : ''}/><path d="M15 24V5${b < 1 ? 'q2 7 7 10' : ''}"/>${b === 1.5 || b === 3 ? '<circle cx="21" cy="26" r="1.600" class="f"/>' : ''}</svg>`;
+function ePads() {
+  pills('eDurs', DURS.map(([b, n]) => [b, n, durIcon(b)]), dur, (b) => {
+    dur = b;
+    if (sel >= 0) { lens()[sel] = b * BEAT; save(); eShow(); }
+    ePads();
+  });
+  pills('eRegs', [[4, 'Kalın'], [5, 'Orta'], [6, 'İnce']], reg, (r) => { reg = r; ePads(); });
+  const base = (reg + 1) * 12;
+  $('eKeys').replaceChildren(...Array.from({ length: 13 }, (_, k) => {
+    const b = document.createElement('button'), m = base + k, black = [1, 3, 6, 8, 10].includes(k);
+    b.className = black ? 'bk' : 'wk';
+    if (black) b.style.left = `${({ 1: 1, 3: 2, 6: 4, 8: 5, 10: 6 })[k] * 12.5}%`;
+    b.textContent = noteName(m);
+    b.setAttribute('aria-label', full(m));
+    b.onclick = () => { eSilence(); eInsert(m, dur * BEAT); playNotes([{ m, ms: Math.min(700, dur * BEAT) }], store.a4, () => {}, () => {}, 0.01); };
+    return b;
+  }));
+}
+function eInsert(m, ms) {
+  song().splice(sel + 1, 0, m);
+  lens().splice(sel + 1, 0, ms);
+  sel++;
   save();
-  eShow(song().length);
-  say('eSay', `${song().length} nota`);
+  eShow();
 }
+function eHeard(m, t) {
+  // Bir önceki notanın süresi: iki notanın başlangıcı arası
+  if (sel >= 0 && lastT !== null) {
+    const ms = Math.round(Math.max(180, Math.min(1600, t - lastT)));
+    lens()[sel] = beatsOf(ms) ? ms + 1 : ms;
+  }
+  lastT = t;
+  eInsert(m, 451);
+}
+function eMove(d) { eSilence(); sel = Math.max(-1, Math.min(song().length - 1, sel + d)); lastT = null; eShow(); }
+
 function ePractice() {
+  const was = tapping || isPlaying();
+  eSilence();
   teaching = false;
-  $('eTeach').hidden = true;
-  $('ePractice').hidden = false;
+  $('eTeach').hidden = $('eMode').hidden = true;
+  $('ePractice').hidden = $('eName').hidden = false;
   eGo(0);
+  if (was) listen();
 }
 function eGo(n) { step = n; listener.reset(); eShow(); say('eSay', `${noteName(song()[n])} ile başla`); }
 
@@ -347,7 +399,7 @@ function ePlay() {
   say('eSay', 'Önce bir dinle');
   playNotes(s.slice(from).map((m, i) => ({ m, ms: lens()[from + i] ?? 450 })), store.a4, (i) => eShow(from + i), () => eHush(() => eGo(from), true));
 }
-function eSilence() { stopNotes(); text('ePlay', 'Bana çal'); }
+function eSilence() { hearing = false; stopNotes(); text('ePlay', 'Bana çal'); text('eHear', 'Dinle'); }
 function eHush(then, ended = false) {
   const was = ended || isPlaying();
   eSilence();
@@ -355,18 +407,29 @@ function eHush(then, ended = false) {
   if (was) listen();
 }
 
-function eShow(at = step) {
-  const s = song(), from = Math.floor(Math.max(0, Math.min(at, s.length - 1)) / 8) * 8, end = at >= s.length;
-  drawStaff($('eStaff'), s.slice(from, from + 8).map((m, i) => ({ m, plain: true, label: noteName(m),
-    cls: teaching ? (from + i === s.length - 1 ? 'now' : '') : end || from + i === at ? 'now' : from + i < at ? 'done' : '' })));
-  $('eStaff').setAttribute('aria-label', !teaching && !end ? `Sıradaki nota ${full(s[at])}` : `${s.length} nota`);
+function eShow(at = teaching ? sel : step) {
+  const s = song(), l = lens(), from = Math.floor(Math.max(0, Math.min(at, s.length - 1)) / 8) * 8, end = !teaching && at >= s.length;
+  drawStaff($('eStaff'), s.slice(from, from + 8).map((m, k) => {
+    const i = from + k, beats = beatsOf(l[i]);
+    return { m, beats, plain: !beats, label: noteName(m), i, cls: end || i === at ? 'now' : !teaching && i < at ? 'done' : '' };
+  }));
+  $('ePrev').hidden = $('eNext').hidden = !teaching;
+  if (teaching) {
+    $('ePrev').disabled = sel < 0;
+    $('eNext').disabled = sel >= s.length - 1;
+    $('eUndo').disabled = sel < 0;
+    $('eDone').disabled = $('eHear').disabled = !s.length;
+    say('eSay', !s.length ? (tapping ? 'Kâğıda bak, tuşlara dokun' : 'Ağır ağır çal, notalarını yazayım') : sel < 0 ? 'En başa ekle' : `${sel + 1} / ${s.length}`);
+    $('eStaff').setAttribute('aria-label', sel < 0 ? 'Seçili nota yok' : `Seçili nota ${full(s[sel])}`);
+    return;
+  }
+  $('eStaff').setAttribute('aria-label', end ? `${s.length} nota` : `Sıradaki nota ${full(s[at])}`);
   $('eBar').style.width = `${s.length ? (at / s.length) * 100 : 0}%`;
-  $('eUndo').disabled = $('eDone').disabled = !s.length;
 }
 function eFrame(r, _, t) {
-  if (!tune || r.note === null || $('notes').open) return;
+  if (!tune || r.note === null ) return;
   const s = song();
-  if (teaching) { if (r.played && r.note >= FLUTE_LOW && r.note <= FLUTE_HIGH) eAppend(r.note, t); return; }
+  if (teaching) { if (r.played && r.note >= FLUTE_LOW && r.note <= FLUTE_HIGH) eHeard(r.note, t); return; }
   if (step >= s.length) return;
   const want = s[step], repeat = step > 0 && s[step - 1] === want;
   if (r.note !== want) {
@@ -403,21 +466,30 @@ for (const d of document.querySelectorAll('dialog')) {
 }
 $('back').onclick = () => { if (view === 'ezgi' && tune) return eEnter(); location.hash = ''; };
 $('retry').onclick = () => { if (view === 'uzun') setTarget(store.target); if (view === 'av') aEnter(); listen(); };
-$('uNote').onclick = () => openNotes(setTarget);
+$('uNote').onclick = openNotes;
 $('prev').onclick = () => setTarget(store.target - 1);
 $('next').onclick = () => setTarget(store.target + 1);
 $('aAgain').onclick = aEnter;
 $('eReset').onclick = () => eHush(() => eGo(0));
 $('ePlay').onclick = () => (isPlaying() ? eHush(() => eGo(step)) : ePlay());
 $('eLine').onclick = () => eHush(() => eGo(Math.floor(Math.min(step, song().length - 1) / 8) * 8));
-$('eEdit').onclick = () => eHush(eTeach);
+$('eEdit').onclick = () => { eSilence(); eTeach(); };
 $('eDone').onclick = ePractice;
-$('eUndo').onclick = () => { song().pop(); lens().length = song().length; lastT = null; save(); eShow(song().length); say('eSay', `${song().length} nota`); };
-$('eAdd').onclick = () => openNotes((m) => { eAppend(m); text('nTitle', song().slice(-5).map(noteName).join(' ')); }, false);
+$('eUndo').onclick = () => { eSilence(); song().splice(sel, 1); lens().splice(sel, 1); sel = sel === 0 && song().length ? 0 : sel - 1; lastT = null; save(); eShow(); };
+$('ePrev').onclick = () => eMove(-1);
+$('eNext').onclick = () => eMove(1);
+$('eStaff').onclick = (e) => { const i = e.target.dataset?.i; if (teaching && i !== undefined) { eSilence(); sel = +i; lastT = null; const b = beatsOf(lens()[sel]); if (b) { dur = b; ePads(); } eShow(); } };
+$('eHear').onclick = () => {
+  if (hearing) { eSilence(); return eShow(); }
+  hearing = true;
+  const from = Math.floor(Math.max(0, sel) / 8) * 8; // bulunduğun satırdan başlar
+  text('eHear', 'Durdur');
+  playNotes(song().slice(from).map((m, i) => ({ m, ms: lens()[from + i] ?? 450 })), store.a4, (i) => eShow(from + i), () => { eSilence(); eShow(); });
+};
 $('hat').checked = store.hat;
 $('hat').onchange = (e) => { store.hat = e.target.checked; save(); paintScene(); };
 addEventListener('hashchange', route);
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else if (!view) paintHome(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) editing() ? eSilence() : pause(); else if (!view) paintHome(); });
 new ResizeObserver(drawRibbon).observe(cv);
 
 for (const el of document.querySelectorAll('[data-tile]')) el.innerHTML = TILES[el.dataset.tile];

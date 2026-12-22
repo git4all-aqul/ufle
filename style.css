@@ -131,3 +131,19 @@ dialog::backdrop { background: rgb(8 12 30 / .65); }
 @media (max-height: 700px) { .big b { font-size: 84px; } .time b { font-size: 48px; } .tip { min-height: 52px; font-size: 16px; } nav a { padding-block: 9px; } #today { margin: 10px 0; } }
 @media (prefers-reduced-motion: no-preference) { .nt.good { animation: pop .3s; } @keyframes pop { 40% { opacity: .3; } } }
 .ver { color: var(--dim); font-size: 14px; padding-top: 8px; }
+
+/* ---- nota girişi ---- */
+.nav { display: flex; align-items: center; min-height: 56px; } .nav .say { flex: 1; min-height: 0; }
+.hit { fill: transparent; stroke: none; }
+.durs { display: flex; gap: 6px; margin: 4px 0 8px; }
+.durs button { flex: 1; min-height: 48px; border-radius: 12px; background: var(--lift); display: grid; place-items: center; }
+.durs svg { width: 25px; height: 33px; stroke-width: 2; } .durs .f { fill: currentColor; }
+.durs [aria-pressed=true] { background: var(--gold); color: var(--velvet); }
+.keys { position: relative; display: flex; height: clamp(110px, 19vh, 160px); margin: 10px -12px 14px; touch-action: manipulation; }
+.keys button { border-radius: 0 0 8px 8px; display: flex; align-items: flex-end; justify-content: center; }
+.keys .wk { flex: 1; background: #f8ecd4; color: var(--velvet); border-right: 2px solid var(--velvet); font-weight: 600; font-size: 15px; padding-bottom: 8px; }
+.keys .bk { position: absolute; top: 0; width: 9.4%; height: 58%; transform: translateX(-50%); background: #0d1128; font-size: 11px; padding-bottom: 6px; }
+.keys button:active { background: var(--gold); color: var(--velvet); }
+.three .main { width: auto; flex: 1.2; min-height: 56px; font-size: 18px; margin: 0 !important; }
+#eMode + .staff { max-height: 30vh; }
+@media (max-height: 700px) { .three .ghost, .three .main { min-height: 48px; } .nav { min-height: 48px; } }

@@ -61,13 +61,20 @@
     <div id="tunes"></div>
     <div id="tune" hidden>
       <h3 id="eName"></h3>
+      <div class="seg" id="eMode" hidden></div>
       <svg class="staff" id="eStaff" role="img"></svg>
-      <p class="say" id="eSay" role="status"></p>
+      <div class="nav"><button class="round" id="ePrev" aria-label="Önceki nota"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><p class="say" id="eSay" role="status"></p><button class="round" id="eNext" aria-label="Sonraki nota"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button></div>
       <div id="ePractice"><div class="bar"><i id="eBar"></i></div>
         <div class="row"><button class="ghost" id="eLine">Satır başı</button><button class="ghost" id="eReset">En baştan</button></div>
         <div class="row"><button class="link" id="ePlay">Bana çal</button><button class="link" id="eEdit">Notaları düzenle</button></div></div>
-      <div id="eTeach" hidden><div class="row"><button class="ghost" id="eAdd">Elle ekle</button><button class="ghost" id="eUndo">Sonuncuyu sil</button></div>
-        <button class="main" id="eDone">Tamam, çalışalım</button></div>
+      <div id="eTeach" hidden>
+        <div id="eTap">
+          <div class="durs" id="eDurs"></div>
+          <div class="seg" id="eRegs"></div>
+          <div class="keys" id="eKeys"></div>
+        </div>
+        <div class="row three"><button class="ghost" id="eUndo">Sil</button><button class="ghost" id="eHear">Dinle</button><button class="main" id="eDone">Tamam</button></div>
+      </div>
     </div>
   </section>
 
@@ -85,7 +92,7 @@
   <div class="pref"><span>La akordu</span><button id="a4down" class="round" aria-label="Azalt">−</button><output id="a4"></output><button id="a4up" class="round" aria-label="Artır">+</button></div>
   <label class="pref"><span>Bere</span><input type="checkbox" id="hat"></label>
   <label class="pref"><span>Ölçüm bilgisini göster<small>Algılama tuhaf davranırsa işe yarar</small></span><input type="checkbox" id="debug"></label>
-  <p class="ver">Sürüm 6</p>
+  <p class="ver">Sürüm 7</p>
 </dialog>
 
 <script type="module" src="app.js"></script>
