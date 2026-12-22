@@ -3,8 +3,8 @@ import { hzToMidi } from './pitch.js';
 
 const STABLE_MS = 80;   // yeni notanın sayılması için gereken süre
 const GAP_MS = 45;      // bundan uzun sessizlik: nota bitti
-const MIN_RMS = 0.002;
-const MIN_CLARITY = 0.7;
+export const MIN_RMS = 0.0007;   // yaklaşık -63 dB; bundan hafif ses duyulmaz
+export const MIN_CLARITY = 0.7;  // düşürülürse nefes sesi nota sanılıyor
 const HIGH = 89;        // Fa6 ve üstü: titreşim sesi bir an yok edebilir, yalnızca uzun çöküş dil vuruşudur
 const QUIET_MS = 28;    // titreşim çukuru en çok ~23 ms, dil vuruşu daha uzun
 

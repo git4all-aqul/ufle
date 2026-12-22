@@ -1,13 +1,12 @@
 // Kare kare gelen perde bilgisinden "uzun ses" denemelerini çıkarır.
 import { hzToMidi } from './pitch.js';
+import { MIN_RMS, MIN_CLARITY } from './listener.js';
 
 const ONSET_MS = 120;   // nota bu kadar sürerse deneme başlar
 const GAP_MS = 220;     // ses bu kadar kesilirse deneme biter
 const ATTACK_MS = 150;  // değerlendirmeye katılmayan giriş kısmı
 const TAIL_MS = 100;    // ve bitiş kısmı
 const MIN_TAKE_MS = 700;
-const MIN_RMS = 0.002;
-const MIN_CLARITY = 0.7;
 
 export class Tracker {
   constructor({ target = null, a4 = 440, onEnd = () => {} } = {}) {

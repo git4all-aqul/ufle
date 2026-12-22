@@ -2,7 +2,7 @@ import { mic } from './mic.js';
 import { playNotes, stopNotes, isPlaying, loadFlute } from './player.js';
 import { NoteListener } from './listener.js';
 import { Tracker, advice } from './tracker.js';
-import { noteName, register, octave, FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
+import { noteName, fullName, midiToHz, register, octave, FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
 import { drawStaff } from './staff.js';
 import { clubScene, TILES, COVERS, MIC } from './art.js';
 import { TUNES, LEVELS, pickNotes } from './tunes.js';
@@ -109,30 +109,31 @@ mic.onFrame = (f, t) => {
 };
 
 /* ---------- Dinle ---------- */
-let trail = [], smooth = 0;
+let trail = [], smooth = 0, hzAt = 0;
 function dEnter() {
   trail = []; smooth = 0;
-  text('dName', ''); text('dReg', '');
+  text('dName', ''); text('dHz', '');
   $('dinle').classList.add('idle');
   $('dName').parentElement.classList.add('quiet');
   $('dTuner').firstChild.style.opacity = 0;
   say('dSay', 'Bir ses ver');
   drawStaff($('dStaff'), []);
 }
-function dFrame(r) {
+function dFrame(r, _, t) {
   $('dName').parentElement.classList.toggle('quiet', r.note === null);
   const dot = $('dTuner').firstChild;
   if (r.note === null) { dot.style.opacity = 0; if (trail.length) say('dSay', ''); return; }
   if (r.played) {
-    smooth = r.cents;
+    smooth = r.cents; hzAt = 0;
     $('dinle').classList.remove('idle');
     trail.push(r.note);
     if (trail.length > 8) trail = trail.slice(-1); // dizek doldu, yeni satır
-    text('dName', noteName(r.note)); text('dReg', register(r.note));
+    text('dName', fullName(r.note));
     drawStaff($('dStaff'), trail.map((m, i) => ({ m, label: noteName(m), cls: i === trail.length - 1 ? 'now' : '' })));
   }
   if (r.cents === null) return;
   smooth += (r.cents - smooth) * 0.08;
+  if (t - hzAt > 200) { hzAt = t; text('dHz', `${num(midiToHz(r.note + smooth / 100, store.a4))} Hz`); } // okunabilsin diye saniyede 5 kez
   const ok = Math.abs(smooth) <= GOOD;
   dot.style.opacity = 1;
   dot.style.left = `${50 + Math.max(-48, Math.min(48, smooth))}%`;
