@@ -130,3 +130,4 @@ dialog::backdrop { background: rgb(8 12 30 / .65); }
 
 @media (max-height: 700px) { .big b { font-size: 84px; } .time b { font-size: 48px; } .tip { min-height: 52px; font-size: 16px; } nav a { padding-block: 9px; } #today { margin: 10px 0; } }
 @media (prefers-reduced-motion: no-preference) { .nt.good { animation: pop .3s; } @keyframes pop { 40% { opacity: .3; } } }
+.ver { color: var(--dim); font-size: 14px; padding-top: 8px; }
