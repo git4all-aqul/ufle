@@ -1,0 +1,43 @@
+// Dizek çizimi (SVG). Sol anahtarı: Noto Music (SIL OFL).
+const CLEF = 'M314 801Q300 854 291 906Q282 958 282 1012Q282 1059 288 1100Q295 1142 307 1177Q320 1217 341 1252Q362 1288 386 1311Q409 1334 427 1334Q451 1334 493 1249Q514 1206 524 1156Q534 1106 534 1049Q534 978 515 908Q496 837 460 775Q423 713 372 666L407 498Q422 500 432 501Q442 502 447 502Q508 502 556 468Q604 433 632 377Q661 321 661 254Q661 177 622 116Q582 54 503 25Q508 8 532 -117Q538 -147 541 -164Q544 -182 545 -195Q546 -208 546 -225Q546 -275 522 -314Q497 -354 456 -376Q414 -398 363 -398Q311 -398 271 -378Q231 -359 208 -324Q185 -290 185 -245Q185 -197 212 -165Q238 -133 287 -133Q329 -133 356 -164Q382 -194 382 -236Q382 -272 357 -299Q332 -326 292 -326H282Q308 -365 364 -365Q433 -365 472 -320Q511 -275 511 -205Q511 -188 507 -160Q503 -131 493 -91Q483 -51 478 -25Q472 1 470 12Q436 2 390 2Q304 2 222 52Q142 102 96 184Q50 266 50 361Q50 451 91 530Q132 609 192 675Q253 741 314 801ZM341 826Q364 838 390 870Q416 903 440 945Q464 987 479 1030Q494 1072 494 1106Q494 1142 483 1163Q472 1184 445 1184Q421 1184 398 1162Q376 1140 358 1104Q341 1067 331 1022Q321 977 321 930Q321 898 328 872Q334 846 341 826ZM495 55Q593 97 593 227Q593 270 571 306Q549 341 512 362Q475 383 429 383ZM398 379Q371 373 347 354Q323 334 308 306Q294 279 294 248Q294 223 307 196Q320 170 339 154Q352 142 365 136Q380 129 380 123Q380 120 370 117Q332 126 302 151Q271 176 254 212Q236 247 236 287Q236 330 254 370Q271 410 302 442Q334 474 374 490L345 641Q229 547 174 456Q120 366 120 277Q120 212 154 156Q188 100 247 66Q306 31 380 31Q400 31 420 35Q441 39 464 45Z';
+const NS = 'http://www.w3.org/2000/svg';
+const STEP = [0, 0, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];            // pitch.js'teki adlarla aynı
+const ACC = ['', '♯', '', '♭', '', '', '♯', '', '♭', '', '♭', ''];
+const GAP = 10;
+
+const pos = (m) => (Math.floor(m / 12) - 5) * 7 + STEP[m % 12] - 6; // Si4 = 0, yukarı artar
+const make = (tag, attrs, parent) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  parent.append(e);
+  return e;
+};
+
+/** notes: [{ m, beats?, cls?, label? }]; slots: genişliğin kaç notaya bölüneceği */
+export function drawStaff(svg, notes, slots = 8) {
+  const left = 40, slot = slots === 1 ? 70 : 34, w = left + slot * slots + 6;
+  const ps = notes.map((n) => pos(n.m));
+  const hi = Math.max(8, ...ps) + 3, lo = Math.min(-7, ...ps) - 2;
+  const labels = notes.some((n) => n.label !== undefined);
+  const top = (-hi * GAP) / 2, bottom = (-lo * GAP) / 2 + (labels ? 20 : 0);
+  svg.setAttribute('viewBox', `0 ${top} ${w} ${bottom - top}`);
+  svg.replaceChildren();
+  for (let i = -2; i <= 2; i++) make('line', { x1: 0, x2: w, y1: i * GAP, y2: i * GAP, class: 'ln' }, svg);
+  make('path', { d: CLEF, class: 'clef', transform: `translate(4 ${GAP * 2}) scale(.04 -.04)` }, svg);
+  notes.forEach((n, i) => {
+    const p = ps[i], x = left + slot * (i + 0.5), y = (-p * GAP) / 2;
+    const g = make('g', { class: `nt ${n.cls ?? ''}` }, svg);
+    for (let l = 6; l <= p; l += 2) make('line', { x1: x - 11, x2: x + 11, y1: -l * 5, y2: -l * 5, class: 'ln' }, g);
+    for (let l = -6; l >= p; l -= 2) make('line', { x1: x - 11, x2: x + 11, y1: -l * 5, y2: -l * 5, class: 'ln' }, g);
+    const b = n.beats ?? 1, up = p < 0;
+    make('ellipse', { cx: x, cy: y, rx: b >= 2 ? 5.6 : 6.2, ry: b >= 2 ? 3.8 : 4.4, transform: `rotate(-20 ${x} ${y})`, class: b >= 2 ? 'open' : 'head' }, g);
+    if (b < 4) {
+      const sx = up ? x + 5.6 : x - 5.6, ey = y + (up ? -32 : 32);
+      make('line', { x1: sx, x2: sx, y1: y + (up ? -1.5 : 1.5), y2: ey, class: 'stem' }, g);
+      if (b < 1) make('path', { d: up ? `M${sx} ${ey}q2 8 8 13` : `M${sx} ${ey}q2 -8 8 -13`, class: 'flag' }, g);
+      if (b === 1.5) make('circle', { cx: x + 11, cy: y - (p % 2 ? 0 : 5), r: 1.7, class: 'head' }, g);
+    }
+    if (ACC[n.m % 12]) make('text', { x: x - 17, y: y + 5, class: 'acc' }, g).textContent = ACC[n.m % 12];
+    if (n.label) make('text', { x, y: bottom - 5, class: 'lbl' }, g).textContent = n.label;
+  });
+}

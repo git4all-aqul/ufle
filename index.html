@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141d3f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Üfle">
+<title>Üfle</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="home" class="screen">
+  <header><h1>Üfle</h1><button id="settings" class="round" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 8h9m5 0h2M4 16h2m5 0h9"/><circle cx="15.5" cy="8" r="2.5"/><circle cx="8.5" cy="16" r="2.5"/></svg></button></header>
+  <svg id="flute" role="img"></svg>
+  <p id="today"></p>
+  <nav>
+    <a class="hero" href="#dinle"><strong>Dinle</strong><span>Sen çal, ben notaya dökeyim</span></a>
+    <a href="#uzun"><svg viewBox="0 0 48 32"><path d="M3 16c4-13 8-13 11 0s7 9 10 0 6-3 9 0h12"/></svg><strong>Uzun ses</strong><span id="infoUzun"></span></a>
+    <a href="#av"><svg viewBox="0 0 48 32"><path class="thin" d="M3 6h42M3 13h42M3 20h42M3 27h42"/><ellipse cx="24" cy="16.5" rx="6" ry="4.3" transform="rotate(-20 24 16.5)"/></svg><strong>Nota avı</strong><span id="infoAv"></span></a>
+    <a href="#ezgi"><svg viewBox="0 0 48 32"><path d="M15 25V7l19-4v18"/><ellipse cx="10.500" cy="25" rx="5" ry="3.700"/><ellipse cx="29.500" cy="21" rx="5" ry="3.700"/></svg><strong>Ezgi</strong><span id="infoEzgi"></span></a>
+  </nav>
+</main>
+
+<main id="work" class="screen" hidden>
+  <header><button id="back" class="round" aria-label="Ana sayfa"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="title"></h2><i id="ear" aria-hidden="true"></i></header>
+
+  <section id="dinle" class="view" hidden>
+    <div class="big"><b id="dName">♪</b><span id="dReg"></span></div>
+    <div class="tuner" id="dTuner"><i></i></div>
+    <p class="say" id="dSay" role="status"></p>
+    <svg class="staff" id="dStaff" aria-hidden="true"></svg>
+  </section>
+
+  <section id="uzun" class="view" hidden>
+    <div class="pick"><button id="prev" class="round" aria-label="Bir önceki nota"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
+      <button id="uNote" class="big" aria-label="Nota seç"><b id="uName"></b><span id="uReg"></span></button>
+      <button id="next" class="round" aria-label="Bir sonraki nota"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button></div>
+    <p class="say" id="uSay" role="status"></p>
+    <canvas id="ribbon" aria-hidden="true"></canvas>
+    <p class="time"><b id="uSecs">0,0</b> sn</p>
+    <p class="tip" id="uTip"></p>
+  </section>
+
+  <section id="av" class="view" hidden>
+    <div class="seg" id="levels"></div>
+    <svg class="staff one" id="aStaff" role="img"></svg>
+    <p class="say" id="aSay" role="status"></p>
+    <div class="dots" id="aDots" aria-hidden="true"></div>
+    <button class="main" id="aAgain" hidden>Yeni tur</button>
+  </section>
+
+  <section id="ezgi" class="view" hidden>
+    <div id="tunes"></div>
+    <div id="tune" hidden>
+      <h3 id="eName"></h3>
+      <svg class="staff" id="eStaff" role="img"></svg>
+      <p class="say" id="eSay" role="status"></p>
+      <div class="bar"><i id="eBar"></i></div>
+      <div class="row"><button class="ghost" id="ePlay">Bana çal</button><button class="ghost" id="eReset">Baştan</button></div>
+    </div>
+  </section>
+
+  <div id="notice" hidden><p id="noticeText"></p><button class="main" id="retry">Dinlemeye başla</button></div>
+  <p id="raw" hidden></p>
+</main>
+
+<dialog id="notes" aria-labelledby="nTitle">
+  <header><h2 id="nTitle">Hangi nota?</h2><button class="close">Kapat</button></header>
+  <div id="grid"></div>
+</dialog>
+
+<dialog id="prefs" aria-labelledby="pTitle">
+  <header><h2 id="pTitle">Ayarlar</h2><button class="close">Kapat</button></header>
+  <div class="pref"><span>La akordu</span><button id="a4down" class="round" aria-label="Azalt">−</button><output id="a4"></output><button id="a4up" class="round" aria-label="Artır">+</button></div>
+  <label class="pref"><span>Ölçüm bilgisini göster<small>Algılama tuhaf davranırsa işe yarar</small></span><input type="checkbox" id="debug"></label>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
