@@ -35,6 +35,7 @@ function paintHome() {
   const ms = bugunMs(), h = hafta(store.days, store.goal);
   $('scene').innerHTML = afis(store.hat);
   $('today').innerHTML = ms < 1000 ? 'Bugün bir <b>üfle</b>' : `Bugün ${sure(ms)} <b>üfle</b>din`;
+  $('today').classList.toggle('sigdir', ms >= 3600000); // saatli yazı uzun
   text('goalLeft', kalan() <= 0 ? 'Hedef tamam' : `Hedef ${store.goal} dk`);
   $('days').replaceChildren(...h.map((g, i) => {
     const li = document.createElement('li');
