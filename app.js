@@ -1,5 +1,5 @@
 import { mic } from './mic.js';
-import { playNotes, stopNotes, isPlaying } from './player.js';
+import { playNotes, stopNotes, isPlaying, loadFlute } from './player.js';
 import { NoteListener } from './listener.js';
 import { Tracker, advice } from './tracker.js';
 import { noteName, register, octave, FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
@@ -291,6 +291,7 @@ let lastT = null;
 function eEnter() {
   if (tune && !mic.on) listen();
   eSilence();
+  loadFlute();
   tune = null;
   $('tune').hidden = true;
   $('tunes').hidden = false;

@@ -2,29 +2,80 @@
 // Web Audio, iPhone'da mikrofon kullanıldıktan sonra kısık kalabiliyor.
 import { midiToHz } from './pitch.js';
 
-const RATE = 22050, LEAD_S = 0.35; // baştaki sessizlik: kanal değişirken ilk nota kaybolmasın
+const RATE = 44100, LEAD_S = 0.35; // baştaki sessizlik: kanal değişirken ilk nota kaybolmasın
 let now = null;
 const session = (type) => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch {} };
 
+// Gerçek flüt kayıtları (MIDI numarası = dosya adı). Aradaki notalar en yakın kayıttan kaydırılır.
+const NOTES = [60, 64, 69, 72, 76, 81, 84, 88, 93, 96];
+export const bank = new Map();
+let loading = null;
+export function loadFlute() {
+  return (loading ??= Promise.all(NOTES.map(async (m) => {
+    const data = await (await fetch(`flute/${m}.mp3`)).arrayBuffer();
+    const ctx = new OfflineAudioContext(1, 1, RATE);
+    const x = (await ctx.decodeAudioData(data)).getChannelData(0);
+    let from = 0;
+    while (from < x.length && Math.abs(x[from]) < 0.004) from++; // mp3'ün baştaki boşluğu
+    bank.set(m, x.slice(from));
+  })).catch(() => { loading = null; }));
+}
+
 /** Notaları tek seferde hesaplar; dokunuş anında çalabilmek için eşzamanlıdır. */
 export function render(notes, a4, lead = LEAD_S) {
-  const total = lead + notes.reduce((s, n) => s + n.ms / 1000, 0) + 0.1;
-  const pcm = new Int16Array(Math.ceil(total * RATE)), marks = [];
-  let at = lead;
+  const total = lead + notes.reduce((s, n) => s + n.ms / 1000, 0) + 0.7;
+  const mix = new Float32Array(Math.ceil(total * RATE)), marks = [];
+  let at = lead, prev = null;
   for (const { m, ms } of notes) {
     marks.push(at);
-    const len = ms / 1000, w = (2 * Math.PI * midiToHz(m, a4)) / RATE, from = Math.floor(at * RATE), n = Math.floor((len - 0.025) * RATE);
-    // Telefon hoparlörünün güçlü olduğu 1-3 kHz'e enerji ver
-    const amp = [1, 0.8, 0.6, 0.4, 0.22].map((a, k) => (w * (k + 1) < 2.6 ? a : 0));
-    for (let i = 0; i < n; i++) {
-      const env = Math.min(1, i / (0.02 * RATE), (n - i) / (0.05 * RATE));
-      let s = 0;
-      for (let k = 0; k < 5; k++) if (amp[k]) s += amp[k] * Math.sin(w * (k + 1) * i + k * 1.7);
-      pcm[from + i] = Math.tanh(s * 1.3) * env * 32000;
-    }
+    const len = ms / 1000, slur = prev !== null && prev !== m; // aynı nota yeniden dillenir, farklı nota bağlanır
+    if (bank.size === NOTES.length) flute(mix, at, len, m, a4, slur);
+    else synth(mix, at, len, m, a4);
     at += len;
+    prev = m;
   }
+  room(mix);
+  const pcm = new Int16Array(mix.length);
+  for (let i = 0; i < mix.length; i++) pcm[i] = Math.tanh(mix[i] * 2.6) * 32000;
   return { pcm, marks };
+}
+
+function flute(mix, at, len, m, a4, slur) {
+  const near = NOTES.reduce((a, b) => (Math.abs(b - m) < Math.abs(a - m) ? b : a)), x = bank.get(near);
+  const rate = (2 ** ((m - near) / 12) * a4) / 440;
+  const skip = slur ? 0.05 * RATE : 0, up = (slur ? 0.03 : 0.008) * RATE, down = 0.07 * RATE;
+  const from = Math.floor(at * RATE), n = Math.floor((len + (len > 0.3 ? 0.03 : 0.01)) * RATE);
+  for (let i = 0; i < n && from + i < mix.length; i++) {
+    const p = skip + i * rate, k = p | 0, f = p - k;
+    if (k + 2 >= x.length) break;
+    // Kübik ara değer: kaydırılan notada cızırtı olmasın
+    const a = x[k - 1] ?? 0, b = x[k], c = x[k + 1], d = x[k + 2];
+    const v = b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
+    mix[from + i] += v * Math.min(1, i / up, (n - i) / down);
+  }
+}
+
+// Kayıtlar henüz inmediyse yedek ses
+function synth(mix, at, len, m, a4) {
+  const w = (2 * Math.PI * midiToHz(m, a4)) / RATE, from = Math.floor(at * RATE), n = Math.floor((len - 0.025) * RATE);
+  for (let i = 0; i < n; i++) mix[from + i] += 0.2 * (Math.sin(w * i) + 0.5 * Math.sin(2 * w * i) + 0.2 * Math.sin(3 * w * i)) * Math.min(1, i / (0.02 * RATE), (n - i) / (0.05 * RATE));
+}
+
+// Küçük oda yankısı
+function room(mix) {
+  const wet = new Float32Array(mix.length);
+  for (const [ms, g] of [[29.7, 0.72], [37.1, 0.7], [41.1, 0.68], [43.7, 0.66]]) {
+    const buf = new Float32Array(Math.round((ms / 1000) * RATE));
+    let lp = 0;
+    for (let i = 0, p = 0; i < mix.length; i++) {
+      const y = buf[p];
+      lp += (y - lp) * 0.45;
+      buf[p] = mix[i] + lp * g;
+      wet[i] += y;
+      if (++p === buf.length) p = 0;
+    }
+  }
+  for (let i = 0; i < mix.length; i++) mix[i] += wet[i] * 0.07;
 }
 
 function wav(pcm) {
