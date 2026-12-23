@@ -220,12 +220,11 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 /* ---- bugünün çalışması ---- */
 #bList, #bStep { flex: 1; display: flex; flex-direction: column; }
 #bSteps { list-style: none; padding: 4px 16px; margin: 22px 0 0; border-radius: 22px; background: var(--card) var(--kagit); color: var(--ink); }
-#bSteps li { display: flex; align-items: center; gap: 14px; padding: 14px 0; } #bSteps li + li { border-top: 1.500px solid #dfca98; }
+#bSteps button { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 0; text-align: left; } #bSteps button:disabled { opacity: .5; cursor: default; } #bSteps li + li { border-top: 1.500px solid #dfca98; }
 #bSteps i { width: 60px; flex: none; } #bSteps .art { border-radius: 12px; } #bSteps p { flex: 1; }
 #bSteps strong { display: block; font: 700 20px/1.25 var(--serif); letter-spacing: -.015em; } #bSteps span { color: #62553f; }
 #bSteps em { width: 28px; height: 28px; flex: none; border-radius: 50%; border: 2.500px solid #a3916a; }
 #bSteps .tam em { border: 0; background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23241a4d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.500 14.500l4 4 7.500-8.500'/%3E%3C/svg%3E"); }
-#bSteps .gecti em { border: 0; height: 4px; border-radius: 2px; background: #a3916a; }
 #bTip { margin: auto 0; padding: 16px 0; min-height: 0; }
 #bBar { display: flex; gap: 6px; margin: 4px 0 12px; } #bBar i { flex: 1; height: 6px; border-radius: 3px; background: var(--well); }
 #bBar .tam { background: var(--gold); } #bBar .simdi { background: var(--text); }
@@ -234,3 +233,4 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 #bStep .say { margin-top: 12px; } #bStep .row { margin-top: 8px; }
 #bPick { margin: auto 0; display: grid; gap: 18px; }
 #bPick button { display: flex; align-items: center; gap: 18px; text-align: left; font: 700 24px/1.2 var(--serif); letter-spacing: -.015em; } #bPick .art { width: 112px; flex: none; border-radius: 16px; }
+#bPick small { display: block; font: 400 16px/1.5 Bric, sans-serif; letter-spacing: 0; color: var(--dim); }

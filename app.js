@@ -8,7 +8,7 @@ import { pressed, fingers } from './fingering.js';
 import { fluteChart, TILES, COVERS, MIC } from './art.js';
 import { afis } from './resim.js';
 import { HEDEFLER, gunAnahtari as dayKey, hafta, seri, ay, sure } from './takip.js';
-import { EZGILER, HAFTA, NEFES, TEKRAR, EZGI_TEKRAR, OLCU, TAMAM, GECILDI, nefesHedefi, bosKayit, gecisDizisi, bittiMi, bugune, isaretle, Izleyici } from './calisma.js';
+import { EZGILER, HAFTA, NEFES, TEKRAR, EZGI_TEKRAR, OLCU, TAMAM, nefesHedefi, bosKayit, gecisDizisi, bittiMi, siradaki, bugune, isaretle, Izleyici } from './calisma.js';
 import { yedekle, yedekOku } from './yedek.js';
 import { GecisOlcer, gecisEkle, zorGecis, zorMu } from './gecis.js';
 import { TUNES, LEVELS, pickNotes } from './tunes.js';
@@ -562,8 +562,9 @@ function eSonraki(t) {
 }
 
 /* ---------- Bugünün çalışması ---------- */
-const ADIMLAR = ['Uzun ses', 'Geçiş', 'Ezgi'];
+const ADIMLAR = ['Uzun ses', 'Geçiş', 'Parça'];
 let adim = null; // çalınan adım: { no, ... }
+let tur = false; // biten gün baştan çalınıyor
 const bPlan = () => HAFTA[store.pratik.gun];
 const satirlar = (id) => EZGILER[id].satirlar.slice(0, bPlan().satir);
 const saniye = (ms) => `${num(ms / 1000, 1)} saniye`;
@@ -583,14 +584,17 @@ function bEnter() {
   $('bList').hidden = false;
   text('title', 'Bugünün çalışması');
   text('bDay', bitti ? 'Bugünlük tamam' : `${p.gun + 1}. gün`);
-  const alt = [g.uzun.map(noteName).join(', '), g.gecis === 'av' ? '10 karışık nota' : g.gecis.map(noteName).join(' ') + (p.zor ? ` + ${gecisAdi(p.zor)}` : ''), g.ezgi ? EZGILER[g.ezgi].ad + (g.satir ? ', ilk yarısı' : '') : 'Sevdiğini seç'];
+  const alt = [g.uzun.map(noteName).join(', '), g.gecis === 'av' ? '10 karışık nota' : g.gecis.map(noteName).join(' ') + (p.zor ? ` + ${gecisAdi(p.zor)}` : ''), g.ezgi ? `${EZGILER[g.ezgi].ad}${g.satir ? ', ilk yarısı' : ''}` : 'Sevdiğini seç'];
   $('bSteps').replaceChildren(...ADIMLAR.map((ad, i) => {
     const li = document.createElement('li');
-    li.className = p.adim[i] === TAMAM ? 'tam' : p.adim[i] ? 'gecti' : '';
-    li.innerHTML = `<i>${[TILES.uzun, TILES.av, COVERS[g.ezgi] ?? TILES.ezgi][i]}</i><p><strong></strong><span></span></p><em></em>`;
+    li.className = p.adim[i] === TAMAM ? 'tam' : '';
+    li.innerHTML = `<button><i>${[TILES.uzun, TILES.av, COVERS[g.ezgi] ?? TILES.ezgi][i]}</i><p><strong></strong><span></span></p><em></em></button>`;
     li.querySelector('strong').textContent = ad;
     li.querySelector('span').textContent = alt[i];
-    li.querySelector('em').setAttribute('aria-label', p.adim[i] === TAMAM ? 'tamam' : p.adim[i] ? 'geçildi' : '');
+    li.querySelector('em').setAttribute('aria-label', p.adim[i] === TAMAM ? 'tamam' : '');
+    const b = li.firstChild;
+    b.disabled = p.adim[i] !== TAMAM && i !== siradaki(p); // sırası gelmeyen adım
+    b.onclick = () => { tur = false; bStart(i); };
     return li;
   }));
   const rahat = bitti && p.zor && !zorMu(store.gecisler, p.zor);
@@ -605,10 +609,11 @@ function bDevam() {
   store.pratik.adim[adim.no] ? bEnter() : bBasla(adim.no, adim.ezgi);
 }
 
-function bStart() {
+/** no: listeden dokunulan adım; yoksa sıradaki */
+function bStart(no) {
   bGuncelle(); // ekran gece yarısından beri açık kalmış olabilir
   loadFlute();
-  bAdim(bittiMi(store.pratik) ? 0 : store.pratik.adim.indexOf(0));
+  bAdim(no ?? Math.max(0, siradaki(store.pratik)));
 }
 function bAdim(no) {
   if (no === 2 && !bPlan().ezgi) return bSec();
@@ -625,14 +630,17 @@ function bSec() {
   $('bPick').replaceChildren(...Object.entries(EZGILER).map(([id, e]) => {
     const b = document.createElement('button');
     b.innerHTML = COVERS[id];
-    b.append(e.ad);
+    const ad = document.createElement('span'), bilgi = document.createElement('small');
+    bilgi.textContent = e.bilgi;
+    ad.append(e.ad, bilgi);
+    b.append(ad);
     b.onclick = () => bBasla(2, id);
     return b;
   }));
 }
 function bBasla(no, ezgi = bPlan().ezgi) {
   const g = bPlan();
-  adim = { no, gec: 0 };
+  adim = { no };
   if (no === 0) {
     Object.assign(adim, { nota: 0, nefes: [], tracker: new Tracker({ target: g.uzun[0], a4: store.a4, onEnd: bNefes }) });
   } else if (no === 1) {
@@ -651,9 +659,9 @@ function bBasla(no, ezgi = bPlan().ezgi) {
   $('bPlay').hidden = no === 0 || !!adim.av;
   text('bPlay', 'Bana çal');
   text('title', no === 2 ? EZGILER[ezgi].ad : ADIMLAR[no]);
-  $('bBar').replaceChildren(...ADIMLAR.map((_, i) => Object.assign(document.createElement('i'), { className: i < no ? 'tam' : i === no ? 'simdi' : '' })));
+  $('bBar').replaceChildren(...ADIMLAR.map((_, i) => Object.assign(document.createElement('i'), { className: i === no ? 'simdi' : store.pratik.adim[i] === TAMAM ? 'tam' : '' })));
   $('bBar').setAttribute('aria-label', `${no + 1}. adım, toplam 3`);
-  say('bSay', no === 0 ? 'Derin nefes al ve üfle' : no === 2 ? 'Acele etme, ağır ağır çal' : adim.av ? 'Bu notayı çal' : 'Her notayı biraz tut');
+  say('bSay', no === 0 ? 'Derin nefes al ve üfle' : no === 2 ? `${EZGILER[ezgi].bilgi}. Ağır ağır çal` : adim.av ? 'Bu notayı çal' : 'Her notayı biraz tut');
   bGoster();
   listen();
 }
@@ -734,12 +742,12 @@ function bFrame(r, f, t) {
   }
   bSonraki();
 }
-/** Nota çalınınca ya da geçilince. Yarıdan çoğu geçilen adım çalınmış sayılmaz */
+/** Nota çalınınca ya da çalan "duymadı" deyince */
 function bSonraki() {
   const a = adim, z = a.izle;
   a.from = null; a.ipucu = false;
   bGoster();
-  if (z.bitti) return bDone(a.gec * 2 > z.notalar.length ? GECILDI : TAMAM);
+  if (z.bitti) return bDone();
   if (a.av) return say('bSay', 'Bu notayı çal');
   const boy = a.no === 1 ? a.dizi.length : a.bir.length;
   say('bSay', z.i % boy ? '' : a.no === 1 ? 'Güzel, bir daha' : 'Güzel, bir kez daha baştan', 'good');
@@ -753,18 +761,22 @@ function bNefes(sonuc) {
   const p = store.pratik, k = p.gun === 0 ? 'ilk' : 'son';
   if (sonuc.note === OLCU) p[k] = Math.max(p[k], sonuc.ms);
   save();
-  a.nefes.push(sonuc.ms >= nefesHedefi(p.hafta));
   text('bSecs', num(sonuc.ms / 1000, 1));
+  bNefesSay(sonuc.ms >= nefesHedefi(p.hafta), advice(sonuc));
+}
+function bNefesSay(hedef, soz) {
+  const a = adim;
+  a.nefes.push(hedef);
   bGoster();
-  if (a.nefes.length < NEFES) return say('bSay', advice(sonuc));
-  if (a.nota === bPlan().uzun.length - 1) return bDone(TAMAM);
+  if (a.nefes.length < NEFES) return say('bSay', soz);
+  if (a.nota === bPlan().uzun.length - 1) return bDone();
   a.bekle = true;
   const m = bPlan().uzun[a.nota + 1];
   say('bSay', `Güzel. Şimdi ${noteName(m)}`, 'good');
   a.timer = setTimeout(() => { a.nota++; a.nefes = []; a.tracker.setTarget(m); a.bekle = false; text('bSecs', '0,0'); bGoster(); say('bSay', 'Derin nefes al ve üfle'); }, 1800);
 }
 
-function bDone(hal) {
+function bDone() {
   const a = adim;
   if (!a) return;
   olcerYaz();
@@ -772,10 +784,10 @@ function bDone(hal) {
   a.bekle = true;
   stopNotes();
   flushDay();
-  store.pratik = isaretle(store.pratik, a.no, hal); save();
-  const sonraki = () => { if (adim !== a) return; a.no < 2 ? bAdim(a.no + 1) : bEnter(); };
-  if (hal !== TAMAM) return sonraki();
-  say('bSay', a.no < 2 ? `Eline sağlık. Sırada: ${ADIMLAR[a.no + 1]}` : 'Bitti, eline sağlık!', 'good');
+  store.pratik = isaretle(store.pratik, a.no); save();
+  const no = tur ? (a.no + 1) % 3 || -1 : siradaki(store.pratik); // -1: çalınacak adım kalmadı
+  const sonraki = () => { if (adim === a) no < 0 ? bEnter() : bAdim(no); };
+  say('bSay', no >= 0 ? `Eline sağlık. Sırada: ${ADIMLAR[no]}` : 'Bitti, eline sağlık!', 'good');
   a.timer = setTimeout(sonraki, 2200);
 }
 
@@ -815,7 +827,7 @@ function takildim() {
   $('kFlute').innerHTML = flutte ? fluteChart(pressed(m)) : '';
   text('kLeft', left.join(', ') || 'boş');
   text('kRight', right.join(', ') || 'boş');
-  $('kGec').hidden = view === 'bugun' && adim.no === 0; // uzun seste yalnızca adım geçilir
+  text('kGec', view === 'bugun' ? 'Çaldım ama duymadı' : 'Bu notayı geç'); // günlük çalışmada geçmek yok, duyulmayan da ilerler
   $('takil').showModal();
 }
 function takilKapat() { if ($('takil').open) $('takil').close(); }
@@ -825,7 +837,7 @@ function notayiGec() {
   olcer.kes(); // geçilen nota zorlanmak değil, duyulmamak da olabilir
   if (view === 'av') { hunt.marks[hunt.i] = 'hint'; return aSonraki(); }
   if (view === 'ezgi') { gecilen++; return eSonraki(performance.now()); }
-  adim.gec++;
+  if (adim.no === 0) { adim.tracker.reset(); text('bSecs', '0,0'); return bNefesSay(false, 'Tamam, bir nefes daha'); }
   adim.izle.gec(performance.now());
   bSonraki();
 }
@@ -885,8 +897,7 @@ for (const d of document.querySelectorAll('dialog')) {
   d.querySelector('.close').onclick = () => d.close();
   d.onclick = (e) => { if (e.target === d) d.close(); };
 }
-$('bGo').onclick = bStart;
-$('bSkip').onclick = () => bDone(GECILDI);
+$('bGo').onclick = () => { tur = bittiMi(store.pratik); bStart(); };
 $('bPlay').onclick = bCal;
 $('goalDown').onclick = () => setGoal(-1);
 $('goalUp').onclick = () => setGoal(1);

@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EZGILER, HAFTA, bosKayit, bugune, isaretle, bittiMi, nefesHedefi, Izleyici, TAMAM, GECILDI } from '../calisma.js';
+import { EZGILER, HAFTA, bosKayit, bugune, isaretle, bittiMi, nefesHedefi, siradaki, Izleyici } from '../calisma.js';
 import { hafta, gunAnahtari } from '../takip.js';
 
-const bitir = (p) => [0, 1, 2].reduce((q, i) => isaretle(q, i, TAMAM), p);
+const bitir = (p) => [0, 1, 2].reduce((q, i) => isaretle(q, i), p);
 
 test('biten günün ertesinde sıradaki gün gelir, yarım kalan gün baştan başlar', () => {
   let p = bitir(bugune(bosKayit(), 'a'));
   assert.ok(bittiMi(p) && p.bitti.a);
   assert.equal(bugune(p, 'a').gun, 0); // aynı gün ilerlemez
-  p = isaretle(bugune(p, 'b'), 0, TAMAM);
+  p = isaretle(bugune(p, 'b'), 0);
   assert.equal(p.gun, 1);
   p = bugune(p, 'e'); // günler atlandı
   assert.deepEqual([p.gun, p.adim], [1, [0, 0, 0]]);
@@ -21,11 +21,16 @@ test('yedi günden sonra yeni hafta başlar, nefes hedefi uzar', () => {
   assert.deepEqual([p.hafta, p.gun], [1, 0]);
   assert.deepEqual([0, 1, 9].map(nefesHedefi), [4000, 6000, 12000]);
 });
-test('bir adım geçilse de gün biter; hepsi geçilirse bitmez', () => {
-  const p = bugune(bosKayit(), 'a');
-  assert.ok(bittiMi(isaretle(isaretle(isaretle(p, 0, TAMAM), 1, GECILDI), 2, GECILDI)));
-  const q = [0, 1, 2].reduce((x, i) => isaretle(x, i, GECILDI), p);
-  assert.ok(!bittiMi(q) && !q.bitti.a);
+test('üç adım da çalınmadan gün bitmez, sıradaki adım baştaki eksiktir', () => {
+  let p = isaretle(bugune(bosKayit(), 'a'), 0);
+  assert.deepEqual([siradaki(p), bittiMi(p), p.bitti.a], [1, false, undefined]);
+  p = isaretle(isaretle(p, 1), 2);
+  assert.deepEqual([siradaki(p), bittiMi(p), p.bitti.a], [-1, true, 1]);
+  assert.equal(siradaki(isaretle(p, 0)), -1); // biten adımı yeniden çalmak bir şey bozmaz
+});
+test('eski sürümde geçilen adım yeniden açılır', () => {
+  const p = bugune({ ...bosKayit(), tarih: 'a', adim: [1, 2, 1] }, 'a');
+  assert.deepEqual([p.adim, siradaki(p)], [[1, 0, 1], 1]);
 });
 test('içerik flütün rahat bölgesinde, ezgi ölçüleri dörtlük', () => {
   for (const g of HAFTA) for (const m of [...g.uzun, ...(g.gecis === 'av' ? [] : g.gecis)]) assert.ok(m >= 64 && m <= 76);
