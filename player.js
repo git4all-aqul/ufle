@@ -23,16 +23,16 @@ export function loadFlute() {
 
 /** Notaları tek seferde hesaplar; dokunuş anında çalabilmek için eşzamanlıdır. */
 export function render(notes, a4, lead = LEAD_S) {
-  const total = lead + notes.reduce((s, n) => s + n.ms / 1000, 0) + 0.7;
+  const total = lead + notes.reduce((s, n) => s + (n.ms + (n.es ?? 0)) / 1000, 0) + 0.7;
   const mix = new Float32Array(Math.ceil(total * RATE)), marks = [];
   let at = lead, prev = null;
-  for (const { m, ms } of notes) {
+  for (const { m, ms, es = 0 } of notes) {
     marks.push(at);
     const len = ms / 1000, slur = prev !== null && prev !== m; // aynı nota yeniden dillenir, farklı nota bağlanır
     if (bank.size === NOTES.length) flute(mix, at, len, m, a4, slur);
     else synth(mix, at, len, m, a4);
-    at += len;
-    prev = m;
+    at += len + es / 1000;
+    prev = es ? null : m;
   }
   room(mix);
   const pcm = new Int16Array(mix.length);
@@ -87,7 +87,7 @@ function wav(pcm) {
   return new Blob([v, pcm], { type: 'audio/wav' });
 }
 
-/** notes: [{ m, ms }]. onStep(i) her notada, onEnd() sona varınca ya da çalınamazsa çağrılır. */
+/** notes: [{ m, ms, es? (ardındaki sessizlik, ms) }]. onStep(i) her notada, onEnd() sona varınca ya da çalınamazsa çağrılır. */
 export function playNotes(notes, a4, onStep, onEnd, lead) {
   stopNotes();
   session('playback'); // sessiz anahtarı açıkken de duyulsun

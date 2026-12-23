@@ -36,10 +36,14 @@ const GREN = {
 /** Grenli dolgu. buyuk: baş kendi büyük ölçüsünde çizildiği için oradaki benek de büyür */
 const g = (d, renk, buyuk = '') => f(d, renk) + GREN[renk].map(([doku, yon, guc]) => `<path d="${d}" fill="url(#gren${doku}${buyuk})" opacity="${guc}" ${yon ? `mask="url(#gren-${yon})"` : ''}/>`).join('');
 const G = (d, renk) => g(d, renk, 'B');
+/** Plak kapaklarının grenli dolgusu; benekleri KAPAK_DOKU'dan alır */
+export const gk = (d, renk) => g(d, renk).replaceAll('#gren', '#kapak');
 const yonlu = (ad, x1, y1, x2, y2) => `<linearGradient id="gg-${ad}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset=".12" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="gren-${ad}" maskContentUnits="objectBoundingBox"><path d="M-.1-.1H1.1V1.1H-.1Z" fill="url(#gg-${ad})"/></mask>`;
 const benek = (ad, dosya, n, olcek = '') => `<pattern id="${ad}" width="${n}" height="${n}" patternUnits="userSpaceOnUse" ${olcek}><image href="img/${dosya}.png" width="${n}" height="${n}"/></pattern>`;
 const DOKU = `<defs>${benek('grenKoyu', 'gren', 128)}${benek('grenIsik', 'gren-isik', 128)}${benek('grenKoyuB', 'gren', 128, 'patternTransform="scale(2.7)"')}${benek('grenIsikB', 'gren-isik', 128, 'patternTransform="scale(2.7)"')}${benek('kagit', 'kagit', 200)}
   ${yonlu('sag', 0, 0.2, 1, 0.6)}${yonlu('sol', 1, 0.6, 0, 0.1)}${yonlu('alt', 0.4, 0, 0.6, 1)}${yonlu('ust', 0.6, 1, 0.3, 0)}</defs>`;
+/** Gizli ekrandaki afişin benekleri başka çizime yaramaz; kapaklar kendi kopyasını, daha ince benekle kullanır */
+export const KAPAK_DOKU = `<svg class="art" width="0" height="0" style="position:absolute" aria-hidden="true">${DOKU.replaceAll('id="gren', 'id="kapak').replaceAll('gg-', 'kgg-').replaceAll('width="128" height="128"', 'width="70" height="70"')}</svg>`;
 
 const BAS = 'translate(166 82) scale(.372) rotate(-7 230 445)';
 const GOZLUK = ['M146 92C160 80 190 78 208 86C214 104 210 128 198 138C184 146 166 144 156 134C147 122 142 106 146 92Z', 'M244 84C270 72 320 72 350 86C356 108 348 134 330 144C308 154 280 152 264 140C250 126 242 104 244 84Z'];

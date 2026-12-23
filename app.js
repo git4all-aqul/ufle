@@ -6,7 +6,7 @@ import { noteName, fullName, midiToHz, oktavAdi, octave, FLUTE_LOW, FLUTE_HIGH }
 import { drawStaff } from './staff.js';
 import { pressed, fingers } from './fingering.js';
 import { fluteChart, TILES, COVERS, MIC } from './art.js';
-import { afis } from './resim.js';
+import { afis, KAPAK_DOKU } from './resim.js';
 import { HEDEFLER, gunAnahtari as dayKey, hafta, seri, ay, sure } from './takip.js';
 import { EZGILER, HAFTA, NEFES, TEKRAR, EZGI_TEKRAR, OLCU, TAMAM, nefesHedefi, bosKayit, gecisDizisi, bittiMi, siradaki, bugune, isaretle, Izleyici } from './calisma.js';
 import { yedekle, yedekOku } from './yedek.js';
@@ -392,8 +392,11 @@ function pTap(m) { pShow(m); playNotes([{ m, ms: 900 }], store.a4, () => {}, () 
 
 /* ---------- Defterim: ezgiler ---------- */
 let tune = null, step = 0, gecilen = 0, tuneT = 0, teaching = false;
-const song = () => (store.songs[tune.id] ??= []);
-const lens = () => (store.lens[tune.id] ??= []); // her notanın süresi (ms), öğretirken ölçülür
+// Hazır parçanın notaları tunes.js'ten, kendi eklediğin parçanınki kayıttan gelir
+const song = () => (tune.notalar ? tune.notalar.map(([m]) => m) : (store.songs[tune.id] ??= []));
+const lens = () => (tune.notalar ? tune.notalar.map(([, b]) => b * tune.vurus) : (store.lens[tune.id] ??= [])); // her notanın süresi (ms), öğretirken ölçülür
+const vurusu = (i, l) => (tune.notalar ? tune.notalar[i][1] : beatsOf(l[i]));
+const es = (i) => tune.notalar?.[i][2] ?? 0; // notadan sonraki es (vuruş)
 let lastT = null;
 function eEnter() {
   if (tune && !mic.on) listen();
@@ -403,14 +406,15 @@ function eEnter() {
   olcerYaz();
   $('tune').hidden = true;
   $('tunes').hidden = false;
+  $('kapakDoku').innerHTML = KAPAK_DOKU;
   $('tunes').replaceChildren(...TUNES.map((t) => {
-    const b = document.createElement('button'), s = document.createElement('small');
-    s.textContent = t.info;
-    const name = document.createElement('span');
-    name.append(t.name, s);
-    b.innerHTML = COVERS[t.id];
-    b.append(name);
-    b.onclick = () => { tune = t; text('eName', t.name); $('tunes').hidden = true; $('tune').hidden = false; song().length ? ePractice() : eTeach(); };
+    const b = document.createElement('button'), ad = document.createElement('span');
+    ad.textContent = t.name;
+    b.className = 'plak';
+    b.innerHTML = `<i>${COVERS[t.id]}</i>`;
+    if (!t.notalar) { const s = document.createElement('small'); s.textContent = store.songs[t.id]?.length ? 'Senin notaların' : 'Notalarını sen ekle'; ad.append(s); }
+    b.append(ad);
+    b.onclick = () => { tune = t; text('eName', t.name); $('tunes').hidden = true; $('tune').hidden = false; $('eEdit').hidden = !!t.notalar; song().length ? ePractice() : eTeach(); };
     return b;
   }));
 }
@@ -503,7 +507,7 @@ function eGo(n) { olcerYaz(); step = n; if (!n) gecilen = 0; listener.reset(); e
 
 // Bana çal: mikrofon kapanır (yoksa iPhone sesi kısar), bitince dinleme yeniden başlar
 function ePlay() {
-  const s = song();
+  const s = song(), l = lens();
   if (step >= s.length) step = 0;
   const from = step;
   mic.stop();
@@ -511,7 +515,7 @@ function ePlay() {
   $('ear').style.setProperty('--on', 0);
   text('ePlay', 'Durdur');
   say('eSay', 'Önce bir dinle');
-  playNotes(s.slice(from).map((m, i) => ({ m, ms: lens()[from + i] ?? 450 })), store.a4, (i) => eShow(from + i), () => eHush(() => eGo(from), true));
+  playNotes(s.slice(from).map((m, i) => ({ m, ms: l[from + i] ?? 450, es: es(from + i) * (tune.vurus ?? 0) })), store.a4, (i) => eShow(from + i), () => eHush(() => eGo(from), true));
 }
 function eSilence() { hearing = false; stopNotes(); text('ePlay', 'Bana çal'); text('eHear', 'Dinle'); }
 function eHush(then, ended = false) {
@@ -524,8 +528,8 @@ function eHush(then, ended = false) {
 function eShow(at = teaching ? sel : step) {
   const s = song(), l = lens(), from = Math.floor(Math.max(0, Math.min(at, s.length - 1)) / 8) * 8, end = !teaching && at >= s.length;
   drawStaff($('eStaff'), s.slice(from, from + 8).map((m, k) => {
-    const i = from + k, beats = beatsOf(l[i]);
-    return { m, beats, plain: !beats, label: noteName(m), i, cls: end || i === at ? 'now' : !teaching && i < at ? 'done' : '' };
+    const i = from + k, beats = vurusu(i, l);
+    return { m, beats, plain: !beats, nefes: es(i) > 0, label: noteName(m), i, cls: end || i === at ? 'now' : !teaching && i < at ? 'done' : '' };
   }));
   $('ePrev').hidden = $('eNext').hidden = !teaching;
   if (teaching) {
