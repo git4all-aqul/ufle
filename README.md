@@ -7,6 +7,7 @@ Uygulama saf JavaScript ve reponun kökünde durur. `main`'e gönderilen her de�
 ## Klasörler
 - Kök, `fonts/`, `flute/`: uygulamanın kendisi
 - `resim.js`, `art.js`: elle yazılmış çizimler. Simgeler `npm run simge` ile üretilir (Playwright gerekir)
+- `calisma.js`: günlük çalışmanın yedi günlük içeriği ve ezgileri
 - `test/`: testler
 - `ios/`, `android/`: telefona kurulan uygulama projeleri (Capacitor)
 - `scripts/www.js`: uygulama dosyalarını iPhone ve Android derlemesi için `www/` klasörüne toplar
