@@ -593,7 +593,7 @@ function bEnter() {
   $('bList').hidden = false;
   text('title', 'Bugünün çalışması');
   text('bDay', bitti ? 'Bugünlük tamam' : `${p.gun + 1}. gün`);
-  const alt = [g.uzun.map(noteName).join(', '), g.gecis === 'av' ? '10 karışık nota' : g.gecis.map(noteName).join(' ') + (p.zor ? ` + ${gecisAdi(p.zor)}` : ''), g.ezgi ? `${EZGILER[g.ezgi].ad}${g.satir ? `, ilk ${g.satir === 1 ? '' : 'iki '}satırı` : ''}` : 'Sevdiğini seç'];
+  const alt = [g.uzun.map(noteName).join(', '), g.gecis === 'av' ? '10 karışık nota' : g.gecis.map(noteName).join(' ') + (p.zor ? ` + ${gecisAdi(p.zor)}` : ''), g.ezgi ? `${EZGILER[g.ezgi].ad}${g.satir ? `, ilk ${['', 'iki ', 'üç '][g.satir - 1]}satırı` : ''}` : 'Sevdiğini seç'];
   $('bSteps').replaceChildren(...ADIMLAR.map((ad, i) => {
     const li = document.createElement('li');
     li.className = p.adim[i] === TAMAM ? 'tam' : '';

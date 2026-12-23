@@ -16,8 +16,8 @@ export const EZGILER = {
 
 /** uzun: notalar. gecis: sırayla tekrarlanan notalar; 'av' ise karışık nota. ezgi: anahtar ve satır sayısı; null ise kendi seçer */
 export const HAFTA = [
-  { uzun: [71, 69], gecis: [71, 69, 67, 69], ezgi: 'tembel', satir: 1 },
-  { uzun: [69, 67], gecis: [67, 69, 71, 72], ezgi: 'tembel', satir: 2 },
+  { uzun: [71, 69], gecis: [71, 69, 67, 69], ezgi: 'tembel', satir: 2 },
+  { uzun: [69, 67], gecis: [67, 69, 71, 72], ezgi: 'tembel', satir: 3 },
   { uzun: [71, 72], gecis: [72, 74], ezgi: 'nese', satir: 2 },
   { uzun: [67, 65], gecis: [71, 72, 74, 72], ezgi: 'nese' },
   { uzun: [74, 76], gecis: [74, 76], ezgi: 'dun', satir: 2 },
