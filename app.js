@@ -9,6 +9,7 @@ import { fluteChart, TILES, COVERS, MIC } from './art.js';
 import { afis } from './resim.js';
 import { HEDEFLER, gunAnahtari as dayKey, hafta, seri, ay, sure } from './takip.js';
 import { EZGILER, HAFTA, NEFES, TEKRAR, EZGI_TEKRAR, OLCU, TAMAM, GECILDI, nefesHedefi, bosKayit, bittiMi, bugune, isaretle, Izleyici } from './calisma.js';
+import { yedekle, yedekOku } from './yedek.js';
 import { TUNES, LEVELS, pickNotes } from './tunes.js';
 
 const $ = (id) => document.getElementById(id);
@@ -20,7 +21,8 @@ const full = (m) => `${register(m)} ${noteName(m)}`;
 
 /* ---------- kayıtlar ---------- */
 const KEY = 'ufle.v1';
-const store = { target: 71, a4: 440, debug: false, level: 0, takes: [], days: {}, hunt: {}, tunes: {}, songs: {}, lens: {}, hat: true, finger: 71, goal: 5, pratik: bosKayit() };
+const ilkKayit = () => ({ target: 71, a4: 440, debug: false, level: 0, takes: [], days: {}, hunt: {}, tunes: {}, songs: {}, lens: {}, hat: true, finger: 71, goal: 5, pratik: bosKayit(), yedek: null });
+const store = ilkKayit(); // yedek: son yedeğin zamanı
 try { Object.assign(store, JSON.parse(localStorage.getItem(KEY))); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
 const bestOf = (note) => store.takes.reduce((m, t) => (t.note === note && t.ms > m ? t.ms : m), 0);
@@ -94,6 +96,7 @@ const sessiz = () => view === 'parmak' || view === 'takip' || (view === 'bugun' 
 
 async function route() {
   const id = location.hash.slice(1);
+  takilKapat();
   if (view) { views[view].leave?.(); $(view).hidden = true; flushDay(); }
   adim = null;
   view = id in views ? id : null;
@@ -130,6 +133,7 @@ function pause(msg = 'Dinlemeyi durdurdum.') {
   text('noticeText', msg);
   $('notice').hidden = false;
   if ($('notes').open) $('notes').close();
+  takilKapat();
   $('ear').style.setProperty('--on', 0);
 }
 
@@ -301,6 +305,7 @@ function aEnter() {
   clearTimeout(hunt?.timer);
   hunt = { notes: pickNotes(LEVELS[store.level].notes, 10), i: 0, marks: [], from: null, hinted: false, wait: false };
   $('aAgain').hidden = true;
+  $('aTakil').hidden = false;
   const top = store.hunt[store.level];
   text('aBest', top ? `Bu seviyede en iyin 10'da ${top}` : '');
   $('aDots').hidden = false;
@@ -327,17 +332,22 @@ function aFrame(r, _, t) {
   }
   h.marks[h.i] = h.hinted ? 'hint' : 'ok';
   h.wait = true;
+  takilKapat();
   aShow('good');
   say('aSay', noteName(want), 'good');
-  h.timer = setTimeout(() => {
-    h.i++; h.from = null; h.hinted = false; h.wait = false;
-    if (h.i < 10) return aShow();
-    const ok = h.marks.filter((x) => x === 'ok').length;
-    store.hunt[store.level] = Math.max(store.hunt[store.level] ?? 0, ok);
-    save();
-    say('aSay', ok === 10 ? (store.level < 2 ? `Hepsini bildin. ${LEVELS[store.level + 1].name} seviyeyi dene.` : 'Hepsini bildin!') : `10 notanın ${ok} tanesini ipucusuz buldun.`, 'good');
-    $('aAgain').hidden = false;
-  }, 650);
+  h.timer = setTimeout(aSonraki, 650);
+}
+function aSonraki() {
+  const h = hunt;
+  h.i++; h.from = null; h.hinted = false; h.wait = false;
+  if (h.i < 10) return aShow();
+  const ok = h.marks.filter((x) => x === 'ok').length;
+  store.hunt[store.level] = Math.max(store.hunt[store.level] ?? 0, ok);
+  save();
+  $('aDots').lastChild.className = h.marks[9];
+  say('aSay', ok === 10 ? (store.level < 2 ? `Hepsini bildin. ${LEVELS[store.level + 1].name} seviyeyi dene.` : 'Hepsini bildin!') : `10 notanın ${ok} tanesini ipucusuz buldun.`, 'good');
+  $('aTakil').hidden = true;
+  $('aAgain').hidden = false;
 }
 
 /* ---------- Parmaklar ---------- */
@@ -361,7 +371,7 @@ function pShow(m) {
 function pTap(m) { pShow(m); playNotes([{ m, ms: 900 }], store.a4, () => {}, () => {}, 0.01); }
 
 /* ---------- Defterim: ezgiler ---------- */
-let tune = null, step = 0, tuneT = 0, teaching = false;
+let tune = null, step = 0, gecilen = 0, tuneT = 0, teaching = false;
 const song = () => (store.songs[tune.id] ??= []);
 const lens = () => (store.lens[tune.id] ??= []); // her notanın süresi (ms), öğretirken ölçülür
 let lastT = null;
@@ -468,7 +478,7 @@ function ePractice() {
   eGo(0);
   if (was) listen();
 }
-function eGo(n) { step = n; listener.reset(); eShow(); say('eSay', `${noteName(song()[n])} ile başla`); }
+function eGo(n) { step = n; if (!n) gecilen = 0; listener.reset(); eShow(); say('eSay', `${noteName(song()[n])} ile başla`); }
 
 // Bana çal: mikrofon kapanır (yoksa iPhone sesi kısar), bitince dinleme yeniden başlar
 function ePlay() {
@@ -506,6 +516,7 @@ function eShow(at = teaching ? sel : step) {
     $('eStaff').setAttribute('aria-label', sel < 0 ? 'Seçili nota yok' : `Seçili nota ${full(s[sel])}`);
     return;
   }
+  $('eTakil').disabled = end;
   $('eStaff').setAttribute('aria-label', end ? `${s.length} nota` : `Sıradaki nota ${full(s[at])}`);
   $('eBar').style.width = `${s.length ? (at / s.length) * 100 : 0}%`;
 }
@@ -522,11 +533,16 @@ function eFrame(r, _, t) {
   }
   // Tekrar eden nota: yeniden dil vur ya da biraz daha tut
   if (!(r.played || (!repeat && r.held > 0) || (repeat && t - tuneT > 1000))) return;
+  eSonraki(t);
+}
+function eSonraki(t) {
+  const s = song();
   tuneT = t;
   step++;
+  takilKapat();
   eShow();
   if (step < s.length) return say('eSay', '');
-  store.tunes[tune.id] = (store.tunes[tune.id] ?? 0) + 1;
+  if (gecilen * 2 <= s.length) store.tunes[tune.id] = (store.tunes[tune.id] ?? 0) + 1;
   save();
   say('eSay', `${tune.name} bitti, eline sağlık!`, 'good');
 }
@@ -599,7 +615,7 @@ function bSec() {
 }
 function bBasla(no, ezgi = bPlan().ezgi) {
   const g = bPlan();
-  adim = { no };
+  adim = { no, gec: 0 };
   if (no === 0) {
     Object.assign(adim, { nota: 0, nefes: [], tracker: new Tracker({ target: g.uzun[0], a4: store.a4, onEnd: bNefes }) });
   } else if (no === 1) {
@@ -670,6 +686,7 @@ function bFrame(r, f, t) {
     const s = a.tracker.push(f, t);
     if (adim !== a || a.bekle) return;
     if (s.state === 'on') {
+      if (s.ms > 800) takilKapat();
       if (a.take !== a.tracker.take) { a.take = a.tracker.take; smooth = s.cents ?? 0; }
       if (s.cents !== null) smooth += (s.cents - smooth) * 0.06;
       text('bSecs', num(s.ms / 1000, 1));
@@ -684,14 +701,22 @@ function bFrame(r, f, t) {
   const ne = z.push(r, t);
   if (ne === 'yanlis') say('bSay', (r.note - want) % 12 === 0 ? octaveHint(r.note, want) : `Bu ${noteName(r.note)}${a.av && !a.ipucu ? ' sesi' : `, sıradaki ${noteName(want)}`}`, 'off');
   if (ne !== 'ileri') return;
+  takilKapat();
   if (a.av) {
     // Doğru nota bir an görünür kalır
     z.i--; a.bekle = true; bGoster(); say('bSay', noteName(want), 'good');
-    a.timer = setTimeout(() => { z.i++; a.bekle = false; a.from = null; a.ipucu = false; if (z.bitti) return bDone(TAMAM); bGoster(); say('bSay', 'Bu notayı çal'); }, 650);
+    a.timer = setTimeout(() => { z.i++; a.bekle = false; bSonraki(); }, 650);
     return;
   }
+  bSonraki();
+}
+/** Nota çalınınca ya da geçilince. Yarıdan çoğu geçilen adım çalınmış sayılmaz */
+function bSonraki() {
+  const a = adim, z = a.izle;
+  a.from = null; a.ipucu = false;
   bGoster();
-  if (z.bitti) return bDone(TAMAM);
+  if (z.bitti) return bDone(a.gec * 2 > z.notalar.length ? GECILDI : TAMAM);
+  if (a.av) return say('bSay', 'Bu notayı çal');
   const boy = a.no === 1 ? a.dizi.length : a.bir.length;
   say('bSay', z.i % boy ? '' : a.no === 1 ? 'Güzel, bir daha' : 'Güzel, bir kez daha baştan', 'good');
 }
@@ -743,6 +768,80 @@ function bCal() {
   playNotes(a.no === 1 ? a.dizi.map((m) => ({ m, ms: 900 })) : a.bir.map(([m, b]) => ({ m, ms: b * 600 })), store.a4, bDizek, bitir);
 }
 
+/* ---------- Takıldım: beklenen notanın parmakları, istenirse notayı geç ---------- */
+/** Çalınması beklenen nota; beklenmiyorsa undefined */
+function beklenen() {
+  if (view === 'av') return hunt.wait ? undefined : hunt.notes[hunt.i];
+  if (view === 'ezgi') return tune && !teaching ? song()[step] : undefined;
+  if (view !== 'bugun' || !adim || adim.bekle) return undefined;
+  return adim.no === 0 ? bPlan().uzun[adim.nota] : adim.izle.notalar[adim.izle.i];
+}
+function takildim() {
+  // Örnek çalıyorsa önce o durur, dinleme yeniden başlar
+  if (view === 'bugun' && adim?.caliyor) bCal();
+  if (view === 'ezgi' && isPlaying()) eHush(() => eGo(step));
+  const m = beklenen();
+  if (m === undefined) return;
+  if (view === 'av') { hunt.hinted = true; aShow(); }
+  if (view === 'bugun' && adim.av) { adim.ipucu = true; bGoster(); say('bSay', `Bu ${full(m)}`); }
+  const flutte = m >= FLUTE_LOW && m <= FLUTE_HIGH, { left, right } = flutte ? fingers(m) : { left: [], right: [] };
+  text('kTitle', full(m).replace(/^./, (h) => h.toLocaleUpperCase('tr')));
+  $('kFlute').innerHTML = flutte ? fluteChart(pressed(m)) : '';
+  text('kLeft', left.join(', ') || 'boş');
+  text('kRight', right.join(', ') || 'boş');
+  $('kGec').hidden = view === 'bugun' && adim.no === 0; // uzun seste yalnızca adım geçilir
+  $('takil').showModal();
+}
+function takilKapat() { if ($('takil').open) $('takil').close(); }
+function notayiGec() {
+  takilKapat();
+  if (beklenen() === undefined) return;
+  if (view === 'av') { hunt.marks[hunt.i] = 'hint'; return aSonraki(); }
+  if (view === 'ezgi') { gecilen++; return eSonraki(performance.now()); }
+  adim.gec++;
+  adim.izle.gec(performance.now());
+  bSonraki();
+}
+for (const id of ['aTakil', 'eTakil', 'bTakil']) $(id).onclick = takildim;
+$('kGec').onclick = notayiGec;
+
+/* ---------- yedek ---------- */
+const gunAdi = (d) => new Date(d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+let gelen = null; // onay bekleyen yedek
+function yGoster(durum) {
+  $('ySec').hidden = !!gelen;
+  $('yOnay').hidden = !gelen;
+  text('yDurum', durum ?? (gelen ? `Şimdiki kayıtların silinip ${gunAdi(gelen.tarih)} yedeği gelsin mi?` : store.yedek ? `Son yedek: ${gunAdi(store.yedek)}` : 'Yalnızca bu telefonda duruyor'));
+}
+async function yedekAl() {
+  const ad = `ufle-yedek-${new Date().toLocaleDateString('sv')}.txt`; // .txt her telefonda paylaşılabiliyor
+  const { yedek, ...kayit } = store;
+  const dosya = new File([yedekle(kayit)], ad, { type: 'text/plain' });
+  if (navigator.canShare?.({ files: [dosya] })) {
+    try { await navigator.share({ files: [dosya] }); } catch (e) { return e.name === 'AbortError' ? undefined : yGoster('Yedek alınamadı, bir daha dene'); }
+  } else {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(dosya);
+    a.download = ad;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
+  store.yedek = Date.now(); save();
+  yGoster();
+}
+$('yAl').onclick = yedekAl;
+$('yAc').onclick = () => $('yDosya').click();
+$('yDosya').onchange = async (e) => {
+  const dosya = e.target.files[0];
+  e.target.value = '';
+  if (!dosya) return;
+  gelen = yedekOku(await dosya.text().catch(() => ''));
+  yGoster(gelen ? undefined : 'Bu dosya bir Üfle yedeği değil');
+};
+$('yVazgec').onclick = () => { gelen = null; yGoster(); };
+$('yTamam').onclick = () => { Object.assign(store, ilkKayit(), gelen.kayit, { yedek: +gelen.tarih }); save(); location.reload(); };
+navigator.storage?.persist?.().catch(() => {}); // telefon yer açarken kayıtları silmesin
+
 /* ---------- ayarlar ve düğmeler ---------- */
 function setA4(v) {
   store.a4 = tracker.a4 = listener.a4 = Math.max(435, Math.min(446, v));
@@ -751,7 +850,7 @@ function setA4(v) {
 }
 const setDebug = (v) => { store.debug = v; save(); $('raw').hidden = !v; $('debug').checked = v; };
 
-$('settings').onclick = () => $('prefs').showModal();
+$('settings').onclick = () => { gelen = null; yGoster(); $('prefs').showModal(); };
 $('a4down').onclick = () => setA4(store.a4 - 1);
 $('a4up').onclick = () => setA4(store.a4 + 1);
 $('debug').onchange = (e) => setDebug(e.target.checked);

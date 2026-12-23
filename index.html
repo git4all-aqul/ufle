@@ -59,13 +59,14 @@
     <p class="say" id="aSay" role="status"></p>
     <div class="dots" id="aDots" aria-hidden="true"></div>
     <p class="best" id="aBest"></p>
+    <button class="ghost tek" id="aTakil">Takıldım</button>
     <button class="main" id="aAgain" hidden>Yeni tur</button>
   </section>
 
   <section id="parmak" class="view" hidden>
     <div class="note"><p id="pName"></p><svg class="staff one" id="pStaff" aria-hidden="true"></svg></div>
     <div id="pFlute" aria-hidden="true"></div>
-    <dl id="pHands" role="status"><div><dt>Sol el</dt><dd id="pLeft"></dd></div><div><dt>Sağ el</dt><dd id="pRight"></dd></div></dl>
+    <dl id="pHands" class="eller" role="status"><div><dt>Sol el</dt><dd id="pLeft"></dd></div><div><dt>Sağ el</dt><dd id="pRight"></dd></div></dl>
     <div class="seg" id="pRegs"></div>
     <div class="keys" id="pKeys"></div>
   </section>
@@ -78,7 +79,7 @@
       <svg class="staff" id="eStaff" role="img"></svg>
       <div class="nav"><button class="round" id="ePrev" aria-label="Önceki nota"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><p class="say" id="eSay" role="status"></p><button class="round" id="eNext" aria-label="Sonraki nota"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button></div>
       <div id="ePractice"><div class="bar"><i id="eBar"></i></div>
-        <div class="row"><button class="ghost" id="eLine">Satır başı</button><button class="ghost" id="eReset">En baştan</button></div>
+        <div class="row"><button class="ghost" id="eLine">Satır başı</button><button class="ghost" id="eReset">En baştan</button><button class="ghost" id="eTakil">Takıldım</button></div>
         <div class="row"><button class="link" id="ePlay">Bana çal</button><button class="link" id="eEdit">Notaları düzenle</button></div></div>
       <div id="eTeach" hidden>
         <div id="eTap">
@@ -105,7 +106,7 @@
       <div id="bStaves"><svg class="staff" id="bStaff" role="img"></svg><svg class="staff" id="bStaff2" aria-hidden="true"></svg></div>
       <p class="say" id="bSay" role="status"></p>
       <div class="dots" id="bDots" role="img"></div>
-      <button class="ghost" id="bPlay">Bana çal</button>
+      <div class="row"><button class="ghost" id="bPlay">Bana çal</button><button class="ghost" id="bTakil">Takıldım</button></div>
       <button class="link" id="bSkip">Bu adımı geç</button>
     </div>
     <div id="bPick" hidden></div>
@@ -130,12 +131,23 @@
   <div id="grid"></div>
 </dialog>
 
+<dialog id="takil" aria-labelledby="kTitle">
+  <header><h2 id="kTitle"></h2><button class="close">Kapat</button></header>
+  <div id="kFlute" aria-hidden="true"></div>
+  <dl class="eller"><div><dt>Sol el</dt><dd id="kLeft"></dd></div><div><dt>Sağ el</dt><dd id="kRight"></dd></div></dl>
+  <button class="ghost tek" id="kGec">Bu notayı geç</button>
+</dialog>
+
 <dialog id="prefs" aria-labelledby="pTitle">
   <header><h2 id="pTitle">Ayarlar</h2><button class="close">Kapat</button></header>
   <div class="pref"><span>La akordu</span><button id="a4down" class="round" aria-label="Azalt">−</button><output id="a4"></output><button id="a4up" class="round" aria-label="Artır">+</button></div>
   <label class="pref"><span>Bere</span><input type="checkbox" id="hat"></label>
+  <div class="pref"><span>Kayıtların<small id="yDurum" role="status"></small></span></div>
+  <div class="row" id="ySec"><button class="ghost" id="yAl">Yedekle</button><button class="ghost" id="yAc">Geri yükle</button></div>
+  <div class="row" id="yOnay" hidden><button class="ghost" id="yVazgec">Vazgeç</button><button class="main" id="yTamam">Geri yükle</button></div>
+  <input type="file" id="yDosya" hidden>
   <label class="pref"><span>Ölçüm bilgisini göster<small>Algılama tuhaf davranırsa işe yarar</small></span><input type="checkbox" id="debug"></label>
-  <p class="ver">Sürüm 17. Flüt sesi: <a href="https://github.com/Makefully-Studios/tonejs-instruments">tonejs-instruments</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, kısaltılarak.</p>
+  <p class="ver">Sürüm 18. Flüt sesi: <a href="https://github.com/Makefully-Studios/tonejs-instruments">tonejs-instruments</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, kısaltılarak.</p>
 </dialog>
 
 <script type="module" src="app.js"></script>

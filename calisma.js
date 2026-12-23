@@ -54,6 +54,8 @@ const TEKRAR_MS = 1800; // aynı nota arka arkaya gelince dil vuruşu duyulmasa 
 export class Izleyici {
   constructor(notalar, tut = 0) { Object.assign(this, { notalar, tut, i: 0, onceki: null, t: 0 }); }
   get bitti() { return this.i >= this.notalar.length; }
+  /** Beklenen notayı çalınmış saymadan atlar */
+  gec(t) { this.onceki = this.notalar[this.i]; this.t = t; this.i++; }
   /** r: NoteListener çıktısı. Döner: 'ileri' | 'yanlis' | null */
   push(r, t) {
     if (this.bitti || r.note === null) return null;

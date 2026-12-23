@@ -140,6 +140,9 @@ h3 { font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -.02e
 .row { display: flex; gap: 12px; }
 .ghost { flex: 1; min-height: 56px; border-radius: 16px; background: var(--well); font-size: 18px; font-weight: 600; }
 
+.ghost.tek { flex: none; width: 100%; }
+#kFlute { margin: 0 -20px; } #yOnay .main { flex: 1; width: auto; min-height: 56px; font-size: 18px; }
+
 .link { width: 100%; min-height: 48px; margin-top: 6px; color: var(--dim); }
 #eTeach .main { margin-top: 12px; }
 .main:disabled, .ghost:disabled { opacity: .4; }
@@ -189,8 +192,8 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 .note small { font-size: .5em; color: var(--dim); margin-left: .08em; letter-spacing: 0; }
 .note .staff { flex: 1; width: 50%; height: clamp(100px, 20vh, 170px); margin: 0; }
 #pFlute { margin: auto -20px; }
-#pHands { display: grid; gap: 4px; margin: 0 0 12px; font-size: clamp(17px, 4.9vw, 21px); line-height: 1.25; }
-#pHands div { display: flex; gap: 10px; } #pHands dt { color: var(--dim); flex: none; width: 3.2em; } #pHands dd { margin: 0; font-weight: 600; }
+.eller { display: grid; gap: 4px; margin: 0 0 12px; font-size: clamp(17px, 4.9vw, 21px); line-height: 1.25; }
+.eller div { display: flex; gap: 10px; } .eller dt { color: var(--dim); flex: none; width: 3.2em; } .eller dd { margin: 0; font-weight: 600; }
 .keys [aria-pressed=true] { background: var(--gold); color: var(--ink); }
 @media (max-height: 700px) { #pFlute { margin-block: -20px -2px; } #pHands { margin-bottom: 4px; } }
 
@@ -228,6 +231,6 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 #bBar .tam { background: var(--gold); } #bBar .simdi { background: var(--text); }
 #bDisc { flex: none; display: grid; align-content: center; width: min(62vw, 30vh, 260px); aspect-ratio: 1; margin: 5vh auto 2vh; } #bStep .dots { margin-top: auto; } #bDisc b { font-size: min(23vw, 11vh, 96px); }
 #bStaves { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; min-height: 0; } #bStaves .staff { margin: 0; max-height: 30vh; }
-#bStep .say { margin-top: 12px; } #bStep .ghost { flex: none; margin-top: 8px; }
+#bStep .say { margin-top: 12px; } #bStep .row { margin-top: 8px; }
 #bPick { margin: auto 0; display: grid; gap: 18px; }
 #bPick button { display: flex; align-items: center; gap: 18px; text-align: left; font: 700 24px/1.2 var(--serif); letter-spacing: -.015em; } #bPick .art { width: 112px; flex: none; border-radius: 16px; }
