@@ -60,12 +60,12 @@ h1 { font-size: 34px; font-weight: 800; letter-spacing: -.025em; }
 #days .gelecek::before { background: radial-gradient(circle, var(--well) 5px, transparent 5.500px); }
 #days .bugun { color: var(--text); font-weight: 750; }
 
-nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; margin-top: 14px; }
-nav a { color: inherit; text-decoration: none; text-align: center; font-size: clamp(13px, 3.8vw, 15.500px); line-height: 1.2; font-weight: 600; white-space: nowrap; }
+nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px 4px; margin-top: 14px; }
+nav a { color: inherit; text-decoration: none; text-align: center; font-size: clamp(12px, 3.5vw, 14.500px); line-height: 1.2; font-weight: 600; white-space: nowrap; }
 nav i { position: relative; display: block; width: min(100%, 72px); margin: 0 auto 6px; }
 nav i::after { content: ''; position: absolute; inset: 5%; border-radius: 48%; opacity: .32; background: url(img/gren.png) 0 0 / 96px; -webkit-mask: linear-gradient(155deg, transparent 30%, #000); mask: linear-gradient(155deg, transparent 30%, #000); }
 nav .hero { grid-column: 1 / -1; position: relative; text-align: left; background: var(--accent) var(--kagit); color: var(--onAccent); border-radius: 20px; padding: 14px 20px 16px; }
-.hero strong { display: block; font: 800 28px/1.2 var(--serif); letter-spacing: -.02em; }
+.hero strong { display: block; font: 800 clamp(19px, 5.7vw, 24px)/1.25 var(--serif); letter-spacing: -.02em; }
 .hero span { font-size: 16px; font-weight: 500; }
 nav .hero i { position: absolute; right: 16px; top: 50%; width: 58px; margin: 0; transform: translateY(-50%); }
 nav a:active, .main:active, #week:active { opacity: .8; }
@@ -162,7 +162,7 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 .pref input::before { content: ''; position: absolute; inset: 4px auto 4px 4px; width: 26px; border-radius: 50%; background: var(--dim); }
 .pref input:checked { background: var(--accent); } .pref input:checked::before { left: 26px; background: var(--onAccent); }
 
-@media (max-height: 700px) { .big b { font-size: 84px; } .time b { font-size: 48px; } .tip { min-height: 52px; font-size: 16px; } .sheet { padding-top: 12px; } #week { row-gap: 8px; } nav { row-gap: 8px; margin-top: 8px; } nav .hero { padding: 7px 18px 9px; } .hero strong { font-size: 24px; } nav i { width: 54px; margin-bottom: 3px; } nav .hero i { width: 46px; } }
+@media (max-height: 700px) { .big b { font-size: 84px; } .time b { font-size: 48px; } .tip { min-height: 52px; font-size: 16px; } .sheet { padding-top: 12px; } #week { row-gap: 8px; } nav { row-gap: 8px; margin-top: 8px; } nav .hero { padding: 7px 18px 9px; } .hero strong { font-size: 21px; } nav i { width: 54px; margin-bottom: 3px; } nav .hero i { width: 46px; } }
 @media (prefers-reduced-motion: no-preference) { .nt.good { animation: pop .3s; } @keyframes pop { 40% { opacity: .3; } } }
 .ver { color: var(--dim); font-size: 14px; padding-top: 8px; }
 
@@ -213,3 +213,21 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 #calDays .az { box-shadow: inset 0 0 0 2.500px var(--gold); } #calDays .tam { background: var(--gold); color: var(--ink); font-weight: 700; }
 #calDays .bugun { font-weight: 800; text-decoration: underline; text-decoration-thickness: 2.500px; text-underline-offset: 3px; } #calDays .gelecek { color: var(--line); }
 #takip .pref { margin: 8px 0; }
+
+/* ---- bugünün çalışması ---- */
+#bList, #bStep { flex: 1; display: flex; flex-direction: column; }
+#bSteps { list-style: none; padding: 4px 16px; margin: 22px 0 0; border-radius: 22px; background: var(--card) var(--kagit); color: var(--ink); }
+#bSteps li { display: flex; align-items: center; gap: 14px; padding: 14px 0; } #bSteps li + li { border-top: 1.500px solid #dfca98; }
+#bSteps i { width: 60px; flex: none; } #bSteps .art { border-radius: 12px; } #bSteps p { flex: 1; }
+#bSteps strong { display: block; font: 700 20px/1.25 var(--serif); letter-spacing: -.015em; } #bSteps span { color: #62553f; }
+#bSteps em { width: 28px; height: 28px; flex: none; border-radius: 50%; border: 2.500px solid #a3916a; }
+#bSteps .tam em { border: 0; background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23241a4d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.500 14.500l4 4 7.500-8.500'/%3E%3C/svg%3E"); }
+#bSteps .gecti em { border: 0; height: 4px; border-radius: 2px; background: #a3916a; }
+#bTip { margin: auto 0; padding: 16px 0; min-height: 0; }
+#bBar { display: flex; gap: 6px; margin: 4px 0 12px; } #bBar i { flex: 1; height: 6px; border-radius: 3px; background: var(--well); }
+#bBar .tam { background: var(--gold); } #bBar .simdi { background: var(--text); }
+#bDisc { flex: none; display: grid; align-content: center; width: min(62vw, 30vh, 260px); aspect-ratio: 1; margin: 5vh auto 2vh; } #bStep .dots { margin-top: auto; } #bDisc b { font-size: min(23vw, 11vh, 96px); }
+#bStaves { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; min-height: 0; } #bStaves .staff { margin: 0; max-height: 30vh; }
+#bStep .say { margin-top: 12px; } #bStep .ghost { flex: none; margin-top: 8px; }
+#bPick { margin: auto 0; display: grid; gap: 18px; }
+#bPick button { display: flex; align-items: center; gap: 18px; text-align: left; font: 700 24px/1.2 var(--serif); letter-spacing: -.015em; } #bPick .art { width: 112px; flex: none; border-radius: 16px; }

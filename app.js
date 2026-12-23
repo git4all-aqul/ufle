@@ -8,6 +8,7 @@ import { pressed, fingers } from './fingering.js';
 import { fluteChart, TILES, COVERS, MIC } from './art.js';
 import { afis } from './resim.js';
 import { HEDEFLER, gunAnahtari as dayKey, hafta, seri, ay, sure } from './takip.js';
+import { EZGILER, HAFTA, NEFES, TEKRAR, EZGI_TEKRAR, OLCU, TAMAM, GECILDI, nefesHedefi, bosKayit, bittiMi, bugune, isaretle, Izleyici } from './calisma.js';
 import { TUNES, LEVELS, pickNotes } from './tunes.js';
 
 const $ = (id) => document.getElementById(id);
@@ -19,7 +20,7 @@ const full = (m) => `${register(m)} ${noteName(m)}`;
 
 /* ---------- kayıtlar ---------- */
 const KEY = 'ufle.v1';
-const store = { target: 71, a4: 440, debug: false, level: 0, takes: [], days: {}, hunt: {}, tunes: {}, songs: {}, lens: {}, hat: true, finger: 71, goal: 5 };
+const store = { target: 71, a4: 440, debug: false, level: 0, takes: [], days: {}, hunt: {}, tunes: {}, songs: {}, lens: {}, hat: true, finger: 71, goal: 5, pratik: bosKayit() };
 try { Object.assign(store, JSON.parse(localStorage.getItem(KEY))); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
 const bestOf = (note) => store.takes.reduce((m, t) => (t.note === note && t.ms > m ? t.ms : m), 0);
@@ -28,11 +29,13 @@ const bestOf = (note) => store.takes.reduce((m, t) => (t.note === note && t.ms >
 const KISA = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
 const GUN = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 const bugunMs = () => store.days[dayKey()] ?? 0;
-const kalan = () => Math.ceil(store.goal - bugunMs() / 60000); // hedefe kalan dakika
+const kalan = () => (store.pratik.bitti[dayKey()] ? 0 : Math.ceil(store.goal - bugunMs() / 60000)); // hedefe kalan dakika; günlük çalışma bittiyse hedef de tamam
 const doluluk = (g) => (g.oran >= 1 ? 'hedef tamam' : g.on ? 'çalıştın' : g.gelecek ? '' : g.bugun ? 'bugün' : 'boş');
 
 function paintHome() {
-  const ms = bugunMs(), h = hafta(store.days, store.goal);
+  const ms = bugunMs(), h = hafta(store.days, store.goal, new Date(), store.pratik.bitti);
+  bGuncelle();
+  text('heroAlt', bittiMi(store.pratik) ? 'Bugünkü tamam, yarın devam' : `${store.pratik.gun + 1}. gün, yaklaşık 5 dakika`);
   $('scene').innerHTML = afis(store.hat);
   text('today', ms < 1000 ? 'Bugün bir ses ver' : `Bugün ${sure(ms)} çaldın`);
   $('today').classList.toggle('sigdir', ms >= 3600000); // saatli yazı uzun
@@ -56,12 +59,12 @@ function tEnter() {
 }
 function tShow() {
   const ms = bugunMs(), left = kalan(), n = seri(store.days), now = new Date();
-  const p = Math.min(1, ms / (store.goal * 60000));
+  const p = left <= 0 ? 1 : Math.min(1, ms / (store.goal * 60000));
   $('tArc').style.strokeDasharray = `${p * 100} 100`;
   $('tArc').style.opacity = p ? 1 : 0;
   $('tRing').classList.toggle('tam', p >= 1);
   text('tMin', ms && ms < 60000 ? sure(ms) : String(Math.floor(ms / 60000)));
-  text('tOf', `/ ${store.goal} dakika`);
+  text('tOf', store.pratik.bitti[dayKey()] && ms < store.goal * 60000 ? (ms < 60000 ? 'çaldın' : 'dakika çaldın') : `/ ${store.goal} dakika`);
   say('tSay', left <= 0 ? 'Bugünkü hedef tamam, eline sağlık!' : ms < 1000 ? (n ? `${n} günlük serin seni bekliyor` : 'Bir iki dakika bile yeter') : `Hedefe ${left} dakika kaldı`, left <= 0 ? 'good' : '');
   text('tStreak', `${n} gün`);
   text('tMonthName', 'Bu ay');
@@ -74,7 +77,7 @@ function tShow() {
   text('calName', calAt.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' }));
   $('calNext').disabled = calAt.getFullYear() === now.getFullYear() && calAt.getMonth() === now.getMonth();
   const kutu = (etiket, sinif, ad) => { const e = document.createElement('span'); e.textContent = etiket; e.className = sinif; if (ad) { e.setAttribute('role', 'img'); e.setAttribute('aria-label', ad); } return e; };
-  $('calDays').replaceChildren(...KISA.map((g) => kutu(g, 'ad')), ...ay(store.days, store.goal, calAt.getFullYear(), calAt.getMonth()).map((g) => {
+  $('calDays').replaceChildren(...KISA.map((g) => kutu(g, 'ad')), ...ay(store.days, store.goal, calAt.getFullYear(), calAt.getMonth(), now, store.pratik.bitti).map((g) => {
     if (!g) return kutu('', '');
     const e = kutu(g.d.getDate(), `${g.oran >= 1 ? 'tam' : g.on ? 'az' : ''} ${g.bugun ? 'bugun' : ''} ${g.gelecek ? 'gelecek' : ''}`, `${g.d.getDate()} ${doluluk(g)}`);
     return e;
@@ -84,13 +87,15 @@ function setGoal(d) { store.goal = HEDEFLER[Math.max(0, Math.min(HEDEFLER.length
 
 /* ---------- ekranlar ---------- */
 const listener = new NoteListener(store.a4);
-const TITLES = { dinle: 'Dinle', uzun: 'Üfle', av: 'Nota avı', parmak: 'Parmaklar', ezgi: 'Defterim', takip: 'Çalışma' };
-const views = { dinle: { enter: dEnter, frame: dFrame }, uzun: { enter: uEnter, frame: uFrame, leave: () => tracker.finish() }, av: { enter: aEnter, frame: aFrame, leave: () => clearTimeout(hunt?.timer) }, parmak: { enter: pEnter, leave: stopNotes }, takip: { enter: tEnter }, ezgi: { enter: eEnter, frame: eFrame, leave: eSilence } };
+const TITLES = { dinle: 'Dinle', uzun: 'Üfle', av: 'Nota avı', parmak: 'Parmaklar', ezgi: 'Defterim', takip: 'Çalışma', bugun: 'Bugünün çalışması' };
+const views = { bugun: { enter: bEnter, frame: bFrame, leave: bLeave }, dinle: { enter: dEnter, frame: dFrame }, uzun: { enter: uEnter, frame: uFrame, leave: () => tracker.finish() }, av: { enter: aEnter, frame: aFrame, leave: () => clearTimeout(hunt?.timer) }, parmak: { enter: pEnter, leave: stopNotes }, takip: { enter: tEnter }, ezgi: { enter: eEnter, frame: eFrame, leave: eSilence } };
 let view = null;
+const sessiz = () => view === 'parmak' || view === 'takip' || (view === 'bugun' && !adim); // mikrofonsuz ekranlar
 
 async function route() {
   const id = location.hash.slice(1);
   if (view) { views[view].leave?.(); $(view).hidden = true; flushDay(); }
+  adim = null;
   view = id in views ? id : null;
   $('home').hidden = !!view;
   $('work').hidden = !view;
@@ -98,7 +103,7 @@ async function route() {
   if (!view) { mic.stop(); paintHome(); return; }
   text('title', TITLES[view]);
   views[view].enter();
-  if (view !== 'parmak' && view !== 'takip') return listen();
+  if (!sessiz()) return listen();
   // Burada dinlemez, yalnızca gösterir ve çalar
   $('notice').hidden = true;
   $(view).hidden = false;
@@ -526,6 +531,218 @@ function eFrame(r, _, t) {
   say('eSay', `${tune.name} bitti, eline sağlık!`, 'good');
 }
 
+/* ---------- Bugünün çalışması ---------- */
+const ADIMLAR = ['Uzun ses', 'Geçiş', 'Ezgi'];
+let adim = null; // çalınan adım: { no, ... }
+const bPlan = () => HAFTA[store.pratik.gun];
+const satirlar = (id) => EZGILER[id].satirlar.slice(0, bPlan().satir);
+const saniye = (ms) => `${num(ms / 1000, 1)} saniye`;
+function bGuncelle() { const p = bugune(store.pratik, dayKey()); if (p !== store.pratik) { store.pratik = p; save(); } }
+
+/** Günün üç adımı; bitince günün özeti */
+function bEnter() {
+  bLeave();
+  adim = null;
+  mic.stop(); flushDay();
+  $('ear').style.setProperty('--on', 0);
+  bGuncelle();
+  const p = store.pratik, g = bPlan(), bitti = bittiMi(p), son = p.gun === HAFTA.length - 1;
+  $('bStep').hidden = $('bPick').hidden = true;
+  $('bList').hidden = false;
+  text('title', 'Bugünün çalışması');
+  text('bDay', bitti ? 'Bugünlük tamam' : `${p.gun + 1}. gün`);
+  const alt = [g.uzun.map(noteName).join(', '), g.gecis === 'av' ? '10 karışık nota' : g.gecis.map(noteName).join(' '), g.ezgi ? EZGILER[g.ezgi].ad + (g.satir ? ', ilk yarısı' : '') : 'Sevdiğini seç'];
+  $('bSteps').replaceChildren(...ADIMLAR.map((ad, i) => {
+    const li = document.createElement('li');
+    li.className = p.adim[i] === TAMAM ? 'tam' : p.adim[i] ? 'gecti' : '';
+    li.innerHTML = `<i>${[TILES.uzun, TILES.av, COVERS[g.ezgi] ?? TILES.ezgi][i]}</i><p><strong></strong><span></span></p><em></em>`;
+    li.querySelector('strong').textContent = ad;
+    li.querySelector('span').textContent = alt[i];
+    li.querySelector('em').setAttribute('aria-label', p.adim[i] === TAMAM ? 'tamam' : p.adim[i] ? 'geçildi' : '');
+    return li;
+  }));
+  text('bTip', !bitti ? '' : son && p.ilk && p.son ? `Si notasında ilk gün ${saniye(p.ilk)}, bugün ${saniye(p.son)} tuttun.` : son ? 'Bir haftayı tamamladın, eline sağlık!' : `Eline sağlık! Yarın ${p.gun + 2}. gün.`);
+  text('bGo', bitti ? 'Bir daha çal' : p.adim.some(Boolean) ? 'Devam et' : 'Başla');
+}
+function bLeave() { adim?.tracker?.finish(); clearTimeout(adim?.timer); stopNotes(); }
+/** Kesilen adıma dönüş: bitmişse listeye, ara beklemedeyse adımın başına, değilse kaldığı yere */
+function bDevam() {
+  if (!adim) return bEnter();
+  if (!adim.bekle) return listen();
+  store.pratik.adim[adim.no] ? bEnter() : bBasla(adim.no, adim.ezgi);
+}
+
+function bStart() {
+  bGuncelle(); // ekran gece yarısından beri açık kalmış olabilir
+  loadFlute();
+  bAdim(bittiMi(store.pratik) ? 0 : store.pratik.adim.indexOf(0));
+}
+function bAdim(no) {
+  if (no === 2 && !bPlan().ezgi) return bSec();
+  bBasla(no);
+}
+/** Son gün: ezgiyi çalan seçer */
+function bSec() {
+  adim = null;
+  mic.stop(); flushDay();
+  $('ear').style.setProperty('--on', 0);
+  $('bList').hidden = $('bStep').hidden = true;
+  $('bPick').hidden = false;
+  text('title', 'Hangisini çalalım?');
+  $('bPick').replaceChildren(...Object.entries(EZGILER).map(([id, e]) => {
+    const b = document.createElement('button');
+    b.innerHTML = COVERS[id];
+    b.append(e.ad);
+    b.onclick = () => bBasla(2, id);
+    return b;
+  }));
+}
+function bBasla(no, ezgi = bPlan().ezgi) {
+  const g = bPlan();
+  adim = { no };
+  if (no === 0) {
+    Object.assign(adim, { nota: 0, nefes: [], tracker: new Tracker({ target: g.uzun[0], a4: store.a4, onEnd: bNefes }) });
+  } else if (no === 1) {
+    const av = g.gecis === 'av', dizi = av ? pickNotes(LEVELS[0].notes, 10) : g.gecis;
+    Object.assign(adim, { av, dizi, izle: new Izleyici(av ? dizi : Array(TEKRAR).fill(dizi).flat(), av ? 120 : 500), from: null, ipucu: false });
+  } else {
+    const s = satirlar(ezgi), bir = s.flat();
+    Object.assign(adim, { ezgi, s, bir, izle: new Izleyici(Array(EZGI_TEKRAR).fill(bir.map(([m]) => m)).flat()) });
+  }
+  listener.reset();
+  $('bList').hidden = $('bPick').hidden = true;
+  $('bStep').hidden = false;
+  $('bDisc').hidden = $('bTime').hidden = no !== 0;
+  $('bStaves').hidden = no === 0;
+  $('bStaff2').style.display = no === 2 ? '' : 'none';
+  $('bPlay').hidden = no === 0 || !!adim.av;
+  text('bPlay', 'Bana çal');
+  text('title', no === 2 ? EZGILER[ezgi].ad : ADIMLAR[no]);
+  $('bBar').replaceChildren(...ADIMLAR.map((_, i) => Object.assign(document.createElement('i'), { className: i < no ? 'tam' : i === no ? 'simdi' : '' })));
+  $('bBar').setAttribute('aria-label', `${no + 1}. adım, toplam 3`);
+  say('bSay', no === 0 ? 'Derin nefes al ve üfle' : no === 2 ? 'Acele etme, ağır ağır çal' : adim.av ? 'Bu notayı çal' : 'Her notayı biraz tut');
+  bGoster();
+  listen();
+}
+
+function bNoktalar(n, sinif) { $('bDots').replaceChildren(...Array.from({ length: n }, (_, i) => Object.assign(document.createElement('i'), { className: sinif(i) }))); }
+function bGoster() {
+  const a = adim;
+  if (a.no === 0) {
+    const m = bPlan().uzun[a.nota];
+    text('bName', noteName(m)); text('bReg', register(m));
+    bNoktalar(NEFES, (i) => (a.nefes[i] === undefined ? '' : a.nefes[i] ? 'ok' : 'hint'));
+    return $('bDots').setAttribute('aria-label', `${NEFES} nefesin ${a.nefes.length} tanesi tamam`);
+  }
+  const z = a.izle, i = Math.min(z.i, z.notalar.length - 1);
+  if (a.av) {
+    const m = z.notalar[i], ok = z.bitti || a.bekle;
+    drawStaff($('bStaff'), [{ m, plain: true, cls: ok ? 'good' : '', label: ok || a.ipucu ? noteName(m) : '' }], 1);
+    $('bStaff').setAttribute('aria-label', full(m));
+    bNoktalar(10, (k) => (k < z.i ? 'ok' : ''));
+    return $('bDots').setAttribute('aria-label', `10 notanın ${z.i} tanesi tamam`);
+  }
+  const boy = a.no === 1 ? a.dizi.length : a.bir.length, tur = Math.floor(i / boy);
+  bNoktalar(a.no === 1 ? TEKRAR : EZGI_TEKRAR, (k) => (k < Math.floor(z.i / boy) ? 'ok' : ''));
+  $('bDots').setAttribute('aria-label', `${Math.floor(z.i / boy)} tekrar tamam`);
+  bDizek(z.bitti ? boy : i - tur * boy);
+}
+/** Geçişin ya da ezginin at. notasını gösterir */
+function bDizek(at) {
+  const a = adim, s = a.no === 1 ? [a.dizi.map((m) => [m, 0])] : a.s;
+  let bas = 0, k = 0;
+  while (k < s.length - 1 && at >= bas + s[k].length) bas += s[k++].length;
+  // İki satır birden görünür; son satırda bir önceki de durur
+  const ilk = Math.max(0, Math.min(k, s.length - 2)), ciz = (id, n) => {
+    const from = s.slice(0, n).reduce((x, y) => x + y.length, 0);
+    drawStaff($(id), (s[n] ?? []).map(([m, beats], j) => ({ m, beats, plain: !beats, label: noteName(m), cls: from + j === at ? 'now' : from + j < at ? 'done' : '' })), a.no === 1 ? s[n].length : 8);
+  };
+  ciz('bStaff', ilk);
+  if (a.no === 2) ciz('bStaff2', ilk + 1);
+  const nota = s.flat()[at];
+  $('bStaff').setAttribute('aria-label', nota ? `Sıradaki nota ${full(nota[0])}` : 'Bitti');
+}
+
+function bFrame(r, f, t) {
+  const a = adim;
+  if (!a || a.bekle) return;
+  if (a.no === 0) {
+    const s = a.tracker.push(f, t);
+    if (adim !== a || a.bekle) return;
+    if (s.state === 'on') {
+      if (a.take !== a.tracker.take) { a.take = a.tracker.take; smooth = s.cents ?? 0; }
+      if (s.cents !== null) smooth += (s.cents - smooth) * 0.06;
+      text('bSecs', num(s.ms / 1000, 1));
+      const hedef = s.ms >= nefesHedefi(store.pratik.hafta);
+      say('bSay', hedef ? 'Hedefi geçtin, tutabildiğin kadar tut' : Math.abs(smooth) <= GOOD ? 'Güzel, böyle tut' : smooth < 0 ? 'Biraz pes' : 'Biraz tiz', hedef || Math.abs(smooth) <= GOOD ? 'good' : 'off');
+    } else if (s.state === 'octave') say('bSay', octaveHint(s.note, a.tracker.target), 'off');
+    else if (s.state === 'wrong') say('bSay', `Bu ${noteName(s.note)} sesi`, 'off');
+    return;
+  }
+  const z = a.izle, want = z.notalar[z.i];
+  if (a.av) { a.from ??= t; if (!a.ipucu && t - a.from > HINT_MS) { a.ipucu = true; bGoster(); say('bSay', `Bu ${full(want)}`); } }
+  const ne = z.push(r, t);
+  if (ne === 'yanlis') say('bSay', (r.note - want) % 12 === 0 ? octaveHint(r.note, want) : `Bu ${noteName(r.note)}${a.av && !a.ipucu ? ' sesi' : `, sıradaki ${noteName(want)}`}`, 'off');
+  if (ne !== 'ileri') return;
+  if (a.av) {
+    // Doğru nota bir an görünür kalır
+    z.i--; a.bekle = true; bGoster(); say('bSay', noteName(want), 'good');
+    a.timer = setTimeout(() => { z.i++; a.bekle = false; a.from = null; a.ipucu = false; if (z.bitti) return bDone(TAMAM); bGoster(); say('bSay', 'Bu notayı çal'); }, 650);
+    return;
+  }
+  bGoster();
+  if (z.bitti) return bDone(TAMAM);
+  const boy = a.no === 1 ? a.dizi.length : a.bir.length;
+  say('bSay', z.i % boy ? '' : a.no === 1 ? 'Güzel, bir daha' : 'Güzel, bir kez daha baştan', 'good');
+}
+
+function bNefes(sonuc) {
+  const a = adim;
+  if (!a || a.bekle) return;
+  if (!sonuc || sonuc.ms < 1500) { text('bSecs', '0,0'); return say('bSay', 'Biraz daha uzun üfle'); }
+  store.takes = [...store.takes, { d: Date.now(), ...sonuc }].slice(-1000);
+  const p = store.pratik, k = p.gun === 0 ? 'ilk' : 'son';
+  if (sonuc.note === OLCU) p[k] = Math.max(p[k], sonuc.ms);
+  save();
+  a.nefes.push(sonuc.ms >= nefesHedefi(p.hafta));
+  text('bSecs', num(sonuc.ms / 1000, 1));
+  bGoster();
+  if (a.nefes.length < NEFES) return say('bSay', advice(sonuc));
+  if (a.nota === bPlan().uzun.length - 1) return bDone(TAMAM);
+  a.bekle = true;
+  const m = bPlan().uzun[a.nota + 1];
+  say('bSay', `Güzel. Şimdi ${noteName(m)}`, 'good');
+  a.timer = setTimeout(() => { a.nota++; a.nefes = []; a.tracker.setTarget(m); a.bekle = false; text('bSecs', '0,0'); bGoster(); say('bSay', 'Derin nefes al ve üfle'); }, 1800);
+}
+
+function bDone(hal) {
+  const a = adim;
+  if (!a) return;
+  clearTimeout(a.timer);
+  a.bekle = true;
+  stopNotes();
+  flushDay();
+  store.pratik = isaretle(store.pratik, a.no, hal); save();
+  const sonraki = () => { if (adim !== a) return; a.no < 2 ? bAdim(a.no + 1) : bEnter(); };
+  if (hal !== TAMAM) return sonraki();
+  say('bSay', a.no < 2 ? `Eline sağlık. Sırada: ${ADIMLAR[a.no + 1]}` : 'Bitti, eline sağlık!', 'good');
+  a.timer = setTimeout(sonraki, 2200);
+}
+
+// Mikrofon kapanır (yoksa iPhone sesi kısar), bitince dinleme yeniden başlar
+function bCal() {
+  const a = adim;
+  if (a.bekle && !a.caliyor) return;
+  const bitir = () => { if (adim !== a) return; a.caliyor = a.bekle = false; stopNotes(); text('bPlay', 'Bana çal'); bGoster(); say('bSay', 'Şimdi sen çal'); listener.reset(); listen(); };
+  if (a.caliyor) return bitir();
+  a.caliyor = a.bekle = true;
+  mic.stop(); flushDay();
+  $('ear').style.setProperty('--on', 0);
+  text('bPlay', 'Durdur');
+  say('bSay', 'Önce bir dinle');
+  playNotes(a.no === 1 ? a.dizi.map((m) => ({ m, ms: 900 })) : a.bir.map(([m, b]) => ({ m, ms: b * 600 })), store.a4, bDizek, bitir);
+}
+
 /* ---------- ayarlar ve düğmeler ---------- */
 function setA4(v) {
   store.a4 = tracker.a4 = listener.a4 = Math.max(435, Math.min(446, v));
@@ -542,11 +759,14 @@ for (const d of document.querySelectorAll('dialog')) {
   d.querySelector('.close').onclick = () => d.close();
   d.onclick = (e) => { if (e.target === d) d.close(); };
 }
+$('bGo').onclick = bStart;
+$('bSkip').onclick = () => bDone(GECILDI);
+$('bPlay').onclick = bCal;
 $('goalDown').onclick = () => setGoal(-1);
 $('goalUp').onclick = () => setGoal(1);
 for (const [id, d] of [['calPrev', -1], ['calNext', 1]]) $(id).onclick = () => { calAt.setMonth(calAt.getMonth() + d); tShow(); };
-$('back').onclick = () => { if (view === 'ezgi' && tune) return eEnter(); location.hash = ''; };
-$('retry').onclick = () => { if (view === 'uzun') setTarget(store.target); if (view === 'av') aEnter(); listen(); };
+$('back').onclick = () => { if (view === 'bugun' && (adim || !$('bPick').hidden)) return bEnter(); if (view === 'ezgi' && tune) return eEnter(); location.hash = ''; };
+$('retry').onclick = () => { if (view === 'uzun') setTarget(store.target); if (view === 'av') aEnter(); if (view === 'bugun') { $('notice').hidden = true; $('bugun').hidden = false; return bDevam(); } listen(); };
 $('uNote').onclick = openNotes;
 $('prev').onclick = () => setTarget(store.target - 1);
 $('next').onclick = () => setTarget(store.target + 1);
@@ -570,7 +790,7 @@ $('eHear').onclick = () => {
 $('hat').checked = store.hat;
 $('hat').onchange = (e) => { store.hat = e.target.checked; save(); paintHome(); };
 addEventListener('hashchange', route);
-document.addEventListener('visibilitychange', () => { if (document.hidden) view === 'takip' ? 0 : view === 'parmak' ? stopNotes() : editing() ? eSilence() : pause(); else if (!view) paintHome(); else if (view === 'takip') tEnter(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) view === 'takip' || (view === 'bugun' && !adim) ? 0 : view === 'parmak' ? stopNotes() : editing() ? eSilence() : pause(); else if (!view) paintHome(); else if (view === 'takip') tEnter(); else if (view === 'bugun' && !adim) bEnter(); });
 new ResizeObserver(drawRibbon).observe(cv);
 
 for (const el of document.querySelectorAll('[data-tile]')) el.innerHTML = TILES[el.dataset.tile];
