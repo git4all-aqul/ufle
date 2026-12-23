@@ -8,8 +8,9 @@ import { pressed, fingers } from './fingering.js';
 import { fluteChart, TILES, COVERS, MIC } from './art.js';
 import { afis } from './resim.js';
 import { HEDEFLER, gunAnahtari as dayKey, hafta, seri, ay, sure } from './takip.js';
-import { EZGILER, HAFTA, NEFES, TEKRAR, EZGI_TEKRAR, OLCU, TAMAM, GECILDI, nefesHedefi, bosKayit, bittiMi, bugune, isaretle, Izleyici } from './calisma.js';
+import { EZGILER, HAFTA, NEFES, TEKRAR, EZGI_TEKRAR, OLCU, TAMAM, GECILDI, nefesHedefi, bosKayit, gecisDizisi, bittiMi, bugune, isaretle, Izleyici } from './calisma.js';
 import { yedekle, yedekOku } from './yedek.js';
+import { GecisOlcer, gecisEkle, zorGecis, zorMu } from './gecis.js';
 import { TUNES, LEVELS, pickNotes } from './tunes.js';
 
 const $ = (id) => document.getElementById(id);
@@ -21,7 +22,7 @@ const full = (m) => `${register(m)} ${noteName(m)}`;
 
 /* ---------- kayıtlar ---------- */
 const KEY = 'ufle.v1';
-const ilkKayit = () => ({ target: 71, a4: 440, debug: false, level: 0, takes: [], days: {}, hunt: {}, tunes: {}, songs: {}, lens: {}, hat: true, finger: 71, goal: 5, pratik: bosKayit(), yedek: null });
+const ilkKayit = () => ({ target: 71, a4: 440, debug: false, level: 0, takes: [], days: {}, hunt: {}, tunes: {}, songs: {}, lens: {}, hat: true, finger: 71, goal: 5, pratik: bosKayit(), gecisler: {}, yedek: null });
 const store = ilkKayit(); // yedek: son yedeğin zamanı
 try { Object.assign(store, JSON.parse(localStorage.getItem(KEY))); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
@@ -97,6 +98,7 @@ const sessiz = () => view === 'parmak' || view === 'takip' || (view === 'bugun' 
 async function route() {
   const id = location.hash.slice(1);
   takilKapat();
+  olcerYaz();
   if (view) { views[view].leave?.(); $(view).hidden = true; flushDay(); }
   adim = null;
   view = id in views ? id : null;
@@ -118,6 +120,7 @@ async function listen() {
   $('notice').hidden = true;
   $(id).hidden = false;
   listener.reset();
+  olcer.kes();
   try { await mic.start(); } catch (e) {
     if (view !== id) return;
     pause(e.name === 'NotAllowedError' ? 'Seni duyabilmem için mikrofona izin vermen gerekiyor.' : 'Mikrofonu açamadım. Başka bir uygulama kullanıyor olabilir.');
@@ -126,6 +129,7 @@ async function listen() {
 
 function pause(msg = 'Dinlemeyi durdurdum.') {
   if (!view) return;
+  olcerYaz();
   views[view].leave?.();
   flushDay();
   mic.stop();
@@ -135,6 +139,13 @@ function pause(msg = 'Dinlemeyi durdurdum.') {
   if ($('notes').open) $('notes').close();
   takilKapat();
   $('ear').style.setProperty('--on', 0);
+}
+
+/* ---------- zorlanılan geçişler ---------- */
+let olcer = new GecisOlcer(); // günlük çalışma ve Defterim'de çalınanı izler
+function olcerYaz() {
+  if (olcer.ornek.length) { store.gecisler = gecisEkle(store.gecisler, olcer.ornek); save(); }
+  olcer = new GecisOlcer();
 }
 
 /* ---------- ses akışı ---------- */
@@ -380,6 +391,7 @@ function eEnter() {
   eSilence();
   loadFlute();
   tune = null;
+  olcerYaz();
   $('tune').hidden = true;
   $('tunes').hidden = false;
   $('tunes').replaceChildren(...TUNES.map((t) => {
@@ -478,7 +490,7 @@ function ePractice() {
   eGo(0);
   if (was) listen();
 }
-function eGo(n) { step = n; if (!n) gecilen = 0; listener.reset(); eShow(); say('eSay', `${noteName(song()[n])} ile başla`); }
+function eGo(n) { olcerYaz(); step = n; if (!n) gecilen = 0; listener.reset(); eShow(); say('eSay', `${noteName(song()[n])} ile başla`); }
 
 // Bana çal: mikrofon kapanır (yoksa iPhone sesi kısar), bitince dinleme yeniden başlar
 function ePlay() {
@@ -528,11 +540,12 @@ function eFrame(r, _, t) {
   const want = s[step], repeat = step > 0 && s[step - 1] === want;
   if (r.note !== want) {
     // Önceki notanın uzaması yanlış sayılmaz
-    if (r.held > 150 && !(step > 0 && r.note === s[step - 1])) say('eSay', (r.note - want) % 12 === 0 ? octaveHint(r.note, want) : `Bu ${noteName(r.note)}, sıradaki ${noteName(want)}`, 'off');
+    if (r.held > 150 && !(step > 0 && r.note === s[step - 1])) { olcer.zorlandi(); say('eSay', (r.note - want) % 12 === 0 ? octaveHint(r.note, want) : `Bu ${noteName(r.note)}, sıradaki ${noteName(want)}`, 'off'); }
     return;
   }
   // Tekrar eden nota: yeniden dil vur ya da biraz daha tut
   if (!(r.played || (!repeat && r.held > 0) || (repeat && t - tuneT > 1000))) return;
+  olcer.nota(want, t, lens()[step] ?? 450);
   eSonraki(t);
 }
 function eSonraki(t) {
@@ -542,6 +555,7 @@ function eSonraki(t) {
   takilKapat();
   eShow();
   if (step < s.length) return say('eSay', '');
+  olcerYaz();
   if (gecilen * 2 <= s.length) store.tunes[tune.id] = (store.tunes[tune.id] ?? 0) + 1;
   save();
   say('eSay', `${tune.name} bitti, eline sağlık!`, 'good');
@@ -553,7 +567,9 @@ let adim = null; // çalınan adım: { no, ... }
 const bPlan = () => HAFTA[store.pratik.gun];
 const satirlar = (id) => EZGILER[id].satirlar.slice(0, bPlan().satir);
 const saniye = (ms) => `${num(ms / 1000, 1)} saniye`;
-function bGuncelle() { const p = bugune(store.pratik, dayKey()); if (p !== store.pratik) { store.pratik = p; save(); } }
+function bGuncelle() { const p = bugune(store.pratik, dayKey()); if (p !== store.pratik) { store.pratik = { ...p, zor: zorGecis(store.gecisler, HAFTA[p.gun].gecis) }; save(); } }
+const gecisAdi = (z) => z.map(noteName).join('-');
+const bDizi = () => gecisDizisi(bPlan().gecis, store.pratik.zor);
 
 /** Günün üç adımı; bitince günün özeti */
 function bEnter() {
@@ -567,7 +583,7 @@ function bEnter() {
   $('bList').hidden = false;
   text('title', 'Bugünün çalışması');
   text('bDay', bitti ? 'Bugünlük tamam' : `${p.gun + 1}. gün`);
-  const alt = [g.uzun.map(noteName).join(', '), g.gecis === 'av' ? '10 karışık nota' : g.gecis.map(noteName).join(' '), g.ezgi ? EZGILER[g.ezgi].ad + (g.satir ? ', ilk yarısı' : '') : 'Sevdiğini seç'];
+  const alt = [g.uzun.map(noteName).join(', '), g.gecis === 'av' ? '10 karışık nota' : g.gecis.map(noteName).join(' ') + (p.zor ? ` + ${gecisAdi(p.zor)}` : ''), g.ezgi ? EZGILER[g.ezgi].ad + (g.satir ? ', ilk yarısı' : '') : 'Sevdiğini seç'];
   $('bSteps').replaceChildren(...ADIMLAR.map((ad, i) => {
     const li = document.createElement('li');
     li.className = p.adim[i] === TAMAM ? 'tam' : p.adim[i] ? 'gecti' : '';
@@ -577,10 +593,11 @@ function bEnter() {
     li.querySelector('em').setAttribute('aria-label', p.adim[i] === TAMAM ? 'tamam' : p.adim[i] ? 'geçildi' : '');
     return li;
   }));
-  text('bTip', !bitti ? '' : son && p.ilk && p.son ? `Si notasında ilk gün ${saniye(p.ilk)}, bugün ${saniye(p.son)} tuttun.` : son ? 'Bir haftayı tamamladın, eline sağlık!' : `Eline sağlık! Yarın ${p.gun + 2}. gün.`);
+  const rahat = bitti && p.zor && !zorMu(store.gecisler, p.zor);
+  text('bTip', !bitti ? (p.zor ? `${gecisAdi(p.zor)} geçişi biraz zor gelmişti, bugün onu da çalışalım` : '') : son && p.ilk && p.son ? `Si notasında ilk gün ${saniye(p.ilk)}, bugün ${saniye(p.son)} tuttun.` : son ? 'Bir haftayı tamamladın, eline sağlık!' : `${rahat ? `${gecisAdi(p.zor)} geçişi rahatladı` : 'Eline sağlık'}! Yarın ${p.gun + 2}. gün.`);
   text('bGo', bitti ? 'Bir daha çal' : p.adim.some(Boolean) ? 'Devam et' : 'Başla');
 }
-function bLeave() { adim?.tracker?.finish(); clearTimeout(adim?.timer); stopNotes(); }
+function bLeave() { olcerYaz(); adim?.tracker?.finish(); clearTimeout(adim?.timer); stopNotes(); }
 /** Kesilen adıma dönüş: bitmişse listeye, ara beklemedeyse adımın başına, değilse kaldığı yere */
 function bDevam() {
   if (!adim) return bEnter();
@@ -619,7 +636,7 @@ function bBasla(no, ezgi = bPlan().ezgi) {
   if (no === 0) {
     Object.assign(adim, { nota: 0, nefes: [], tracker: new Tracker({ target: g.uzun[0], a4: store.a4, onEnd: bNefes }) });
   } else if (no === 1) {
-    const av = g.gecis === 'av', dizi = av ? pickNotes(LEVELS[0].notes, 10) : g.gecis;
+    const av = g.gecis === 'av', dizi = av ? pickNotes(LEVELS[0].notes, 10) : bDizi();
     Object.assign(adim, { av, dizi, izle: new Izleyici(av ? dizi : Array(TEKRAR).fill(dizi).flat(), av ? 120 : 500), from: null, ipucu: false });
   } else {
     const s = satirlar(ezgi), bir = s.flat();
@@ -699,9 +716,16 @@ function bFrame(r, f, t) {
   const z = a.izle, want = z.notalar[z.i];
   if (a.av) { a.from ??= t; if (!a.ipucu && t - a.from > HINT_MS) { a.ipucu = true; bGoster(); say('bSay', `Bu ${full(want)}`); } }
   const ne = z.push(r, t);
-  if (ne === 'yanlis') say('bSay', (r.note - want) % 12 === 0 ? octaveHint(r.note, want) : `Bu ${noteName(r.note)}${a.av && !a.ipucu ? ' sesi' : `, sıradaki ${noteName(want)}`}`, 'off');
+  if (ne === 'yanlis') { olcer.zorlandi(); say('bSay', (r.note - want) % 12 === 0 ? octaveHint(r.note, want) : `Bu ${noteName(r.note)}${a.av && !a.ipucu ? ' sesi' : `, sıradaki ${noteName(want)}`}`, 'off'); }
   if (ne !== 'ileri') return;
   takilKapat();
+  if (!a.av) {
+    // Satır başında nefes alınır, oradaki ara geçişten sayılmaz
+    const s = a.no === 1 ? [a.dizi.map((m) => [m, 1])] : a.s, k = (z.i - 1) % s.flat().length;
+    let bas = 0;
+    if (s.some((satir) => { const ilk = bas === k; bas += satir.length; return ilk; })) olcer.kes();
+    olcer.nota(want, t, s.flat()[k][1]);
+  }
   if (a.av) {
     // Doğru nota bir an görünür kalır
     z.i--; a.bekle = true; bGoster(); say('bSay', noteName(want), 'good');
@@ -743,6 +767,7 @@ function bNefes(sonuc) {
 function bDone(hal) {
   const a = adim;
   if (!a) return;
+  olcerYaz();
   clearTimeout(a.timer);
   a.bekle = true;
   stopNotes();
@@ -782,6 +807,7 @@ function takildim() {
   if (view === 'ezgi' && isPlaying()) eHush(() => eGo(step));
   const m = beklenen();
   if (m === undefined) return;
+  olcer.zorlandi();
   if (view === 'av') { hunt.hinted = true; aShow(); }
   if (view === 'bugun' && adim.av) { adim.ipucu = true; bGoster(); say('bSay', `Bu ${full(m)}`); }
   const flutte = m >= FLUTE_LOW && m <= FLUTE_HIGH, { left, right } = flutte ? fingers(m) : { left: [], right: [] };
@@ -796,6 +822,7 @@ function takilKapat() { if ($('takil').open) $('takil').close(); }
 function notayiGec() {
   takilKapat();
   if (beklenen() === undefined) return;
+  olcer.kes(); // geçilen nota zorlanmak değil, duyulmamak da olabilir
   if (view === 'av') { hunt.marks[hunt.i] = 'hint'; return aSonraki(); }
   if (view === 'ezgi') { gecilen++; return eSonraki(performance.now()); }
   adim.gec++;

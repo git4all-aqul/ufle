@@ -20,9 +20,11 @@ const ALAN = {
   level: (x) => tam(x, 0, LEVELS.length - 1), goal: (x) => HEDEFLER.includes(x),
   takes: dizi((t) => nesne(t) && ses(t.note) && sayi(t.ms) && sayi(t.d)),
   days: hepsi((x) => sayi(x)), hunt: hepsi((x) => tam(x, 0, 10)), tunes: hepsi((x) => tam(x, 0)),
+  gecisler: (x) => hepsi((g) => nesne(g) && tam(g.n, 1) && sayi(g.z, 0, 1))(x) && Object.keys(x).every((k) => /^\d+-\d+$/.test(k) && k.split('-').every((m) => nota(+m))),
   songs: hepsi(dizi(ses)), lens: hepsi(dizi((x) => x === null || sayi(x))),
   pratik: (p) => nesne(p) && tam(p.hafta, 0) && tam(p.gun, 0, HAFTA.length - 1) && (p.tarih === null || typeof p.tarih === 'string')
-    && dizi((a) => tam(a, 0, 2))(p.adim) && p.adim.length === 3 && sayi(p.ilk) && sayi(p.son) && nesne(p.bitti),
+    && dizi((a) => tam(a, 0, 2))(p.adim) && p.adim.length === 3 && sayi(p.ilk) && sayi(p.son) && nesne(p.bitti)
+    && (p.zor == null || (dizi(nota)(p.zor) && p.zor.length === 2)),
 };
 
 /** Yedek metnini okur: { tarih, kayit }. Üfle yedeği değilse ya da bozuksa null; tanımadığı alanı atlar */

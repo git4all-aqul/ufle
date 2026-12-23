@@ -28,7 +28,9 @@ export const OLCU = 71; // ilk ve son günün karşılaştırılan notası: Si4
 export const nefesHedefi = (hafta) => Math.min(12, 4 + 2 * hafta) * 1000;
 
 export const YOK = 0, TAMAM = 1, GECILDI = 2; // adımın hâli
-export const bosKayit = () => ({ hafta: 0, gun: 0, tarih: null, adim: [YOK, YOK, YOK], ilk: 0, son: 0, bitti: {} });
+export const bosKayit = () => ({ hafta: 0, gun: 0, tarih: null, adim: [YOK, YOK, YOK], ilk: 0, son: 0, bitti: {}, zor: null }); // zor: o gün eklenen geçiş
+/** Günün geçiş dizisi; zor geçiş varsa arkasına iki kez eklenir */
+export const gecisDizisi = (gecis, zor) => (zor && gecis !== 'av' ? [...gecis, ...zor, ...zor] : gecis);
 export const bittiMi = (p) => p.adim.every(Boolean) && p.adim.includes(TAMAM);
 
 /** Kaydı bugüne getirir: biten günün ertesinde sıradaki güne geçer, yarım kalan gün baştan başlar */
