@@ -74,5 +74,5 @@ const NAMES = ['Do', 'Do♯', 'Re', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭'
 export const noteName = (m) => NAMES[((m % 12) + 12) % 12];
 export const octave = (m) => Math.floor(m / 12) - 1;
 export const fullName = (m) => noteName(m) + octave(m);
-const REGISTER = { 4: 'kalın', 5: 'orta', 6: 'ince', 7: 'en ince' };
-export const register = (m) => REGISTER[octave(m)] ?? '';
+/** Flütün oktavı: Do4'ten başlayan 1. oktav */
+export const oktavAdi = (m) => `${octave(m) - 3}. oktav`;

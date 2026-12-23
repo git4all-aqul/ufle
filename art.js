@@ -41,7 +41,7 @@ export function fluteChart(on) {
 const kusak = (r, renk) => l(`M${50 - r} 72A${r} ${r} 0 0 1 ${50 + r} 72`, renk, 8.4, 'style="stroke-linecap:butt"');
 /** Ezgilerin plak kapakları, 100x100; anahtar tunes.js'teki id. Valse: yağmur, gökkuşağı, piyano */
 export const COVERS = {
-  ay: svg(100, 100, `<path d="M0 0H100V100H0Z" fill="var(--r-murekkep)"/>${f('M60 14C38 14 24 32 26 52C28 74 48 86 68 80C52 74 42 62 42 46C42 32 48 20 60 14Z', 'altin')}${f('M0 84C24 72 46 92 70 82C84 76 92 80 100 78V100H0Z', 'deniz')}${f('M74 26l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z', 'krem')}`),
+  tembel: svg(100, 100, `<path d="M0 0H100V100H0Z" fill="var(--r-murekkep)"/>${f('M60 14C38 14 24 32 26 52C28 74 48 86 68 80C52 74 42 62 42 46C42 32 48 20 60 14Z', 'altin')}${f('M0 84C24 72 46 92 70 82C84 76 92 80 100 78V100H0Z', 'deniz')}${f('M74 26l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z', 'krem')}`),
   nese: svg(100, 100, `<path d="M0 0H100V100H0Z" fill="var(--r-kirmizi)"/>${l('M50 8V26M20 20L31 34M80 20L69 34M5 48L22 52M95 48L78 52', 'krem', 5)}${f('M22 70C20 48 34 36 51 36C68 36 80 50 78 70Z', 'altin')}${f('M0 70C30 62 66 76 100 66V100H0Z', 'murekkep')}`),
   dun: svg(100, 100, `<path d="M0 0H100V100H0Z" fill="var(--r-deniz)"/>${f('M50 36C40 28 24 26 10 30V76C24 72 40 74 50 82Z', 'krem')}${f('M50 36C60 28 76 26 90 30V76C76 72 60 74 50 82Z', 'leke')}${l('M50 36V82', 'murekkep', 2)}${f('M50 6l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z', 'altin')}`),
   valse: svg(100, 100, `<path d="M0 0H100V100H0Z" fill="var(--r-lila)"/>${f('M0 62C16 40 30 60 48 42C66 24 84 34 100 18V0H0Z', 'krem')}${l('M14 10l-3 11M32 18l-3 11M52 8l-3 11M72 14l-3 9M14 34l-3 10M90 6l-3 9', 'murekkep', 1.6)}

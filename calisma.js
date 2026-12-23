@@ -1,8 +1,10 @@
 // Günlük çalışma: yedi günlük içerik, hangi günde olunduğu ve çalınanı izleme. Tarayıcıya bağlı değil.
 export const EZGILER = {
-  // Halk ezgileri ve Beethoven: telifsiz. Her satır bir ekran satırı: [nota, vuruş]
-  ay: { ad: 'Au clair de la lune', bilgi: 'Fransız çocuk şarkısı', satirlar: [
-    [[67, 1], [67, 1], [67, 1], [69, 1], [71, 2], [69, 2]], [[67, 1], [71, 1], [69, 1], [69, 1], [67, 4]]] },
+  // Çocuk şarkıları ve Beethoven: telifsiz. Her satır bir ekran satırı: [nota, vuruş]
+  tembel: { ad: 'Tembel Çocuk', bilgi: 'Frère Jacques melodisi', satirlar: [
+    [[67, 1], [69, 1], [71, 1], [67, 1], [67, 1], [69, 1], [71, 1], [67, 1]], [[71, 1], [72, 1], [74, 2], [71, 1], [72, 1], [74, 2]],
+    [[74, 0.5], [76, 0.5], [74, 0.5], [72, 0.5], [71, 1], [67, 1]], [[74, 0.5], [76, 0.5], [74, 0.5], [72, 0.5], [71, 1], [67, 1]],
+    [[67, 1], [62, 1], [67, 2], [67, 1], [62, 1], [67, 2]]] },
   nese: { ad: 'Neşeye Övgü', bilgi: 'Beethoven', satirlar: [
     [[71, 1], [71, 1], [72, 1], [74, 1], [74, 1], [72, 1], [71, 1], [69, 1]], [[67, 1], [67, 1], [69, 1], [71, 1], [71, 1.5], [69, 0.5], [69, 2]],
     [[71, 1], [71, 1], [72, 1], [74, 1], [74, 1], [72, 1], [71, 1], [69, 1]], [[67, 1], [67, 1], [69, 1], [71, 1], [69, 1.5], [67, 0.5], [67, 2]]] },
@@ -14,8 +16,8 @@ export const EZGILER = {
 
 /** uzun: notalar. gecis: sırayla tekrarlanan notalar; 'av' ise karışık nota. ezgi: anahtar ve satır sayısı; null ise kendi seçer */
 export const HAFTA = [
-  { uzun: [71, 69], gecis: [71, 69, 67, 69], ezgi: 'ay' },
-  { uzun: [69, 67], gecis: [67, 69, 71, 72], ezgi: 'ay' },
+  { uzun: [71, 69], gecis: [71, 69, 67, 69], ezgi: 'tembel', satir: 1 },
+  { uzun: [69, 67], gecis: [67, 69, 71, 72], ezgi: 'tembel', satir: 2 },
   { uzun: [71, 72], gecis: [72, 74], ezgi: 'nese', satir: 2 },
   { uzun: [67, 65], gecis: [71, 72, 74, 72], ezgi: 'nese' },
   { uzun: [74, 76], gecis: [74, 76], ezgi: 'dun', satir: 2 },

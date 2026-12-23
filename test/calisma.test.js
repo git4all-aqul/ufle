@@ -34,7 +34,7 @@ test('eski sürümde geçilen adım yeniden açılır', () => {
 });
 test('içerik flütün rahat bölgesinde, ezgi ölçüleri dörtlük', () => {
   for (const g of HAFTA) for (const m of [...g.uzun, ...(g.gecis === 'av' ? [] : g.gecis)]) assert.ok(m >= 64 && m <= 76);
-  for (const { satirlar } of Object.values(EZGILER)) for (const s of satirlar) assert.equal(s.reduce((a, [, b]) => a + b, 0), 8);
+  for (const { satirlar } of Object.values(EZGILER)) for (const s of satirlar) assert.equal(s.reduce((a, [, b]) => a + b, 0) % 4, 0);
 });
 test('izleyici: tekrar eden nota dil ister, öncekinin uzaması yanlış değildir', () => {
   const z = new Izleyici([67, 67, 69]);

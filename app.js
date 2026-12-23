@@ -2,7 +2,7 @@ import { mic } from './mic.js';
 import { playNotes, stopNotes, isPlaying, loadFlute } from './player.js';
 import { NoteListener } from './listener.js';
 import { Tracker, advice } from './tracker.js';
-import { noteName, fullName, midiToHz, register, octave, FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
+import { noteName, fullName, midiToHz, oktavAdi, octave, FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
 import { drawStaff } from './staff.js';
 import { pressed, fingers } from './fingering.js';
 import { fluteChart, TILES, COVERS, MIC } from './art.js';
@@ -18,7 +18,7 @@ const text = (id, s) => { if ($(id).textContent !== s) $(id).textContent = s; };
 const say = (id, s, cls = '') => { text(id, s); $(id).className = `say ${cls}`; };
 const num = (x, d = 0) => x.toFixed(d).replace('.', ',');
 const GOOD = 10; // ±sent: akortta sayılan bant
-const full = (m) => `${register(m)} ${noteName(m)}`;
+const full = (m) => `${fullName(m)}, ${oktavAdi(m)}`;
 
 /* ---------- kayıtlar ---------- */
 const KEY = 'ufle.v1';
@@ -212,12 +212,21 @@ const tracker = new Tracker({ target: store.target, a4: store.a4, onEnd: uEnd })
 let shown = null;
 function uEnter() { setTarget(store.target ?? 71); }
 
+/** Uzun ses dairesi: Sol4, 1. oktav, 392 Hz. cents: çalınan sesin farkı, çalınmıyorken notanın kendi değeri */
+let daireT = 0;
+function daire(on, m, cents = 0, t = null) {
+  if (t !== null && t - daireT < 200) return; // okunabilsin diye saniyede 5 kez
+  daireT = t ?? 0;
+  text(`${on}Name`, fullName(m)); text(`${on}Reg`, oktavAdi(m));
+  text(`${on}Hz`, `${num(midiToHz(m + cents / 100, store.a4))} Hz`);
+}
+
 function setTarget(m) {
   tracker.finish();
   store.target = m; save();
   tracker.setTarget(m);
   shown = null;
-  text('uName', noteName(m)); text('uReg', register(m)); text('uSecs', '0,0');
+  daire('u', m); text('uSecs', '0,0');
   say('uSay', 'Derin nefes al ve üfle');
   const best = bestOf(m);
   const all = store.takes.reduce((a, t) => Math.max(a, t.ms), 0);
@@ -233,13 +242,14 @@ function uFrame(_, f, t) {
     if (shown !== tracker.take) { shown = tracker.take; smooth = s.cents ?? 0; text('uTip', ''); }
     text('uSecs', num(s.ms / 1000, 1));
     if (s.cents !== null) smooth += (s.cents - smooth) * 0.06;
+    daire('u', s.note, smooth, t);
     const ok = Math.abs(smooth) <= GOOD;
     say('uSay', ok ? 'Güzel, böyle tut' : smooth < 0 ? 'Biraz pes' : 'Biraz tiz', ok ? 'good' : 'off');
     drawRibbon();
   } else if (s.state === 'octave') say('uSay', octaveHint(s.note, store.target), 'off');
-  else if (s.state === 'wrong') say('uSay', `Bu ${noteName(s.note)} sesi`, 'off');
+  else if (s.state === 'wrong') say('uSay', `Bu ${fullName(s.note)} sesi`, 'off');
 }
-const octaveHint = (got, want) => `Nota doğru, daha ${got > want ? 'kalın' : 'ince'} üfle`;
+const octaveHint = (got, want) => `Bu ${oktavAdi(got)}, ${oktavAdi(want)}ı çal`;
 
 function uEnd(result, take) {
   if (!result) { shown = null; text('uSecs', '0,0'); say('uSay', 'Derin nefes al ve üfle'); drawRibbon(); return; }
@@ -282,13 +292,12 @@ function drawRibbon() {
 }
 
 function openNotes() {
-  const names = { 4: 'Kalın', 5: 'Orta', 6: 'İnce', 7: 'En ince' };
   $('grid').replaceChildren();
   let box;
   for (let m = FLUTE_LOW; m <= FLUTE_HIGH; m++) {
     if (m % 12 === 0) {
       const t = document.createElement('h4');
-      t.textContent = names[octave(m)];
+      t.textContent = oktavAdi(m);
       box = document.createElement('div');
       $('grid').append(t, box);
     }
@@ -439,7 +448,7 @@ function eSetMode(tap) {
   if (tap) { mic.stop(); $('ear').style.setProperty('--on', 0); ePads(); } else listen();
   eShow();
 }
-const REGS = [[4, 'Kalın'], [5, 'Orta'], [6, 'İnce']];
+const REGS = [4, 5, 6].map((o) => [o, `${o - 3}. oktav`]);
 /** Do'dan Do'ya bir oktav piyano tuşu */
 function pianoKeys(id, oct, tap, sel) {
   $(id).replaceChildren(...Array.from({ length: 13 }, (_, k) => {
@@ -584,7 +593,7 @@ function bEnter() {
   $('bList').hidden = false;
   text('title', 'Bugünün çalışması');
   text('bDay', bitti ? 'Bugünlük tamam' : `${p.gun + 1}. gün`);
-  const alt = [g.uzun.map(noteName).join(', '), g.gecis === 'av' ? '10 karışık nota' : g.gecis.map(noteName).join(' ') + (p.zor ? ` + ${gecisAdi(p.zor)}` : ''), g.ezgi ? `${EZGILER[g.ezgi].ad}${g.satir ? ', ilk yarısı' : ''}` : 'Sevdiğini seç'];
+  const alt = [g.uzun.map(noteName).join(', '), g.gecis === 'av' ? '10 karışık nota' : g.gecis.map(noteName).join(' ') + (p.zor ? ` + ${gecisAdi(p.zor)}` : ''), g.ezgi ? `${EZGILER[g.ezgi].ad}${g.satir ? `, ilk ${g.satir === 1 ? '' : 'iki '}satırı` : ''}` : 'Sevdiğini seç'];
   $('bSteps').replaceChildren(...ADIMLAR.map((ad, i) => {
     const li = document.createElement('li');
     li.className = p.adim[i] === TAMAM ? 'tam' : '';
@@ -655,7 +664,7 @@ function bBasla(no, ezgi = bPlan().ezgi) {
   $('bStep').hidden = false;
   $('bDisc').hidden = $('bTime').hidden = no !== 0;
   $('bStaves').hidden = no === 0;
-  $('bStaff2').style.display = no === 2 ? '' : 'none';
+  $('bStaff2').style.display = no === 2 && adim.s.length > 1 ? '' : 'none';
   $('bPlay').hidden = no === 0 || !!adim.av;
   text('bPlay', 'Bana çal');
   text('title', no === 2 ? EZGILER[ezgi].ad : ADIMLAR[no]);
@@ -671,7 +680,7 @@ function bGoster() {
   const a = adim;
   if (a.no === 0) {
     const m = bPlan().uzun[a.nota];
-    text('bName', noteName(m)); text('bReg', register(m));
+    daire('b', m);
     bNoktalar(NEFES, (i) => (a.nefes[i] === undefined ? '' : a.nefes[i] ? 'ok' : 'hint'));
     return $('bDots').setAttribute('aria-label', `${NEFES} nefesin ${a.nefes.length} tanesi tamam`);
   }
@@ -699,7 +708,7 @@ function bDizek(at) {
     drawStaff($(id), (s[n] ?? []).map(([m, beats], j) => ({ m, beats, plain: !beats, label: noteName(m), cls: from + j === at ? 'now' : from + j < at ? 'done' : '' })), a.no === 1 ? s[n].length : 8);
   };
   ciz('bStaff', ilk);
-  if (a.no === 2) ciz('bStaff2', ilk + 1);
+  if (s.length > 1) ciz('bStaff2', ilk + 1);
   const nota = s.flat()[at];
   $('bStaff').setAttribute('aria-label', nota ? `Sıradaki nota ${full(nota[0])}` : 'Bitti');
 }
@@ -714,11 +723,12 @@ function bFrame(r, f, t) {
       if (s.ms > 800) takilKapat();
       if (a.take !== a.tracker.take) { a.take = a.tracker.take; smooth = s.cents ?? 0; }
       if (s.cents !== null) smooth += (s.cents - smooth) * 0.06;
+      daire('b', s.note, smooth, t);
       text('bSecs', num(s.ms / 1000, 1));
       const hedef = s.ms >= nefesHedefi(store.pratik.hafta);
       say('bSay', hedef ? 'Hedefi geçtin, tutabildiğin kadar tut' : Math.abs(smooth) <= GOOD ? 'Güzel, böyle tut' : smooth < 0 ? 'Biraz pes' : 'Biraz tiz', hedef || Math.abs(smooth) <= GOOD ? 'good' : 'off');
     } else if (s.state === 'octave') say('bSay', octaveHint(s.note, a.tracker.target), 'off');
-    else if (s.state === 'wrong') say('bSay', `Bu ${noteName(s.note)} sesi`, 'off');
+    else if (s.state === 'wrong') say('bSay', `Bu ${fullName(s.note)} sesi`, 'off');
     return;
   }
   const z = a.izle, want = z.notalar[z.i];
@@ -823,7 +833,7 @@ function takildim() {
   if (view === 'av') { hunt.hinted = true; aShow(); }
   if (view === 'bugun' && adim.av) { adim.ipucu = true; bGoster(); say('bSay', `Bu ${full(m)}`); }
   const flutte = m >= FLUTE_LOW && m <= FLUTE_HIGH, { left, right } = flutte ? fingers(m) : { left: [], right: [] };
-  text('kTitle', full(m).replace(/^./, (h) => h.toLocaleUpperCase('tr')));
+  text('kTitle', full(m));
   $('kFlute').innerHTML = flutte ? fluteChart(pressed(m)) : '';
   text('kLeft', left.join(', ') || 'boş');
   text('kRight', right.join(', ') || 'boş');

@@ -45,7 +45,7 @@
 
   <section id="uzun" class="view" hidden>
     <div class="pick"><button id="prev" class="round" aria-label="Bir önceki nota"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
-      <button id="uNote" class="big disc" aria-label="Nota seç"><b id="uName"></b><span id="uReg"></span></button>
+      <button id="uNote" class="big disc" aria-label="Nota seç"><b id="uName"></b><span id="uReg"></span><span id="uHz"></span></button>
       <button id="next" class="round" aria-label="Bir sonraki nota"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button></div>
     <p class="say" id="uSay" role="status"></p>
     <canvas id="ribbon" aria-hidden="true"></canvas>
@@ -101,7 +101,7 @@
     </div>
     <div id="bStep" hidden>
       <div id="bBar" role="img"></div>
-      <div class="big disc" id="bDisc"><b id="bName"></b><span id="bReg"></span></div>
+      <div class="big disc" id="bDisc"><b id="bName"></b><span id="bReg"></span><span id="bHz"></span></div>
       <p class="time" id="bTime"><b id="bSecs">0,0</b> sn</p>
       <div id="bStaves"><svg class="staff" id="bStaff" role="img"></svg><svg class="staff" id="bStaff2" aria-hidden="true"></svg></div>
       <p class="say" id="bSay" role="status"></p>
@@ -146,7 +146,7 @@
   <div class="row" id="yOnay" hidden><button class="ghost" id="yVazgec">Vazgeç</button><button class="main" id="yTamam">Geri yükle</button></div>
   <input type="file" id="yDosya" hidden>
   <label class="pref"><span>Ölçüm bilgisini göster<small>Algılama tuhaf davranırsa işe yarar</small></span><input type="checkbox" id="debug"></label>
-  <p class="ver">Sürüm 20. Flüt sesi: <a href="https://github.com/Makefully-Studios/tonejs-instruments">tonejs-instruments</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, kısaltılarak.</p>
+  <p class="ver">Sürüm 21. Flüt sesi: <a href="https://github.com/Makefully-Studios/tonejs-instruments">tonejs-instruments</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, kısaltılarak.</p>
 </dialog>
 
 <script type="module" src="app.js"></script>
