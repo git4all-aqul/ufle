@@ -13,7 +13,7 @@ const make = (tag, attrs, parent) => {
   return e;
 };
 
-/** notes: [{ m, beats?, plain? (sapsız), cls?, label?, i? (dokunulabilir) }]; slots: genişliğin kaç notaya bölüneceği */
+/** notes: [{ m, beats?, plain? (sapsız), cls?, nefes? (ardında nefes işareti), label?, i? (dokunulabilir) }]; slots: genişliğin kaç notaya bölüneceği */
 export function drawStaff(svg, notes, slots = 8) {
   const left = 40, slot = slots === 1 ? 70 : 34, w = left + slot * slots + 6;
   const ps = notes.map((n) => pos(n.m));
@@ -39,6 +39,7 @@ export function drawStaff(svg, notes, slots = 8) {
     }
     if (n.i !== undefined) make('rect', { x: x - slot / 2, y: top, width: slot, height: bottom - top, class: 'hit', 'data-i': n.i }, g);
     if (ACC[n.m % 12]) make('text', { x: x - 17, y: y + 5, class: 'acc' }, g).textContent = ACC[n.m % 12];
+    if (n.nefes) make('path', { d: `M${x + slot / 2 - 2} -49q4 6 -2 11`, class: 'nefes' }, g);
     if (n.label) make('text', { x, y: bottom - 5, class: 'lbl' }, g).textContent = n.label;
   });
 }

@@ -108,7 +108,7 @@ h2 { font-size: 20px; font-weight: 600; }
 .ln { stroke: var(--line); stroke-width: 1; }
 .clef { fill: var(--dim); stroke: none; }
 .nt { color: var(--text); }
-.nt .head { fill: currentColor; stroke: none; } .nt .open { stroke-width: 2.2; } .nt .stem { stroke-width: 1.4; } .nt .flag { stroke-width: 1.8; }
+.nt .head { fill: currentColor; stroke: none; } .nt .open { stroke-width: 2.2; } .nt .stem { stroke-width: 1.4; } .nt .flag { stroke-width: 1.8; } .nt .nefes { stroke: var(--dim); stroke-width: 2; }
 .nt.done { color: var(--line); } .nt.now, .nt.good { color: var(--now); }
 .staff text { fill: currentColor; stroke: none; font: 600 11px Bric, sans-serif; text-anchor: middle; }
 .staff .acc { font-size: 15px; font-family: system-ui, sans-serif; }
@@ -126,13 +126,21 @@ canvas { flex: 1 1 140px; min-height: 110px; width: calc(100% + 40px); margin: 0
 .dots i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); }
 .dots .ok { background: var(--gold); border-color: var(--gold); } .dots .hint { background: var(--line); }
 
-#tunes { margin: auto 0; display: grid; }
-#tunes { gap: 22px; }
-#tunes button { display: flex; align-items: center; gap: 18px; text-align: left; font-size: 26px; font-weight: 650; line-height: 1.2; letter-spacing: -.015em; font-family: var(--serif); }
-#tunes .art { width: 150px; flex: none; border-radius: 16px; }
-#tunes small { display: block; font: 400 16px/1.6 Bric, sans-serif; letter-spacing: 0; color: var(--dim); }
-#tunes button:only-child { flex-direction: column; text-align: center; font-size: 40px; }
-#tunes button:only-child .art { width: min(84%, 44vh); border-radius: 20px; }
+/* Plak rafı: her parça bir kapak, sağından plağı görünür. Kapak kısa ekranda küçülür, altısı kaydırmadan sığar */
+#tunes { --kapak: min(40vw, 190px, (100dvh - var(--top) - var(--bot) - 276px) / 3); flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-content: space-evenly; justify-items: center; gap: 12px 0; padding-top: 4px; }
+#tunes button { font: 700 19px/1.25 var(--serif); letter-spacing: -.015em; }
+#tunes i { position: relative; display: block; }
+#tunes .art { position: relative; border-radius: 5px; }
+.plak { width: calc(var(--kapak) * 1.12); text-align: left; }
+.plak i { width: var(--kapak); margin-bottom: 6px; }
+.plak i::before { content: ''; position: absolute; top: 3%; right: -12%; width: 94%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, var(--gold) 14%, var(--ink) 15% 44%, #393260 45% 46%, var(--ink) 47% 56%, #393260 57% 58%, var(--ink) 59%); transition: right .2s; }
+.plak:active i::before { right: -22%; }
+.plak i::after { content: ''; position: absolute; inset: 0; border-radius: 5px; background: var(--kagit); mix-blend-mode: multiply; pointer-events: none; }
+.plak span { display: block; white-space: nowrap; }
+.kendi { grid-column: 1 / -1; justify-self: stretch; display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 6px 12px 6px 6px; border-radius: 14px; background: var(--well); text-align: left; }
+.kendi i { width: 52px; flex: none; }
+.kendi small { display: block; font: 400 15px/1.35 Bric, sans-serif; letter-spacing: 0; color: var(--dim); }
 #tune { flex: 1; display: flex; flex-direction: column; }
 h3 { font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; text-align: center; margin-top: 2vh; }
 .bar { height: 6px; border-radius: 3px; background: var(--well); overflow: hidden; margin: 8px 0 20px; }
