@@ -1,5 +1,5 @@
 // Uygulamanın küçük resimleri: düz renkli, elle yazılmış SVG. Renkler style.css'teki --r-* değişkenlerinden.
-import { f, l, EL_ON } from './resim.js';
+import { f, l, EL_UC } from './resim.js';
 const svg = (w, h, body, extra = '') => `<svg class="art" viewBox="0 0 ${w} ${h}" ${extra}>${body}</svg>`;
 const daire = (x, y, r, renk) => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--r-${renk})"/>`;
 
@@ -11,8 +11,8 @@ export const TILES = {
   uzun: svg(80, 80, f('M12 22C24 4 58 2 70 20C80 36 78 62 60 72C40 82 14 76 8 56C4 42 4 34 12 22Z', 'lila') + f('M20 74C22 48 34 20 62 8C66 34 50 58 26 66Z', 'krem') + f('M20 74C34 54 48 34 62 8C66 34 50 58 26 66Z', 'altin') + l('M16 78C26 56 42 34 58 14M27 58L24 46M37 44L36 32M35 52L46 50M45 38L56 35', 'murekkep', 2.2)),
   // Bir nota
   av: svg(80, 80, f('M10 28C16 8 46 2 62 14C78 26 78 54 64 68C48 80 18 76 10 58C4 46 6 40 10 28Z', 'mercan') + f('M47 14C50 26 66 28 64 46C60 38 54 36 51 36V58A12 9 -18 1 1 45 51V14Z', 'murekkep')),
-  // Elin flütün üstünde
-  parmak: svg(80, 80, f('M8 34C8 12 36 2 56 10C76 18 80 46 70 62C58 78 26 78 14 62C8 54 8 44 8 34Z', 'altin') + `<g transform="translate(-160 -213) scale(.96)"><path d="M150 266L262 258V272L150 280Z" fill="var(--r-gumus)"/><path d="M150 275L262 267V272L150 280Z" fill="var(--r-gumusK)"/></g><g transform="translate(-157 -213) scale(.95)">${EL_ON}</g>`),
+  // Perdelere basan parmaklar
+  parmak: svg(80, 80, f('M8 34C8 12 36 2 56 10C76 18 80 46 70 62C58 78 26 78 14 62C8 54 8 44 8 34Z', 'altin') + `<g transform="translate(-76 -252) scale(1.05)">${f('M72 286.500L149 277.100V294.100L72 303.500Z', 'gumus')}${f('M72 298L149 288.600V294.100L72 303.500Z', 'gumusK')}${[[88.2, 291], [102.1, 289.3], [116, 287.6], [131.9, 285.6]].map(([x, y]) => daire(x, y + 1, 7, 'gumusKK') + daire(x, y, 7, 'gumus')).join('')}${EL_UC}</g>`),
   // Kulak veren mikrofon
   dinle: svg(80, 80, f('M12 22C24 4 58 2 70 20C80 36 78 62 60 72C40 82 14 76 8 56C4 42 4 34 12 22Z', 'lila') + l('M25 36V42C25 52 31 58 40 58C49 58 55 52 55 42V36M40 58V69M30 70H50', 'murekkep', 3) + f('M40 12C47 12 51 17 51 24V40C51 47 47 52 40 52C33 52 29 47 29 40V24C29 17 33 12 40 12Z', 'kirmizi') + f('M42 12C48 13 51 18 51 24V40C51 47 47 51 42 52C47 42 47 22 42 12Z', 'kirmiziK') + l('M34 21H44M33 27H43', 'krem', 1.8) + f('M28 33H52V40H28Z', 'krem')),
   // Notaların yazıldığı defter
