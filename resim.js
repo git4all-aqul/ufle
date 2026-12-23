@@ -72,11 +72,20 @@ function bas(bere) {
   return [`<g transform="${BAS}">${arka}</g>`, `<g transform="${BAS}">${on}${sapka}</g>`];
 }
 
-/** İnce uzun parmak, tırnağı ojeli */
-const parmak = (x, y, a, b, w) => `<g transform="translate(${x} ${y}) rotate(${a})">${g(`M${-w / 2} 2C${-w / 2 - 0.6} ${-b * 0.45} ${-w * 0.42} ${-b * 0.8} ${-w * 0.32} ${-b + 2}Q0 ${-b - 3} ${w * 0.34} ${-b + 2}C${w * 0.46} ${-b * 0.8} ${w / 2 + 0.6} ${-b * 0.45} ${w / 2} 2Z`, 'ten')}${g(`M${w * 0.12} 2L${w * 0.14} ${-b + 3}L${w * 0.34} ${-b + 2}C${w * 0.46} ${-b * 0.8} ${w / 2 + 0.6} ${-b * 0.45} ${w / 2} 2Z`, 'golge')}${g(`M${-w * 0.24} ${-b + 7}Q${-w * 0.28} ${-b - 0.5} 0 ${-b - 0.6}Q${w * 0.28} ${-b - 0.5} ${w * 0.22} ${-b + 7}Q0 ${-b + 8.500} ${-w * 0.24} ${-b + 7}Z`, 'kirmizi')}</g>`;
+/* Eller flütü sarar. Çizene yakın el (sol el) flütün önünden dolanır: elin sırtı görünür, parmaklar üstten arkaya kıvrılır.
+   Uzaktaki el (sağ el) flütün arkasındadır: parmaklar üstten öne kıvrılıp perdelere iner, başparmak alttan destekler.
+   İki açıdan da tırnak görünmez. Parmak uçları flütle aynı eğimde dizilir. */
 const eldiven = (x) => `${g(`M${x} 325C${x - 3} 338 ${x - 1} 352 ${x + 5} 362L${x + 41} 358C${x + 47} 344 ${x + 49} 328 ${x + 46} 316Q${x + 22} 312 ${x} 325Z`, 'eldiven')}${l(`M${x} 325Q${x + 22} 312 ${x + 46} 316`, 'eldivenC', 2.2)}${l(`M${x + 12} 333l1.500 14M${x + 23} 330l0 14M${x + 34} 328l-1.500 14`, 'eldivenC', 1.2)}`;
-const EL_ARKA = `<g transform="translate(-28 5)">${[[131.5, 322, -8, 52, 12], [143, 319, -5, 59, 12.4], [154.5, 317, -1, 60, 12.4], [166, 316, 3, 54, 11.6]].map((p) => parmak(...p)).join('')}${eldiven(125)}</g>`;
-export const EL_ON = `<g transform="translate(-10 1)">${[[187.5, 322, -7, 46, 12], [199, 319, -4, 52, 12.4], [210.5, 316, 0, 53, 12.4], [222, 315, 3, 49, 11.6]].map((p) => parmak(...p)).join('')}${eldiven(181)}</g>`;
+/** Sol elin parmağı: el sırtından çıkar, flütün üst kenarında bükülür. x,y: boğum; a: eğim; b: boy; w: en */
+const saran = (x, y, a, b, w) => `<g transform="translate(${x} ${y}) rotate(${a})">${g(`M${-w / 2} 6C${-w * 0.56} ${-b * 0.3} ${-w * 0.52} ${-b * 0.62} ${-w * 0.47} ${-b * 0.84}C${-w * 0.42} ${-b - 1.5} ${w * 0.36} ${-b - 2.5} ${w * 0.47} ${-b * 0.86}C${w * 0.56} ${-b * 0.6} ${w * 0.52} ${-b * 0.3} ${w / 2} 6Z`, 'ten')}${g(`M${w * 0.44} 9C${w * 0.3} ${-b * 0.25} ${w * 0.24} ${-b * 0.66} ${w * 0.06} ${-b * 0.97}C${w * 0.3} ${-b * 1.02} ${w * 0.44} ${-b * 0.95} ${w * 0.47} ${-b * 0.86}C${w * 0.56} ${-b * 0.6} ${w * 0.52} ${-b * 0.3} ${w * 0.44} 9Z`, 'golge')}</g>`;
+/** Sağ elin parmağı: flütün arkasından gelir, üstten öne bükülür, ucu perdeye basar. x,y: parmak ucu */
+const basan = (x, y, a, b, w) => `<g transform="translate(${x} ${y}) rotate(${a})">${g(`M${-w * 0.42} -3C${-w * 0.44} 2.500 ${w * 0.4} 3 ${w * 0.43} -3C${w * 0.54} ${-b * 0.45} ${w * 0.56} ${-b * 0.75} ${w * 0.4} ${-b * 0.95}C${w * 0.2} ${-b * 1.12} ${-w * 0.3} ${-b * 1.1} ${-w * 0.44} ${-b * 0.9}C${-w * 0.56} ${-b * 0.7} ${-w * 0.5} ${-b * 0.4} ${-w * 0.42} -3Z`, 'ten')}${g(`M${w * 0.12} 1C${w * 0.3} 1 ${w * 0.42} -0.500 ${w * 0.43} -3C${w * 0.54} ${-b * 0.45} ${w * 0.56} ${-b * 0.75} ${w * 0.4} ${-b * 0.95}C${w * 0.3} ${-b * 0.7} ${w * 0.26} ${-b * 0.3} ${w * 0.12} 1Z`, 'golge')}</g>`;
+// Sağ el, flütün arkasında kalan kısım: avuç, alttan destekleyen başparmak ve bilek
+const EL_ARKA = `<g transform="translate(-28 5)">${g('M127 330C123 312 121 292 125 277C130 268 168 262 176 268C181 282 176 304 171 322Z', 'golge')}${g('M157 330C153 318 152 306 154 296C155 286 165 284 168 292C172 304 172 318 169 328Z', 'ten')}${g('M164 329C168 316 167 302 163 288C166 288 167 290 168 292C172 304 172 318 169 328Z', 'golge')}${fircalar([[156, 304, 160, 306, 165, 304], [150, 300, 149, 308, 151, 317], [140, 303, 139, 310, 141, 318]], 'cizgiTen', 1.3)}${eldiven(125)}</g>`;
+// Sağ el, flütün önünde kalan kısım: dört parmak ucu
+const EL_UC = `${[[100.5, 288, -12, 18, 10.6], [112, 288, -9, 23, 12], [124.5, 286.5, -7, 24, 12.4], [137, 284, -4, 22, 12]].map((p) => basan(...p)).join('')}`;
+// Sol el, bütünüyle flütün önünde
+export const EL_ON = `${g('M172 326C169 312 169 298 173 288C180 280 208 276 217 281C222 292 220 306 216 318Z', 'ten')}${g('M200 322C209 312 214 302 215 289L217 281C222 292 220 306 216 318Z', 'golge')}${[[178, 291, -10, 20, 11.4], [189.5, 288, -7, 22.5, 12.8], [201.5, 286, -4, 23, 12.8], [212.8, 285, 0, 20.5, 12]].map((p) => saran(...p)).join('')}${fircalar([[184, 293, 185, 300, 184, 306], [196, 290, 197, 298, 196, 305], [207, 289, 207, 297, 205, 304]], 'cizgiTen', 1.4)}<g transform="translate(-10 1)">${eldiven(181)}</g>`;
 
 /* Yan flüt, yatay çizilir: solda ayak, sağda ağızlık. Boru y=254-271. */
 const perde = (x, r = 6.8) => `<circle cx="${x}" cy="260.500" r="${r}" fill="var(--r-gumusKK)"/><circle cx="${x}" cy="259.500" r="${r}" fill="var(--r-gumus)"/><circle cx="${x}" cy="259.500" r="${r * 0.62}" fill="none" stroke="var(--r-gumusK)" stroke-width="1.300"/>${l(`M${x - r * 0.66} ${259 - r * 0.22}A${r * 0.72} ${r * 0.72} 0 0 1 ${x - r * 0.05} ${259 - r * 0.72}`, 'parlak', 1.3)}`;
@@ -123,5 +132,5 @@ export function afis(bere, calgi = 'flut') {
   const [arka, on] = bas(bere);
   return `<svg class="art" viewBox="21 24 390 446" preserveAspectRatio="xMidYMax meet">${DOKU}
     <ellipse cx="270" cy="184" rx="134" ry="132" fill="var(--r-leke)"/><ellipse cx="270" cy="184" rx="134" ry="132" fill="url(#kagit)"/>
-    ${arka}${KOL_ARKA}${GOVDE}${on}${EL_ARKA}${KOL_AGZI}${CALGI[calgi]}${EL_ON}${KOL_ON}</svg>`;
+    ${arka}${KOL_ARKA}${GOVDE}${on}${EL_ARKA}${KOL_AGZI}${CALGI[calgi]}${EL_UC}${EL_ON}${KOL_ON}</svg>`;
 }
