@@ -3,9 +3,9 @@ import { playNotes, stopNotes, isPlaying, loadFlute } from './player.js';
 import { NoteListener } from './listener.js';
 import { Tracker, advice } from './tracker.js';
 import { noteName, fullName, midiToHz, oktavAdi, octave, FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
-import { drawStaff } from './staff.js';
+import { drawStaff, SATIR, pencere } from './staff.js';
 import { pressed, fingers } from './fingering.js';
-import { fluteChart, TILES, COVERS, MIC } from './art.js';
+import { fluteChart, TILES, COVERS } from './art.js';
 import { afis, KAPAK_DOKU } from './resim.js';
 import { HEDEFLER, gunAnahtari as dayKey, hafta, seri, ay, sure } from './takip.js';
 import { EZGILER, HAFTA, NEFES, TEKRAR, EZGI_TEKRAR, OLCU, TAMAM, nefesHedefi, bosKayit, gecisDizisi, bittiMi, siradaki, bugune, isaretle, Izleyici } from './calisma.js';
@@ -90,8 +90,8 @@ function setGoal(d) { store.goal = HEDEFLER[Math.max(0, Math.min(HEDEFLER.length
 
 /* ---------- ekranlar ---------- */
 const listener = new NoteListener(store.a4);
-const TITLES = { dinle: 'Dinle', uzun: 'Üfle', av: 'Nota avı', parmak: 'Parmaklar', ezgi: 'Defterim', takip: 'Çalışma', bugun: 'Bugünün çalışması' };
-const views = { bugun: { enter: bEnter, frame: bFrame, leave: bLeave }, dinle: { enter: dEnter, frame: dFrame }, uzun: { enter: uEnter, frame: uFrame, leave: () => tracker.finish() }, av: { enter: aEnter, frame: aFrame, leave: () => clearTimeout(hunt?.timer) }, parmak: { enter: pEnter, leave: stopNotes }, takip: { enter: tEnter }, ezgi: { enter: eEnter, frame: eFrame, leave: eSilence } };
+const TITLES = { uzun: 'Üfle', av: 'Nota avı', parmak: 'Parmaklar', ezgi: 'Defterim', takip: 'Çalışma', bugun: 'Bugünün çalışması' };
+const views = { bugun: { enter: bEnter, frame: bFrame, leave: bLeave }, uzun: { enter: uEnter, frame: uFrame, leave: () => tracker.finish() }, av: { enter: aEnter, frame: aFrame, leave: () => clearTimeout(hunt?.timer) }, parmak: { enter: pEnter, leave: stopNotes }, takip: { enter: tEnter }, ezgi: { enter: eEnter, frame: eFrame, leave: eSilence } };
 let view = null;
 const sessiz = () => view === 'parmak' || view === 'takip' || (view === 'bugun' && !adim); // mikrofonsuz ekranlar
 
@@ -170,46 +170,9 @@ mic.onFrame = (f, t) => {
   views[view].frame(r, f, t);
 };
 
-/* ---------- Dinle ---------- */
-let trail = [], smooth = 0, hzAt = 0;
-function dEnter() {
-  trail = []; smooth = 0;
-  text('dName', ''); text('dHz', '');
-  $('dinle').classList.add('idle');
-  $('dName').parentElement.classList.add('quiet');
-  $('dName').parentElement.classList.remove('good');
-  $('dTuner').firstChild.style.opacity = 0;
-  say('dSay', 'Bir ses ver');
-  drawStaff($('dStaff'), []);
-}
-function dFrame(r, _, t) {
-  const disc = $('dName').parentElement.classList;
-  disc.toggle('quiet', r.note === null);
-  if (r.note === null) disc.remove('good');
-  const dot = $('dTuner').firstChild;
-  if (r.note === null) { dot.style.opacity = 0; if (trail.length) say('dSay', ''); return; }
-  if (r.played) {
-    smooth = r.cents; hzAt = 0;
-    $('dinle').classList.remove('idle');
-    trail.push(r.note);
-    if (trail.length > 8) trail = trail.slice(-1); // dizek doldu, yeni satır
-    text('dName', fullName(r.note));
-    drawStaff($('dStaff'), trail.map((m, i) => ({ m, label: noteName(m), cls: i === trail.length - 1 ? 'now' : '' })));
-  }
-  if (r.cents === null) return;
-  smooth += (r.cents - smooth) * 0.08;
-  if (t - hzAt > 200) { hzAt = t; text('dHz', `${num(midiToHz(r.note + smooth / 100, store.a4))} Hz`); } // okunabilsin diye saniyede 5 kez
-  const ok = Math.abs(smooth) <= GOOD;
-  dot.style.opacity = 1;
-  dot.style.left = `${50 + Math.max(-48, Math.min(48, smooth))}%`;
-  dot.className = ok ? 'ok' : '';
-  disc.toggle('good', ok);
-  say('dSay', ok ? 'Tam yerinde' : smooth < 0 ? 'Biraz pes' : 'Biraz tiz', ok ? 'good' : 'off');
-}
-
 /* ---------- Üfle: uzun ses ---------- */
 const tracker = new Tracker({ target: store.target, a4: store.a4, onEnd: uEnd });
-let shown = null;
+let shown = null, smooth = 0;
 function uEnter() { setTarget(store.target ?? 71); }
 
 /** Uzun ses dairesi: Sol4, 1. oktav, 392 Hz. cents: çalınan sesin farkı, çalınmıyorken notanın kendi değeri */
@@ -391,7 +354,7 @@ function pShow(m) {
 function pTap(m) { pShow(m); playNotes([{ m, ms: 900 }], store.a4, () => {}, () => {}, 0.01); }
 
 /* ---------- Defterim: ezgiler ---------- */
-let tune = null, step = 0, gecilen = 0, tuneT = 0, teaching = false;
+let tune = null, step = 0, gecilen = 0, tuneT = 0, teaching = false, ust = 0; // ust: görünen iki satırın ilki
 // Hazır parçanın notaları tunes.js'ten, kendi eklediğin parçanınki kayıttan gelir
 const song = () => (tune.notalar ? tune.notalar.map(([m]) => m) : (store.songs[tune.id] ??= []));
 const lens = () => (tune.notalar ? tune.notalar.map(([, b]) => b * tune.vurus) : (store.lens[tune.id] ??= [])); // her notanın süresi (ms), öğretirken ölçülür
@@ -431,6 +394,7 @@ function eTeach() {
   $('ePractice').hidden = true;
   $('eTeach').hidden = $('eMode').hidden = false;
   $('eName').hidden = true;
+  ust = 0;
   sel = song().length - 1;
   eSetMode(tapping);
 }
@@ -503,7 +467,21 @@ function ePractice() {
   eGo(0);
   if (was) listen();
 }
-function eGo(n) { olcerYaz(); step = n; if (!n) gecilen = 0; listener.reset(); eShow(); say('eSay', `${noteName(song()[n])} ile başla`); }
+function eGo(n) { olcerYaz(); eKonum(n); listener.reset(); eShow(); say('eSay', `${noteName(song()[n])} ile başla`); }
+
+function eKonum(n) { gecilen = n ? gecilen + Math.max(0, n - step) : 0; step = n; } // atlanan notalar çalınmış sayılmaz
+/** Dizekte dokunulan notaya gider; örnek çalıyorsa oradan çalmayı sürdürür */
+function eDokun(i) {
+  if (!isPlaying()) return eGo(i);
+  eSilence();
+  eKonum(i);
+  ePlay();
+}
+/** Satırın başına, zaten oradaysa bir önceki satıra */
+function eSatirBasi() {
+  const at = Math.min(step, song().length - 1), bas = Math.floor(at / SATIR) * SATIR;
+  eGo(at === bas && step === at ? Math.max(0, bas - SATIR) : bas);
+}
 
 // Bana çal: mikrofon kapanır (yoksa iPhone sesi kısar), bitince dinleme yeniden başlar
 function ePlay() {
@@ -526,11 +504,17 @@ function eHush(then, ended = false) {
 }
 
 function eShow(at = teaching ? sel : step) {
-  const s = song(), l = lens(), from = Math.floor(Math.max(0, Math.min(at, s.length - 1)) / 8) * 8, end = !teaching && at >= s.length;
-  drawStaff($('eStaff'), s.slice(from, from + 8).map((m, k) => {
-    const i = from + k, beats = vurusu(i, l);
+  const s = song(), l = lens(), end = !teaching && at >= s.length;
+  const satir = Math.floor(Math.max(0, Math.min(at, s.length - 1)) / SATIR), tek = editing(); // tuşlar varken tek satır sığar
+  ust = tek ? satir : pencere(ust, satir, Math.ceil(s.length / SATIR));
+  const ciz = (id, n) => drawStaff($(id), s.slice(n * SATIR, (n + 1) * SATIR).map((m, k) => {
+    const i = n * SATIR + k, beats = vurusu(i, l);
     return { m, beats, plain: !beats, nefes: es(i) > 0, label: noteName(m), i, cls: end || i === at ? 'now' : !teaching && i < at ? 'done' : '' };
   }));
+  ciz('eStaff', ust);
+  const iki = !tek && s.length > (ust + 1) * SATIR;
+  $('eStaff2').style.display = iki ? '' : 'none';
+  if (iki) ciz('eStaff2', ust + 1);
   $('ePrev').hidden = $('eNext').hidden = !teaching;
   if (teaching) {
     $('ePrev').disabled = sel < 0;
@@ -924,17 +908,17 @@ $('next').onclick = () => setTarget(store.target + 1);
 $('aAgain').onclick = aEnter;
 $('eReset').onclick = () => eHush(() => eGo(0));
 $('ePlay').onclick = () => (isPlaying() ? eHush(() => eGo(step)) : ePlay());
-$('eLine').onclick = () => eHush(() => eGo(Math.floor(Math.min(step, song().length - 1) / 8) * 8));
+$('eLine').onclick = () => eHush(eSatirBasi);
 $('eEdit').onclick = () => { eSilence(); eTeach(); };
 $('eDone').onclick = ePractice;
 $('eUndo').onclick = () => { eSilence(); song().splice(sel, 1); lens().splice(sel, 1); sel = sel === 0 && song().length ? 0 : sel - 1; lastT = null; save(); eShow(); };
 $('ePrev').onclick = () => eMove(-1);
 $('eNext').onclick = () => eMove(1);
-$('eStaff').onclick = (e) => { const i = e.target.dataset?.i; if (teaching && i !== undefined) { eSilence(); sel = +i; lastT = null; const b = beatsOf(lens()[sel]); if (b) { dur = b; ePads(); } eShow(); } };
+$('eStaves').onclick = (e) => { const i = e.target.dataset?.i; if (i === undefined) return; if (!teaching) return eDokun(+i); eSilence(); sel = +i; lastT = null; const b = beatsOf(lens()[sel]); if (b) { dur = b; if (tapping) ePads(); } eShow(); };
 $('eHear').onclick = () => {
   if (hearing) { eSilence(); return eShow(); }
   hearing = true;
-  const from = Math.floor(Math.max(0, sel) / 8) * 8; // bulunduğun satırdan başlar
+  const from = Math.floor(Math.max(0, sel) / SATIR) * SATIR; // bulunduğun satırdan başlar
   text('eHear', 'Durdur');
   playNotes(song().slice(from).map((m, i) => ({ m, ms: lens()[from + i] ?? 450 })), store.a4, (i) => eShow(from + i), () => { eSilence(); eShow(); });
 };
@@ -945,7 +929,6 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) view 
 new ResizeObserver(drawRibbon).observe(cv);
 
 for (const el of document.querySelectorAll('[data-tile]')) el.innerHTML = TILES[el.dataset.tile];
-$('dIdle').innerHTML = MIC;
 setA4(store.a4);
 setDebug(store.debug);
 if (location.hash) history.replaceState(null, '', location.pathname); // mikrofon için bir dokunuş gerekir

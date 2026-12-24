@@ -60,7 +60,7 @@ h1 { font-size: 34px; font-weight: 800; letter-spacing: -.025em; }
 #days .gelecek::before { background: radial-gradient(circle, var(--well) 5px, transparent 5.500px); }
 #days .bugun { color: var(--text); font-weight: 750; }
 
-nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px 4px; margin-top: 14px; }
+nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 4px; margin-top: 14px; }
 nav a { color: inherit; text-decoration: none; text-align: center; font-size: clamp(12px, 3.5vw, 14.500px); line-height: 1.2; font-weight: 600; white-space: nowrap; }
 nav i { position: relative; display: block; width: min(100%, 60px); margin: 0 auto 6px; }
 nav i::after { content: ''; position: absolute; inset: 5%; border-radius: 48%; opacity: .32; background: url(img/gren.png) 0 0 / 96px; -webkit-mask: linear-gradient(155deg, transparent 30%, #000); mask: linear-gradient(155deg, transparent 30%, #000); }
@@ -76,9 +76,7 @@ h2 { font-size: 20px; font-weight: 600; }
 /* Büyük daire: her bölümde sesin yeri. Ses yerine oturunca altına döner */
 .disc { background: var(--card) var(--kagit); border-radius: 50% 48% 52% 49% / 49% 52% 48% 51%; transition: background-color .3s, color .3s; }
 .disc.good, .disc:has(.nt.good) { background-color: var(--gold); color: var(--ink); }
-#dinle .big.disc { width: min(76vw, 37vh, 320px); aspect-ratio: 1; margin: 2vh auto 0; display: grid; align-content: center; }
 .big.disc span { color: var(--dim); } .big.disc.good span { color: var(--ink); }
-#dinle .disc b { font-size: min(27vw, 13vh, 112px); }
 #uNote.disc { flex: none; display: grid; align-content: center; width: min(48vw, 24vh, 210px); aspect-ratio: 1; margin: 0 auto; } #uNote b { font-size: min(14.500vw, 7.200vh, 64px); } #uNote span, #bDisc span { min-height: 0; line-height: 1.35; }
 #av .disc { width: min(84vw, 44vh, 350px); aspect-ratio: 1; margin: auto; display: grid; }
 #av .staff.one { width: 62%; height: 66%; }
@@ -90,18 +88,8 @@ h2 { font-size: 20px; font-weight: 600; }
 .big { flex: 1; text-align: center; }
 .big b { display: block; font-size: clamp(84px, 30vw, 136px); font-weight: 750; line-height: 1; letter-spacing: -.045em; white-space: nowrap; }
 .big span { display: block; min-height: 24px; color: var(--dim); }
-.quiet b { color: var(--line); }
 .say { text-align: center; min-height: 56px; font-size: 20px; color: var(--dim); text-wrap: balance; }
 .say.off { color: var(--off); } .say.good { color: var(--good); font-weight: 600; } .say.on { color: var(--text); }
-
-#dIdle { display: none; width: min(78%, 40vh); margin: 4vh auto 0; } #dIdle img { width: 100%; }
-.idle #dIdle { display: block; } #dinle.idle .big, .idle .tuner { display: none; } .idle .say { margin-top: 20px; }
-#dinle .big { flex: none; }
-.tuner { position: relative; height: 44px; margin: 14px 8px 10px; }
-.tuner::before { content: ''; position: absolute; inset: 20px 0; border-radius: 2px; background: var(--well); }
-.tuner::after { content: ''; position: absolute; left: 50%; top: 8px; bottom: 8px; width: 21%; transform: translateX(-50%); border-radius: 14px; background: var(--well); }
-.tuner i { position: absolute; z-index: 1; left: 50%; top: 12px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--off); transition: opacity .3s; }
-.tuner i.ok { background: var(--good); }
 
 .staff { width: 100%; margin: auto 0; max-height: 44vh; }
 .staff.one { width: min(78%, 34vh * 1.1); margin: auto; }
@@ -177,7 +165,7 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 
 /* ---- nota girişi ---- */
 .nav { display: flex; align-items: center; min-height: 56px; } .nav .say { flex: 1; min-height: 0; }
-.hit { fill: transparent; stroke: none; }
+.hit { fill: transparent; stroke: none; } .hit ~ * { pointer-events: none; }
 .durs { display: flex; gap: 6px; margin: 4px 0 8px; }
 .durs button { flex: 1; min-height: 48px; border-radius: 12px; background: var(--well); display: grid; place-items: center; }
 .durs svg { width: 25px; height: 33px; stroke-width: 2; } .durs .f { fill: currentColor; }
@@ -188,7 +176,6 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 .keys .bk { position: absolute; top: 0; width: 9.4%; height: 58%; transform: translateX(-50%); background: var(--ink); color: var(--r-krem); font-size: 11px; padding-bottom: 6px; }
 .keys button:active { background: var(--gold); color: var(--ink); }
 .three .main { width: auto; flex: 1.2; min-height: 56px; font-size: 18px; margin: 0 !important; }
-#eMode + .staff { max-height: 30vh; }
 @media (max-height: 700px) { .three .ghost, .three .main { min-height: 48px; } .nav { min-height: 48px; } }
 .ver a { color: inherit; }
 
@@ -235,7 +222,7 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 #bBar { display: flex; gap: 6px; margin: 4px 0 12px; } #bBar i { flex: 1; height: 6px; border-radius: 3px; background: var(--well); }
 #bBar .tam { background: var(--gold); } #bBar .simdi { background: var(--text); }
 #bDisc { flex: none; display: grid; align-content: center; width: min(62vw, 30vh, 260px); aspect-ratio: 1; margin: 5vh auto 2vh; } #bStep .dots { margin-top: auto; } #bDisc b { font-size: min(19vw, 9vh, 80px); }
-#bStaves { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; min-height: 0; } #bStaves .staff { margin: 0; max-height: 30vh; }
+.staves { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; min-height: 0; } .staves .staff { margin: 0; max-height: 30vh; }
 #bStep .say { margin-top: 12px; } #bStep .row { margin-top: 8px; }
 #bPick { margin: auto 0; display: grid; gap: 18px; }
 #bPick button { display: flex; align-items: center; gap: 18px; text-align: left; font: 700 24px/1.2 var(--serif); letter-spacing: -.015em; } #bPick .art { width: 112px; flex: none; border-radius: 16px; }

@@ -24,7 +24,6 @@
   <nav>
     <a class="hero" href="#bugun"><i data-tile="bugun"></i><strong id="heroAd">Bugünün çalışması</strong><span id="heroAlt"></span></a>
     <a href="#uzun"><i data-tile="uzun"></i>Üfle</a>
-    <a href="#dinle"><i data-tile="dinle"></i>Dinle</a>
     <a href="#av"><i data-tile="av"></i>Nota avı</a>
     <a href="#parmak"><i data-tile="parmak"></i>Parmaklar</a>
     <a href="#ezgi"><i data-tile="ezgi"></i>Defterim</a>
@@ -34,14 +33,6 @@
 
 <main id="work" class="screen" hidden>
   <header><button id="back" class="round" aria-label="Ana sayfa"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><h2 id="title"></h2><i id="ear" aria-hidden="true"></i></header>
-
-  <section id="dinle" class="view" hidden>
-    <div id="dIdle" aria-hidden="true"></div>
-    <div class="big disc"><b id="dName"></b><span id="dHz"></span></div>
-    <div class="tuner" id="dTuner"><i></i></div>
-    <p class="say" id="dSay" role="status"></p>
-    <svg class="staff" id="dStaff" aria-hidden="true"></svg>
-  </section>
 
   <section id="uzun" class="view" hidden>
     <div class="pick"><button id="prev" class="round" aria-label="Bir önceki nota"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
@@ -77,7 +68,7 @@
     <div id="tune" hidden>
       <h3 id="eName"></h3>
       <div class="seg" id="eMode" hidden></div>
-      <svg class="staff" id="eStaff" role="img"></svg>
+      <div id="eStaves" class="staves"><svg class="staff" id="eStaff" role="img"></svg><svg class="staff" id="eStaff2" aria-hidden="true"></svg></div>
       <div class="nav"><button class="round" id="ePrev" aria-label="Önceki nota"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><p class="say" id="eSay" role="status"></p><button class="round" id="eNext" aria-label="Sonraki nota"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button></div>
       <div id="ePractice"><div class="bar"><i id="eBar"></i></div>
         <div class="row"><button class="ghost" id="eLine">Satır başı</button><button class="ghost" id="eReset">En baştan</button><button class="ghost" id="eTakil">Takıldım</button></div>
@@ -104,7 +95,7 @@
       <div id="bBar" role="img"></div>
       <div class="big disc" id="bDisc"><b id="bName"></b><span id="bReg"></span><span id="bHz"></span></div>
       <p class="time" id="bTime"><b id="bSecs">0,0</b> sn</p>
-      <div id="bStaves"><svg class="staff" id="bStaff" role="img"></svg><svg class="staff" id="bStaff2" aria-hidden="true"></svg></div>
+      <div id="bStaves" class="staves"><svg class="staff" id="bStaff" role="img"></svg><svg class="staff" id="bStaff2" aria-hidden="true"></svg></div>
       <p class="say" id="bSay" role="status"></p>
       <div class="dots" id="bDots" role="img"></div>
       <div class="row"><button class="ghost" id="bPlay">Bana çal</button><button class="ghost" id="bTakil">Takıldım</button></div>
@@ -147,7 +138,7 @@
   <div class="row" id="yOnay" hidden><button class="ghost" id="yVazgec">Vazgeç</button><button class="main" id="yTamam">Geri yükle</button></div>
   <input type="file" id="yDosya" hidden>
   <label class="pref"><span>Ölçüm bilgisini göster<small>Algılama tuhaf davranırsa işe yarar</small></span><input type="checkbox" id="debug"></label>
-  <p class="ver">Sürüm 23. Flüt sesi: <a href="https://github.com/Makefully-Studios/tonejs-instruments">tonejs-instruments</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, kısaltılarak.</p>
+  <p class="ver">Sürüm 24. Flüt sesi: <a href="https://github.com/Makefully-Studios/tonejs-instruments">tonejs-instruments</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, kısaltılarak.</p>
 </dialog>
 
 <script type="module" src="app.js"></script>

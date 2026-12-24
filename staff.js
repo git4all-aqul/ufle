@@ -13,8 +13,15 @@ const make = (tag, attrs, parent) => {
   return e;
 };
 
+export const SATIR = 8; // bir satırdaki nota
+/** İki satırlık görünüm: çalınan satır dışarıda kalınca kayar. ust: şimdiki ilk satır; yeni ilk satırı verir */
+export function pencere(ust, satir, toplam) {
+  const yeni = satir < ust ? satir : Math.max(ust, satir - 1);
+  return Math.max(0, Math.min(yeni, toplam - 2));
+}
+
 /** notes: [{ m, beats?, plain? (sapsız), cls?, nefes? (ardında nefes işareti), label?, i? (dokunulabilir) }]; slots: genişliğin kaç notaya bölüneceği */
-export function drawStaff(svg, notes, slots = 8) {
+export function drawStaff(svg, notes, slots = SATIR) {
   const left = 40, slot = slots === 1 ? 70 : 34, w = left + slot * slots + 6;
   const ps = notes.map((n) => pos(n.m));
   const hi = Math.max(8, ...ps) + 3, lo = Math.min(-7, ...ps) - 2;
