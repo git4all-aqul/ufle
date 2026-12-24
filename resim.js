@@ -87,8 +87,10 @@ const EL_ARKA = `${g('M97 342C93 328 89 314 90 297L146 289C148 306 148 324 143 3
   ${fircalar([[96, 318, 101, 325, 103, 336], [103, 312, 108, 320, 109, 332]], 'cizgiTen', 1.3)}
   ${g('M121 342C117 325 122 314 131 306C137 301 142 296 146 291C150 287 158 286 161 291.500C163.500 298 159 304 153 307C148 311 148 326 144 342Z', 'ten')}${g('M161.800 294.500C159 299.500 154 301.500 150 304C143 308 141 318 140 341L144 342C148 326 148 311 153 307C158 304 162.500 300 161.800 294.500Z', 'golge')}${firca([141, 299, 144, 302, 148, 303.500], 'cizgiTen', 1.3)}
   <g transform="translate(-28 15)">${eldiven(125)}</g>`;
-// Sağ el, flütün önünde kalan kısım: dört parmak ucu
-export const EL_UC = `${[[88.5, 291, -12, 16, 10.2], [102.5, 290.5, -9, 22, 11.4], [116.5, 289, -7, 26, 11.8], [132, 286.5, -3, 22, 11.4]].map((p) => basan(...p)).join('')}`;
+// Sağ el, flütün önünde kalan kısım: serçe kuyruktaki Mi♭ yaprağında; yüzük, orta ve işaret gövdedeki perdelerde
+const EL_UC_ONDEN = `${[[89.7, 284.8, 3, 15.5, 9.6], [102.5, 290.5, -9, 22, 11.4], [116.5, 289, -7, 26, 11.8], [132, 286.5, -3, 22, 11.4]].map((p) => basan(...p)).join('')}`;
+// Flüt yandan dururken aynı parmaklar biraz yukarıda, perdelerin üstünde
+const EL_UC = `${[[90, 281.8, 3, 14, 9.6], [102.5, 284.4, -9, 18.5, 11.4], [116.5, 282.8, -7, 22.5, 11.8], [132, 280.6, -3, 18.5, 11.4]].map((p) => basan(...p)).join('')}`;
 // Sol el, flütün önünde. Bilek sağ alttan gelir, elin sırtı borunun önünde ve altında kalır.
 // Arkadan öne: başparmak, işaret, orta, el sırtı, yüzük, serçe. Parmaklar üst kenardan aşıp sola, perdelere uzanır.
 const EL_ON = `${g('M200 344C192 336 187 326 184.500 315C182.500 307 178 301 174 297L186 291L204 318Z', 'golge')}
@@ -100,20 +102,51 @@ const EL_ON = `${g('M200 344C192 336 187 326 184.500 315C182.500 307 178 301 174
   ${fircalar([[166, 283.500, 176, 284.500, 186, 288.500, 196, 296.500, 206, 309], [176, 275.500, 188, 278, 198, 284.500, 206, 292, 211, 300]], 'cizgiTen', 2.4)}${fircalar([[191, 266, 199, 267, 206, 273, 212, 282, 215.500, 292]], 'cizgiTen', 1.5)}
   ${g('M192 332C203 325 218 321 232.500 321C236 326 240 331 244 337L206 373C200 360 194 346 192 332Z', 'eldiven')}${l('M192 332Q210 322 232.500 321', 'eldivenC', 2.2)}${l('M205 335L210 349M215 332L220 345M225 330L230 341', 'eldivenC', 1.2)}`;
 
-/* Yan flüt, yatay çizilir: solda ayak, sağda ağızlık. Boru y=254-271. */
-const perde = (x, r = 6.8) => `<circle cx="${x}" cy="260.500" r="${r}" fill="var(--r-gumusKK)"/><circle cx="${x}" cy="259.500" r="${r}" fill="var(--r-gumus)"/><circle cx="${x}" cy="259.500" r="${r * 0.62}" fill="none" stroke="var(--r-gumusK)" stroke-width="1.300"/>${l(`M${x - r * 0.66} ${259 - r * 0.22}A${r * 0.72} ${r * 0.72} 0 0 1 ${x - r * 0.05} ${259 - r * 0.72}`, 'parlak', 1.3)}`;
-const halka = (x, w) => `${g(`M${x} 252.500h${w}v20h${-w}z`, 'gumusK')}${f(`M${x} 254.500h${w}v4h${-w}z`, 'parlak')}${f(`M${x} 267h${w}v5.500h${-w}z`, 'gumusKK')}`;
-const FLUT = `${g('M34 254H296V271H34Z', 'gumus')}${f('M34 256H296V259H34Z', 'parlak')}${g('M34 264.500H296V271H34Z', 'gumusK')}${f('M34 268.500H296V271H34Z', 'gumusKK')}
-  <ellipse cx="34" cy="262.500" rx="2.600" ry="8.500" fill="var(--r-gumusKK)"/><ellipse cx="33.600" cy="262.500" rx="1.500" ry="6" fill="var(--r-murekkep)"/>
-  ${l('M42 252.800H70M80 252.800H198', 'gumusKK', 2.2)}${l('M42 252.300H70M80 252.300H198', 'parlak', 0.8)}${[42, 70, 80, 118, 158, 198].map((x) => f(`M${x - 1.2} 251h2.400v5h-2.400z`, 'gumusKK') + `<circle cx="${x}" cy="251.300" r="1.700" fill="var(--r-gumus)"/>`).join('')}
-  ${perde(45, 5.6)}${perde(57, 5.6)}${f('M62 266C68 264 74 268 72 274C68 278 60 276 58 272Z', 'gumusKK')}${g('M61.500 265C67.500 263 73 267 71 272.500C67 276 60 274.500 58 270.500Z', 'gumus')}
-  ${halka(73, 5)}${[87, 101, 115, 131, 146, 161, 175].map((x) => perde(x)).join('')}${perde(188, 4.6)}${f('M161 268C169 265 177 268 178 274C173 279 163 277 159 273Z', 'gumusKK')}${g('M160.500 267C168.500 264 176 267 177 272.500C172 277 163 275.500 159 271.500Z', 'gumus')}
-  ${halka(200, 8)}${f('M211 252.800h2.200v19.400h-2.200z', 'gumusKK')}
-  ${g('M230 259C235 249.500 246 247 256 247C266 247 275 249.500 279 257C282 265 277 272 268 273.500H243C233 272.500 227 266 230 259Z', 'altinK')}${g('M231 257.500C236 249 246 246.500 256 246.500C266 246.500 274 249 278 256C280 263 275 268.500 267 270H243C234 269 228.500 263.500 231 257.500Z', 'altin')}${l('M237 254.500C243 250 266 249 272 253.500', 'krem', 1.6)}<ellipse cx="255" cy="256.800" rx="7.600" ry="3" fill="var(--r-murekkep)"/>
-  ${g('M291 252.500H299C303 252.500 305 257 305 262.500C305 268 303 272.500 299 272.500H291Z', 'altin')}${g('M291 266H304.500C303.500 270 301.500 272.500 299 272.500H291Z', 'altinK')}${f('M288.500 253h2.500v19h-2.500z', 'gumusKK')}`;
+/* Flütün kuyruk tarafı önden, Parmaklar simgesi için. Boru y=254-271, perdeler bize bakar.
+   Kuyruğun mili ortadan geçer: Do ile Do♯ kapakları üst kenarda, Mi♭ kapağı altta, serçenin iki yaprağı ek yerinin üstünde; gövdede Re, Mi, Fa, Fa♯, Sol, Sol, sonrası sol elin altında. */
+const oval = (x, y, rx, ry, renk) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="var(--r-${renk})"/>`;
+const direk = (x, y = 251) => `${f(`M${x - 0.9} ${y}h1.800l.7 6h-3.200z`, 'gumusKK')}${oval(x, y, 1.6, 1.6, 'gumusK')}${oval(x - 0.4, y - 0.5, 0.7, 0.7, 'parlak')}`;
+const mil = (a, b, y = 251.8) => `${l(`M${a} ${y}H${b}`, 'gumusKK', 2.4)}${l(`M${a} ${y - 0.5}H${b}`, 'gumus', 1)}`;
+const perde = (x, y = 262, r = 6.7) => `${oval(x + 0.4, y + 1.5, r + 0.5, r + 0.4, 'gumusKK')}${oval(x, y, r, r, 'gumus')}<circle cx="${x}" cy="${y}" r="${r - 0.6}" fill="none" stroke="var(--r-parlak)" stroke-width="1.100"/><circle cx="${x}" cy="${y}" r="${r * 0.56}" fill="none" stroke="var(--r-gumusK)" stroke-width="1.300"/>${f(`M${x - 2.4} 252h4.800L${x + 1} ${y - 1.5}Q${x} ${y + 0.5} ${x - 1} ${y - 1.5}Z`, 'gumusK')}${l(`M${x - 0.7} 253V${y - 2}`, 'parlak', 0.9)}`;
+/** Kuyruktaki Do ve Do♯: üst kenarda durur, yandan görünür */
+const ustKapak = (x) => `<g transform="rotate(-6 ${x} 252)">${f(`M${x - 4.6} 252h9.200v5h-9.200z`, 'gumusKK')}${f(`M${x - 3} 253h2v4h-2zM${x + 1} 253h1.400v4h-1.400z`, 'gumus')}${oval(x, 252.6, 6.4, 3.2, 'gumusKK')}${oval(x, 251.4, 6.4, 3.1, 'parlak')}${oval(x, 251.5, 4.6, 2, 'gumusK')}${oval(x, 251.8, 4.2, 1.6, 'gumus')}</g>`;
+const kulakcik = (d, isik) => `<g transform="translate(0.300 1.300)">${f(d, 'gumusKK')}</g>${g(d, 'gumus')}${l(isik, 'parlak', 1.1)}`;
+const FLUT_ONDEN = `${g('M34 254H176V271H34Z', 'gumus')}${f('M34 255.800H176V258.300H34Z', 'parlak')}${g('M34 264.500H176V271H34Z', 'gumusK')}${f('M34 268.700H176V271H34Z', 'gumusKK')}
+  ${oval(34, 262.5, 2.6, 8.5, 'gumusKK')}${oval(33.6, 262.5, 1.5, 6, 'murekkep')}
+  ${f('M35.500 252.800h3.500v19.400h-3.500z', 'gumusK')}${f('M35.500 255.300h3.500v3.200h-3.500z', 'parlak')}${f('M35.500 267.500h3.500v4.700h-3.500z', 'gumusKK')}
+  ${f('M90.500 252.500h4v20h-4z', 'gumusK')}${f('M90.500 254.800h4v3.700h-4z', 'parlak')}${f('M90.500 267.500h4v5h-4z', 'gumusKK')}
+  ${ustKapak(51.5)}${ustKapak(66)}
+  ${kulakcik('M71.800 262V252.500C72 250.500 73 249.800 74.500 249.500C76.500 249 77 245.500 79.300 244.600C81.700 243.800 83 246 82.600 248.800C82.300 251 80.700 252 78.500 252.200L75.200 252.600V262Z', 'M77 248.600C77.700 247 79 246.200 80.300 246.500')}
+  ${mil(45, 90, 261.2)}${[45, 59.5, 75.8, 89.8].map((x) => `${f(`M${x - 1} 261h2l1 6h-4z`, 'gumusKK')}${oval(x, 261, 2, 2, 'gumusK')}${oval(x - 0.5, 260.4, 0.9, 0.9, 'parlak')}`).join('')}
+  ${f('M81.700 260h3l2.300 6h-7.600z', 'gumusK')}${oval(83.4, 269.4, 6.5, 5.6, 'gumusKK')}${oval(83.1, 268.2, 6.3, 5.3, 'gumus')}<ellipse cx="83.100" cy="268.200" rx="5.700" ry="4.700" fill="none" stroke="var(--r-parlak)" stroke-width="1.100"/><ellipse cx="83.100" cy="268.200" rx="3.500" ry="2.700" fill="none" stroke="var(--r-gumusK)" stroke-width="1.200"/>
+  ${kulakcik('M84.800 262.500C85.300 257.500 83.300 252.500 84 248.300C85 244 94 243.500 96 248C97.600 252.500 95.800 257.800 91.500 259.400C89.400 260.200 88.400 261 88.300 262.500Z', 'M86.300 252C86.300 256 88.500 258.300 91.500 257.300')}
+  ${mil(94, 176, 251.5)}${[101, 115, 131, 146, 160.5, 175].map((x) => perde(x)).join('')}${[108, 123, 138.5, 153.3].map((x) => direk(x, 250)).join('')}
+  ${kulakcik('M160.500 267C168.500 264 176 267 177 272.500C172 277 163 275.500 159 271.500Z', 'M162.500 268.500C167 266.800 171.500 268 174 270.500')}`;
+
+/* Flüt yandan: boru y=256-269, perdeler üstte durur. Kuyruğun Do ve Do♯ kapakları arkada kaldığı için ince görünür. */
+const kapak = (x, y = 256) => `${g(`M${x - 6.3} ${y}V${y + 2.4}C${x - 5} ${y + 6.4} ${x + 5} ${y + 6.4} ${x + 6.3} ${y + 2.4}V${y}Z`, 'gumusK')}${f(`M${x - 1.5} ${y + 2}h3v3.300h-3zM${x + 3.2} ${y + 2}l2.200-1v2.200l-2.200 1.400z`, 'gumusKK')}${oval(x, y, 6.4, 2.8, 'parlak')}${oval(x, y + 0.2, 4.5, 1.7, 'gumus')}`;
+const donuk = (x, y, r) => `${oval(x + 0.3, y + 1, r + 0.4, r + 0.2, 'gumusKK')}${oval(x, y, r, r, 'gumus')}<circle cx="${x}" cy="${y}" r="${r * 0.62}" fill="none" stroke="var(--r-gumusK)" stroke-width="1.100"/>${f(`M${x - 1.9} ${y - r + 0.8}L${x - 0.7} 250.500h1.600L${x + 1.9} ${y - r + 0.8}Z`, 'gumusK')}${l(`M${x - r * 0.8} ${y + r * 0.15}A${r * 0.82} ${r * 0.82} 0 0 1 ${x - r * 0.45} ${y - r * 0.68}`, 'parlak', 1.1)}`;
+const halka = (x, w) => `${f(`M${x} 255.200h${w}Q${x + w + 1} 262.500 ${x + w} 269.800h${-w}Q${x + 1} 262.500 ${x} 255.200Z`, 'gumusK')}${f(`M${x + 0.2} 257h${w}l.3 3h${-w}z`, 'parlak')}${f(`M${x + 0.3} 266.800h${w}l-.3 3h${-w}z`, 'gumusKK')}`;
+const boru = (a, b) => `${g(`M${a} 256H${b}V269H${a}Z`, 'gumus')}${f(`M${a} 257.500H${b}V259.500H${a}Z`, 'parlak')}${g(`M${a} 263.500H${b}V269H${a}Z`, 'gumusK')}${f(`M${a} 267.200H${b}V269H${a}Z`, 'gumusKK')}`;
+// Ağızlık yandan: levha boruya eyer gibi oturur, üst kenarı ortada hafif çukurdur, üfleme deliği çukurun içinde
+const AGIZLIK = `${g('M231.500 256C231.500 252.800 234 251.300 237.500 251.500C243 252 249 253.200 256 253.200C263 253.200 269 252 274.500 251.500C278 251.300 280.500 252.800 280.500 256C280.500 261.500 277.500 266.700 270 266.700H242C234.500 266.700 231.500 261.500 231.500 256Z', 'altinK')}${g('M231.500 255.500C231.500 252.500 234 251.100 237.500 251.300C243 251.800 249 253 256 253C263 253 269 251.800 274.500 251.300C278 251.100 280.500 252.500 280.500 255.500C280 260.300 277 264 270 264H242C235 264 232 260.300 231.500 255.500Z', 'altin')}${oval(256, 255, 7, 1.3, 'murekkep')}${l('M235.500 256.500C236 258.800 237.500 260.500 240 261', 'krem', 1.3)}`;
+const FLUT = `${[51.5, 66].map((x) => `${f(`M${x - 3.5} 251h7v6h-7z`, 'gumusKK')}${oval(x, 252, 6.2, 1.9, 'gumusKK')}${oval(x, 251.2, 6.2, 1.7, 'parlak')}${oval(x, 251.4, 4.4, 0.9, 'gumus')}`).join('')}
+  ${boru(34, 296)}${oval(34, 262.5, 2, 6.5, 'gumusKK')}${oval(33.7, 262.5, 1.1, 4.6, 'murekkep')}${halka(35.5, 2.4)}${halka(91, 3.6)}
+  ${kulakcik('M71.800 256.500V252.500C72 250.800 73 250.200 74.500 249.800C77 249.300 78 247.200 80.500 246.800C82.800 246.500 83.500 248.300 82.600 249.900C81.500 251.700 79 252.200 75.200 252.600V256.500Z', 'M77 249.900C78 248.800 79.500 248.300 81 248.300')}
+  ${mil(45, 90, 256)}${[45, 59.5, 75.800, 89].map((x) => `${f(`M${x - 0.9} 256h1.800l.8 5h-3.400z`, 'gumusKK')}${oval(x, 255.8, 1.8, 1.8, 'gumusK')}${oval(x - 0.4, 255.3, 0.8, 0.8, 'parlak')}`).join('')}
+  ${f('M81.900 255h3l1.500 4h-6z', 'gumusK')}${oval(83.6, 263.1, 5.9, 5.8, 'gumusKK')}${oval(83.2, 262, 5.7, 5.6, 'gumus')}<circle cx="83.200" cy="262" r="5" fill="none" stroke="var(--r-parlak)" stroke-width="1.100"/><circle cx="83.200" cy="262" r="3" fill="none" stroke="var(--r-gumusK)" stroke-width="1.200"/>
+  ${kulakcik('M84.600 257.500C85 254.500 83 252 83.800 249.600C84.800 246.800 93.500 246.500 95.800 249C97.300 251.500 95.500 254 91.500 254.800C89.400 255.200 88.200 256 88 257.500Z', 'M86 251C86.300 253 88.500 253.800 91.500 253.200')}
+  ${mil(95, 198, 251.8)}${[108, 123, 138.5, 153.3].map((x) => direk(x, 251.2)).join('')}${[101, 115, 131].map((x) => kapak(x)).join('')}${kapak(146, 255)}${donuk(160.5, 257.5, 5.8)}
+  ${kulakcik('M154.500 262.500C156.500 262 158 264 161 264.200C166 264.500 172 265.500 173 268C171 271.500 162 272 157.500 269.500C154.500 267.800 153 263.500 154.500 262.500Z', 'M156 264.500C157.500 267 162 267.800 166 267.600')}
+  ${AGIZLIK}
+  ${g('M291 254H298C302 254 303.500 258 303.500 262.500C303.500 267 302 271 298 271H291Z', 'altin')}${g('M291 265H303.200C302.300 268.800 300.500 271 298 271H291Z', 'altinK')}${f('M288.700 254.500h2.300v16h-2.300z', 'gumusKK')}`;
 
 /* Karakterin elindeki çalgı. Yeni çalgı eklenince buraya: arka = gövdenin üstünde, ön ellerin altında. */
-const CALGI = { flut: `<g transform="rotate(-7 252 271) translate(0 10.500)">${FLUT}</g>` };
+const TUTUS = (ic) => `<g transform="rotate(-7 252 271) translate(0 10.500)">${ic}</g>`;
+const CALGI = { flut: TUTUS(FLUT) };
+
+/** Parmaklar bölümünün simgesi, 80x80: ana sayfadaki sağ elin parmakları ve bastığı perdeler */
+export const PARMAK_SIMGE = `<clipPath id="simgeFlut"><path d="M71 236H145V330H71Z"/></clipPath><g transform="translate(-68 -243)"><g clip-path="url(#simgeFlut)">${TUTUS(FLUT_ONDEN)}</g>${EL_UC_ONDEN}</g>`;
 
 /* Gövde: önce renk lekeleri, üstüne fırçayla kıvrım ve dikişler. Şişme montun her boğumu ayrı kabarır. */
 const GOVDE = `${g('M250 262C256 288 254 312 243 338L322 348C308 330 300 308 300 272Z', 'ten')}${g('M252 286C268 306 288 306 300 288C301 312 309 330 322 348L290 346C294 326 282 308 253 304Z', 'golge')}

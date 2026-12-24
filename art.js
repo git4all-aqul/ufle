@@ -1,5 +1,5 @@
 // Uygulamanın küçük resimleri: düz renkli, elle yazılmış SVG. Renkler style.css'teki --r-* değişkenlerinden.
-import { f, l, firca, gk, EL_UC } from './resim.js';
+import { f, l, firca, gk, PARMAK_SIMGE } from './resim.js';
 const svg = (w, h, body, extra = '') => `<svg class="art" viewBox="0 0 ${w} ${h}" ${extra}>${body}</svg>`;
 const daire = (x, y, r, renk) => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--r-${renk})"/>`;
 
@@ -12,7 +12,7 @@ export const TILES = {
   // Bir nota
   av: svg(80, 80, f('M10 28C16 8 46 2 62 14C78 26 78 54 64 68C48 80 18 76 10 58C4 46 6 40 10 28Z', 'mercan') + f('M47 14C50 26 66 28 64 46C60 38 54 36 51 36V58A12 9 -18 1 1 45 51V14Z', 'murekkep')),
   // Perdelere basan parmaklar
-  parmak: svg(80, 80, f('M8 34C8 12 36 2 56 10C76 18 80 46 70 62C58 78 26 78 14 62C8 54 8 44 8 34Z', 'altin') + `<g transform="translate(-76 -252) scale(1.05)">${f('M72 286.500L149 277.100V294.100L72 303.500Z', 'gumus')}${f('M72 298L149 288.600V294.100L72 303.500Z', 'gumusK')}${[[88.2, 291], [102.1, 289.3], [116, 287.6], [131.9, 285.6]].map(([x, y]) => daire(x, y + 1, 7, 'gumusKK') + daire(x, y, 7, 'gumus')).join('')}${EL_UC}</g>`),
+  parmak: svg(80, 80, f('M8 34C8 12 36 2 56 10C76 18 80 46 70 62C58 78 26 78 14 62C8 54 8 44 8 34Z', 'altin') + PARMAK_SIMGE),
   // Notaların yazıldığı defter
   ezgi: svg(80, 80, f('M14 18C30 2 62 6 72 26C80 44 70 70 50 74C28 78 8 66 6 46C6 34 8 26 14 18Z', 'deniz') + `<g transform="rotate(-8 40 40)">${f('M22 15H57C60 15 61 16 61 19V63C61 66 60 67 57 67H22Z', 'kirmizi')}${f('M22 15H29V67H22Z', 'kirmiziK')}${f('M34 24H56V46H34Z', 'krem')}${l('M36 30H54M36 35H54M36 40H54', 'gumusKK', 1.1)}${f('M46 26C47 30 51 30 51 34C49 32 48 32 47.500 32V39A3.600 2.800 -18 1 1 45.500 36.700V26Z', 'murekkep')}${l('M19 23H25M19 32H25M19 41H25M19 50H25M19 59H25', 'gumus', 2.2)}</g>`),
 };
