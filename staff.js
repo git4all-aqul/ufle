@@ -14,11 +14,8 @@ const make = (tag, attrs, parent) => {
 };
 
 export const SATIR = 8; // bir satırdaki nota
-/** İki satırlık görünüm: çalınan satır dışarıda kalınca kayar. ust: şimdiki ilk satır; yeni ilk satırı verir */
-export function pencere(ust, satir, toplam) {
-  const yeni = satir < ust ? satir : Math.max(ust, satir - 1);
-  return Math.max(0, Math.min(yeni, toplam - 2));
-}
+/** Satırlar sayfa gibi ikişer görünür: 1-2, 3-4... Verilen satırın sayfasındaki ilk satır */
+export const sayfaBasi = (satir) => satir - (satir % 2);
 
 /** notes: [{ m, beats?, plain? (sapsız), cls?, nefes? (ardında nefes işareti), label?, i? (dokunulabilir) }]; slots: genişliğin kaç notaya bölüneceği */
 export function drawStaff(svg, notes, slots = SATIR) {

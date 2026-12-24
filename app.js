@@ -3,7 +3,7 @@ import { playNotes, stopNotes, isPlaying, loadFlute } from './player.js';
 import { NoteListener } from './listener.js';
 import { Tracker, advice } from './tracker.js';
 import { noteName, fullName, midiToHz, oktavAdi, octave, FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
-import { drawStaff, SATIR, pencere } from './staff.js';
+import { drawStaff, SATIR, sayfaBasi } from './staff.js';
 import { pressed, fingers } from './fingering.js';
 import { fluteChart, TILES, COVERS } from './art.js';
 import { afis, KAPAK_DOKU } from './resim.js';
@@ -354,7 +354,7 @@ function pShow(m) {
 function pTap(m) { pShow(m); playNotes([{ m, ms: 900 }], store.a4, () => {}, () => {}, 0.01); }
 
 /* ---------- Defterim: ezgiler ---------- */
-let tune = null, step = 0, gecilen = 0, tuneT = 0, teaching = false, ust = 0; // ust: görünen iki satırın ilki
+let tune = null, step = 0, gecilen = 0, tuneT = 0, teaching = false;
 // Hazır parçanın notaları tunes.js'ten, kendi eklediğin parçanınki kayıttan gelir
 const song = () => (tune.notalar ? tune.notalar.map(([m]) => m) : (store.songs[tune.id] ??= []));
 const lens = () => (tune.notalar ? tune.notalar.map(([, b]) => b * tune.vurus) : (store.lens[tune.id] ??= [])); // her notanın süresi (ms), öğretirken ölçülür
@@ -394,7 +394,6 @@ function eTeach() {
   $('ePractice').hidden = true;
   $('eTeach').hidden = $('eMode').hidden = false;
   $('eName').hidden = true;
-  ust = 0;
   sel = song().length - 1;
   eSetMode(tapping);
 }
@@ -506,15 +505,16 @@ function eHush(then, ended = false) {
 function eShow(at = teaching ? sel : step) {
   const s = song(), l = lens(), end = !teaching && at >= s.length;
   const satir = Math.floor(Math.max(0, Math.min(at, s.length - 1)) / SATIR), tek = editing(); // tuşlar varken tek satır sığar
-  ust = tek ? satir : pencere(ust, satir, Math.ceil(s.length / SATIR));
+  const ust = tek ? satir : sayfaBasi(satir);
   const ciz = (id, n) => drawStaff($(id), s.slice(n * SATIR, (n + 1) * SATIR).map((m, k) => {
     const i = n * SATIR + k, beats = vurusu(i, l);
     return { m, beats, plain: !beats, nefes: es(i) > 0, label: noteName(m), i, cls: end || i === at ? 'now' : !teaching && i < at ? 'done' : '' };
   }));
   ciz('eStaff', ust);
   const iki = !tek && s.length > (ust + 1) * SATIR;
-  $('eStaff2').style.display = iki ? '' : 'none';
-  if (iki) ciz('eStaff2', ust + 1);
+  $('eStaff2').style.display = iki || (ust && !tek) ? '' : 'none';
+  $('eStaff2').style.visibility = iki ? '' : 'hidden'; // son sayfada tek satır kaldıysa üstteki yerinden oynamasın
+  if (!tek) ciz('eStaff2', ust + 1);
   $('ePrev').hidden = $('eNext').hidden = !teaching;
   if (teaching) {
     $('ePrev').disabled = sel < 0;
