@@ -17,7 +17,7 @@ export const TILES = {
   ezgi: svg(80, 80, f('M14 18C30 2 62 6 72 26C80 44 70 70 50 74C28 78 8 66 6 46C6 34 8 26 14 18Z', 'deniz') + `<g transform="rotate(-8 40 40)">${f('M22 15H57C60 15 61 16 61 19V63C61 66 60 67 57 67H22Z', 'kirmizi')}${f('M22 15H29V67H22Z', 'kirmiziK')}${f('M34 24H56V46H34Z', 'krem')}${l('M36 30H54M36 35H54M36 40H54', 'gumusKK', 1.1)}${f('M46 26C47 30 51 30 51 34C49 32 48 32 47.500 32V39A3.600 2.800 -18 1 1 45.500 36.700V26Z', 'murekkep')}${l('M19 23H25M19 32H25M19 41H25M19 50H25M19 59H25', 'gumus', 2.2)}</g>`),
 };
 
-/** Parmaklar: gerçek flütün perde düzeni, çalanın gözünden, ağız tarafı solda. on: fingering.js'teki basılan perdeler. 390x200
+/** Parmaklar: gerçek flütün perde düzeni, çalanın gözünden, ağız tarafı solda. on: fingering.js'teki basılan perdeler. 390x168
     Krem perdelere parmak basar, basılan altın olur. Gümüş kapaklar mekanizmayla kendiliğinden iner kalkar.
     Üst kenar çalandan uzak yan (Sol♯ kolu orada), alt kenar çalana yakın yan (çubuklar, tril ve ayak kolları). */
 export function fluteChart(on) {
@@ -28,7 +28,7 @@ export function fluteChart(on) {
   const parca = (id, d, x, y) => `<path d="${d}" ${ton(id)}/>${nokta(id, x, y, 3)}`;
   const direk = (x) => `<path d="M${x - 2} 112h4v14h-4z" fill="var(--r-gumusKK)"/><circle cx="${x}" cy="124" r="3.400" fill="var(--r-gumusK)"/>`;
   const yazi = (x, y, s, lit) => `<text x="${x}" y="${y}" fill="var(--${lit ? 'text' : 'dim'})" font-weight="${lit ? 700 : 500}">${s}</text>`;
-  return svg(390, 200, `
+  return svg(390, 168, `<g transform="translate(0 -30)">
     <path d="M-6 82H300v34H-6zM300 84H396v30H300z" fill="var(--r-gumus)"/><path d="M-6 107H300v9H-6zM300 106H396v8H300z" fill="var(--r-gumusK)"/><path d="M-6 85H300v3H-6zM300 87H396v3H300z" fill="var(--r-parlak)"/>
     <path d="M296 79h8v40h-8z" fill="var(--r-gumusK)"/>
     <path d="M8 122.500H294M310 122.500H388" stroke="var(--r-gumusKK)" stroke-width="3"/>
@@ -41,8 +41,7 @@ export function fluteChart(on) {
     ${parca('D', 'M239 126L238 111C237 103 246 103 245 111L244 126Z', 241.5, 110)}${parca('D#', 'M267.500 126L266.500 111C265.500 103 274.500 103 273.500 111L272.500 126Z', 270, 110)}
     ${kapak('', 322, 93)}${kapak('', 349, 101)}${kapak('', 376, 101)}
     ${parca('Eb', 'M318 126C326 125 331 130 331 137C331 146 326 151 319 151C311 151 307 145 307 138C307 131 311 127 318 126Z', 319, 139)}${parca('C#', 'M336 127H353C356 127 357 129 357 132V144C357 147 355 149 352 149H339C335 149 334 147 334 144V130Z', 345.5, 138)}${parca('C', 'M363 127H379C382 127 383 129 383 132V142C383 147 380 149 376 149H364C361 149 360 147 360 144V130Z', 371.5, 138)}
-    ${yazi(108, 30, 'Sol el')}${yazi(256, 30, 'Sağ el')}
-    ${yazi(98, 174, 'baş parmak', on.has('T'))}${yazi(98, 190, '(arkada)', on.has('T'))}${yazi(175, 48, 'serçe', on.has('G#'))}${yazi(345, 168, 'serçe', on.has('Eb') || on.has('C#'))}`);
+    ${yazi(98, 174, 'baş parmak', on.has('T'))}${yazi(98, 190, '(arkada)', on.has('T'))}${yazi(175, 48, 'serçe', on.has('G#'))}${yazi(345, 168, 'serçe', on.has('Eb') || on.has('C#'))}</g>`);
 }
 
 const kusak = (r, renk) => l(`M${50 - r} 72A${r} ${r} 0 0 1 ${50 + r} 72`, renk, 8.4, 'style="stroke-linecap:butt"');
