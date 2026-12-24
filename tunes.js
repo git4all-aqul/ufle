@@ -39,12 +39,24 @@ const GULNIHAL = [...tekrar(3, ...D1), [67, 2], [71, 1], [69, 3], ...D2, [72, 2]
   ...D3, ...D3, ...D4, ...D3, ...D3, [83, 2], [83, 1], [83, 2, 1], ...D3, ...D3, ...D4, ...D3, ...D3, ...D4,
   [72, 2], [76, 1], [74, 2], [72, 0.5], [71, 0.5], ...D2, ...D1.slice(0, -1), [67, 3]];
 
+// Rimski-Korsakov, Arının Uçuşu (1900), özgün tonunda (la minör). Tema ve bitiş, ortadaki bölüm yok.
+// Yazılı onaltılıklar sekizlik oldu: çizimdeki her satır bir ölçü.
+const sekizlik = (...n) => n.map((m) => [m, 0.5]);
+const AR1 = [76, 75, 74, 73, 72, 77, 76, 75, 76, 75, 74, 73, 72, 73, 74, 75];
+const AR2 = [76, 75, 74, 73, 74, 73, 72, 71, 72, 73, 74, 75, 76];
+const dortlu = (dizi) => dizi.map((m) => m + 5); // aynı tema tam dörtlü yukarıda
+const ARI = [...sekizlik(...AR1, ...AR1, ...AR2, 77, 76, 75, ...AR2, 78, 79, 80,
+  ...dortlu([...AR1, ...AR1, ...AR2, 77, 76, 75, ...AR2, 77, 76, 75]),
+  81, 80, 79, 78, 79, 78, 77, 76, 77, 76, 75, 74, 73, 72, 71, 70, 69, 70, 69, 68, 69, 70, 69, 68, 69, 70, 69, 68, 69, 71, 72, 74,
+  76, 77, 76, 75, 76, 77, 76, 75, 76, 77, 76, 75, 76, 78, 79, 80), [81, 2]];
+
 export const TUNES = [
   { id: 'greensleeves', name: 'Greensleeves', vurus: 420, notalar: GREENSLEEVES },
   { id: 'gymnopedie', name: 'Gymnopédie', vurus: 740, notalar: GYMNOPEDIE },
   { id: 'kugu', name: 'Kuğu Gölü', vurus: 720, notalar: KUGU },
   { id: 'katibim', name: 'Kâtibim', vurus: 600, notalar: KATIBIM },
   { id: 'gulnihal', name: 'Gülnihal', vurus: 420, notalar: GULNIHAL },
+  { id: 'ari', name: 'Arının Uçuşu', vurus: 320, notalar: ARI },
   { id: 'valse', name: 'Valse', info: 'Evgeny Grinko' },
 ];
 export const LEVELS = [
