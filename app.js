@@ -336,14 +336,14 @@ function aSonraki() {
 /* ---------- Parmaklar ---------- */
 function pEnter() {
   loadFlute();
-  if (!pTuslar.children.length) pKlavye();
+  klavye('pKeys', pTap);
   pShow(store.finger);
-  // Bölüm route içinde açılır; seçili tuşu ortaya getirmek için görünmesini bekle
-  requestAnimationFrame(() => { const b = pTuslar.querySelector('[aria-pressed=true]'); $('pKeys').scrollLeft = b.offsetLeft + b.offsetWidth / 2 - $('pKeys').clientWidth / 2; });
+  ortala('pKeys', store.finger);
 }
-/** Do4'ten Do7'ye tek klavye, parmakla sağa sola kayar */
-const pTuslar = $('pKeys').firstChild;
-function pKlavye() {
+/** Do4'ten Do7'ye tek klavye, parmakla sağa sola kayar; ilk çağrıda kurulur */
+function klavye(id, tap) {
+  const tuslar = $(id).firstChild;
+  if (tuslar.children.length) return;
   let beyaz = 0;
   for (let m = FLUTE_LOW; m <= FLUTE_HIGH; m++) {
     const b = document.createElement('button'), siyah = [1, 3, 6, 8, 10].includes(m % 12);
@@ -352,9 +352,13 @@ function pKlavye() {
     b.textContent = m % 12 ? noteName(m) : fullName(m);
     b.setAttribute('aria-label', full(m));
     b.dataset.m = m;
-    b.onclick = () => pTap(m);
-    pTuslar.append(b);
+    b.onclick = () => tap(m);
+    tuslar.append(b);
   }
+}
+/** Notanın tuşunu ortaya getirir. Bölüm bu sırada açılıyor olabilir, görünmesini bekler */
+function ortala(id, m) {
+  requestAnimationFrame(() => { const b = $(id).querySelector(`[data-m="${m}"]`); $(id).scrollLeft = b.offsetLeft + b.offsetWidth / 2 - $(id).clientWidth / 2; });
 }
 function pShow(m) {
   store.finger = m; save();
@@ -363,7 +367,7 @@ function pShow(m) {
   drawStaff($('pStaff'), [{ m, plain: true }], 1);
   $('pFlute').innerHTML = fluteChart(pressed(m));
   $('pFlute').setAttribute('aria-label', `Sol el: ${left.join(', ') || 'boş'}. Sağ el: ${right.join(', ') || 'boş'}`);
-  for (const b of pTuslar.children) b.setAttribute('aria-pressed', +b.dataset.m === m);
+  for (const b of $('pKeys').firstChild.children) b.setAttribute('aria-pressed', +b.dataset.m === m);
 }
 function pTap(m) { pShow(m); playNotes([{ m, ms: 900 }], store.a4, () => {}, () => {}, 0.01); }
 
@@ -400,7 +404,7 @@ function eEnter() {
 const BEAT = 500; // dokunarak girilen dörtlük (ms)
 const DURS = [[0.5, 'Sekizlik'], [1, 'Dörtlük'], [1.5, 'Noktalı dörtlük'], [2, 'İkilik'], [3, 'Noktalı ikilik']];
 const beatsOf = (ms) => DURS.find(([b]) => b * BEAT === ms)?.[0]; // çalarak ölçülen sürelerin nota değeri yoktur
-let hearing = false, sel = -1, tapping = true, dur = 1, reg = 5;
+let hearing = false, sel = -1, tapping = true, dur = 1;
 const editing = () => view === 'ezgi' && tune && teaching && tapping;
 
 function eTeach() {
@@ -426,21 +430,8 @@ function eSetMode(tap) {
   eSilence();
   pills('eMode', [[true, 'Dokunarak'], [false, 'Çalarak']], tap, eSetMode);
   $('eTap').hidden = $('eHear').hidden = !tap;
-  if (tap) { mic.stop(); $('ear').style.setProperty('--on', 0); ePads(); } else listen();
+  if (tap) { mic.stop(); $('ear').style.setProperty('--on', 0); ePads(); ortala('eKeys', song()[sel] ?? 76); } else listen();
   eShow();
-}
-const REGS = [4, 5, 6].map((o) => [o, `${o - 3}. oktav`]);
-/** Do'dan Do'ya bir oktav piyano tuşu */
-function pianoKeys(id, oct, tap) {
-  $(id).replaceChildren(...Array.from({ length: 13 }, (_, k) => {
-    const b = document.createElement('button'), m = (oct + 1) * 12 + k, black = [1, 3, 6, 8, 10].includes(k);
-    b.className = black ? 'bk' : 'wk';
-    if (black) b.style.left = `${({ 1: 1, 3: 2, 6: 4, 8: 5, 10: 6 })[k] * 12.5}%`;
-    b.textContent = noteName(m);
-    b.setAttribute('aria-label', full(m));
-    b.onclick = () => tap(m);
-    return b;
-  }));
 }
 const durIcon = (b) => `<svg viewBox="0 0 26 34"><ellipse cx="10" cy="26" rx="5.500" ry="4" transform="rotate(-20 10 26)" ${b < 2 ? 'class="f"' : ''}/><path d="M15 24V5${b < 1 ? 'q2 7 7 10' : ''}"/>${b === 1.5 || b === 3 ? '<circle cx="21" cy="26" r="1.600" class="f"/>' : ''}</svg>`;
 function ePads() {
@@ -449,8 +440,7 @@ function ePads() {
     if (sel >= 0) { lens()[sel] = b * BEAT; save(); eShow(); }
     ePads();
   });
-  pills('eRegs', REGS, reg, (r) => { reg = r; ePads(); });
-  pianoKeys('eKeys', reg, (m) => { eSilence(); eInsert(m, dur * BEAT); playNotes([{ m, ms: Math.min(700, dur * BEAT) }], store.a4, () => {}, () => {}, 0.01); });
+  klavye('eKeys', (m) => { eSilence(); eInsert(m, dur * BEAT); playNotes([{ m, ms: Math.min(700, dur * BEAT) }], store.a4, () => {}, () => {}, 0.01); });
 }
 function eInsert(m, ms) {
   song().splice(sel + 1, 0, m);

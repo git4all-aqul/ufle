@@ -179,10 +179,10 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 .durs button { flex: 1; min-height: 48px; border-radius: 12px; background: var(--well); display: grid; place-items: center; }
 .durs svg { width: 25px; height: 33px; stroke-width: 2; } .durs .f { fill: currentColor; }
 .durs [aria-pressed=true] { background: var(--gold); color: var(--ink); }
-.keys { position: relative; display: flex; height: clamp(110px, 19vh, 160px); margin: 10px -12px 14px; touch-action: manipulation; }
+.keys { position: relative; display: flex; }
 .keys button { border-radius: 0 0 8px 8px; display: flex; align-items: flex-end; justify-content: center; }
-.keys .wk { flex: 1; background: var(--r-krem); color: var(--ink); border-right: 2px solid var(--ink); font-weight: 600; font-size: 15px; padding-bottom: 8px; }
-.keys .bk { position: absolute; top: 0; width: 9.4%; height: 58%; transform: translateX(-50%); background: var(--ink); color: var(--r-krem); font-size: 11px; padding-bottom: 6px; }
+.keys .wk { background: var(--r-krem); color: var(--ink); border-right: 2px solid var(--ink); font-weight: 600; font-size: 15px; padding-bottom: 8px; }
+.keys .bk { position: absolute; top: 0; height: 58%; transform: translateX(-50%); background: var(--ink); color: var(--r-krem); padding-bottom: 6px; }
 .keys button:active { background: var(--gold); color: var(--ink); }
 .three .main { width: auto; flex: 1.2; min-height: 56px; font-size: 18px; margin: 0 !important; }
 @media (max-height: 700px) { .three .ghost, .three .main { min-height: 48px; } .nav { min-height: 48px; } }
@@ -197,11 +197,12 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 .eller { display: grid; gap: 4px; margin: 0 0 12px; font-size: clamp(17px, 4.9vw, 21px); line-height: 1.25; }
 .eller div { display: flex; gap: 10px; } .eller dt { color: var(--dim); flex: none; width: 3.2em; } .eller dd { margin: 0; font-weight: 600; }
 /* Kenarda yarım tuş görünür ki kaydığı anlaşılsın */
-#pKeys { --tus: calc(min(100vw, 520px) / 7.5); margin: 0 -20px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-#pKeys::-webkit-scrollbar { display: none; }
-#pKeys .keys { width: calc(var(--tus) * 22); height: clamp(130px, 24vh, 200px); margin: 0 0 8px; }
-#pKeys .wk { flex: 0 0 var(--tus); } #pKeys .bk { width: calc(var(--tus) * .74); font-size: 12px; }
-#pKeys button { touch-action: pan-x; }
+.kayan { --tus: calc(min(100vw, 520px) / 7.5); margin: 0 -20px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.kayan::-webkit-scrollbar { display: none; }
+.kayan .keys { width: calc(var(--tus) * 22); height: clamp(130px, 24vh, 200px); margin: 0 0 8px; }
+.kayan .wk { flex: 0 0 var(--tus); } .kayan .bk { width: calc(var(--tus) * .74); font-size: 12px; }
+#eKeys { margin-bottom: 6px; }
+.kayan button { touch-action: pan-x; }
 .keys [aria-pressed=true] { background: var(--gold); color: var(--ink); }
 
 /* ---- çalışma takibi ---- */
