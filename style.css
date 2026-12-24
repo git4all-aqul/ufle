@@ -114,17 +114,19 @@ canvas { flex: 1 1 140px; min-height: 110px; width: calc(100% + 40px); margin: 0
 .dots i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--line); }
 .dots .ok { background: var(--gold); border-color: var(--gold); } .dots .hint { background: var(--line); }
 
-/* Plak rafı: her parça bir kapak, sağından plağı görünür. Kapak kısa ekranda küçülür, altısı kaydırmadan sığar */
-#tunes { --kapak: min(40vw, 190px, (100dvh - var(--top) - var(--bot) - 234px) / 3); flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-content: space-evenly; justify-items: center; gap: 12px 0; padding-top: 4px; }
+/* Plak rafı: her parça bir plak, resmi üstüne basılı. Kısa ekranda küçülür, altısı kaydırmadan sığar */
+#tunes { --plak: min(41vw, 200px, (100dvh - var(--top) - var(--bot) - 234px) / 3); flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-content: space-evenly; justify-items: center; gap: 12px 0; padding-top: 4px; }
 #tunes button { align-self: start; font: 700 19px/1.25 var(--serif); letter-spacing: -.015em; }
 #tunes i { position: relative; display: block; }
-#tunes .art { position: relative; border-radius: 5px; }
-.plak { width: calc(var(--kapak) * 1.12); text-align: left; }
-.plak i { width: var(--kapak); margin-bottom: 6px; }
-.plak i::before { content: ''; position: absolute; top: 3%; right: -12%; width: 94%; aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(circle, var(--gold) 14%, var(--ink) 15% 44%, #393260 45% 46%, var(--ink) 47% 56%, #393260 57% 58%, var(--ink) 59%); transition: right .2s; }
-.plak:active i::before { right: -22%; }
-.plak i::after { content: ''; position: absolute; inset: 0; border-radius: 5px; background: var(--kagit); mix-blend-mode: multiply; pointer-events: none; }
+.plak { width: var(--plak); text-align: center; }
+.plak i { aspect-ratio: 1; margin-bottom: 6px; padding: 7.500%; border-radius: 50%; transition: transform .3s;
+  background: radial-gradient(circle closest-side, var(--ink) 89%, #5d5285 90% 91.500%, var(--ink) 92.500%); }
+#tunes .art { border-radius: 50%; }
+.plak i::before { content: ''; position: absolute; inset: 7.500%; border-radius: 50%; background: var(--kagit); mix-blend-mode: multiply; }
+/* Oluklar, ışık ve ortadaki delik resmin üstünde */
+.plak i::after { content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle closest-side, var(--card) 4%, var(--ink) 5% 10%, transparent 11%), conic-gradient(from 2deg, transparent 0 4%, #fff4da2e 0 9%, transparent 0 50%, #fff4da2e 0 55%, transparent 0), radial-gradient(circle closest-side, transparent 35%, #17142a4d 36% 37%, transparent 38% 52%, #17142a4d 53% 54%, transparent 55% 69%, #17142a4d 70% 71%, transparent 72%); }
+@media (prefers-reduced-motion: no-preference) { .plak:active i { transform: rotate(40deg); } }
 .plak span { display: block; white-space: nowrap; }
 #tunes small { display: block; font: 400 15px/1.35 Bric, sans-serif; letter-spacing: 0; color: var(--dim); }
 #tune { flex: 1; display: flex; flex-direction: column; }
