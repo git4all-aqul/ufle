@@ -3,7 +3,7 @@ import { playNotes, stopNotes, isPlaying, loadFlute } from './player.js';
 import { NoteListener } from './listener.js';
 import { Tracker, advice } from './tracker.js';
 import { noteName, fullName, midiToHz, oktavAdi, octave, FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
-import { drawStaff, SATIR, sayfaBasi } from './staff.js';
+import { drawStaff, SATIR, sayfaBasi, sinirlar } from './staff.js';
 import { pressed, fingers } from './fingering.js';
 import { fluteChart, TILES, COVERS } from './art.js';
 import { afis, KAPAK_DOKU } from './resim.js';
@@ -492,7 +492,7 @@ function ePlay() {
   $('ear').style.setProperty('--on', 0);
   text('ePlay', 'Durdur');
   say('eSay', 'Önce bir dinle');
-  playNotes(s.slice(from).map((m, i) => ({ m, ms: l[from + i] ?? 450, es: es(from + i) * (tune.vurus ?? 0) })), store.a4, (i) => eShow(from + i), () => eHush(() => eGo(from), true));
+  playNotes(s.slice(from).map((m, i) => ({ m, ms: l[from + i] ?? 450, es: es(from + i) * (tune.vurus ?? 0) })), store.a4, (i) => eShow(from + i, !i || (from + i) % SATIR === 0), () => eHush(() => eGo(from), true));
 }
 function eSilence() { hearing = false; stopNotes(); text('ePlay', 'Bana çal'); text('eHear', 'Dinle'); }
 function eHush(then, ended = false) {
@@ -502,19 +502,39 @@ function eHush(then, ended = false) {
   if (was) listen();
 }
 
-function eShow(at = teaching ? sel : step) {
-  const s = song(), l = lens(), end = !teaching && at >= s.length;
-  const satir = Math.floor(Math.max(0, Math.min(at, s.length - 1)) / SATIR), tek = editing(); // tuşlar varken tek satır sığar
-  const ust = tek ? satir : sayfaBasi(satir);
-  const ciz = (id, n) => drawStaff($(id), s.slice(n * SATIR, (n + 1) * SATIR).map((m, k) => {
-    const i = n * SATIR + k, beats = vurusu(i, l);
-    return { m, beats, plain: !beats, nefes: es(i) > 0, label: noteName(m), i, cls: end || i === at ? 'now' : !teaching && i < at ? 'done' : '' };
+/* Nota defteri: bütün satırlar alt alta durur, ikisi görünür (tuşlar varken biri). Parmakla kaydırmak çalınan yeri değiştirmez. */
+const ARA = 9; // satır arası, dizek biriminde
+let cizili = ''; // defterde şu an çizili olan
+function eCiz() {
+  const s = song(), l = lens(), n = Math.max(1, Math.ceil(s.length / SATIR)), gor = editing() ? 1 : Math.min(2, n);
+  const anahtar = JSON.stringify([tune.id, gor, s, l]);
+  if (anahtar === cizili) return;
+  cizili = anahtar;
+  const notalar = s.map((m, i) => { const beats = vurusu(i, l); return { m, beats, plain: !beats, nefes: es(i) > 0, label: noteName(m), i }; });
+  const [hi, lo] = sinirlar(notalar);
+  $('eDefter').replaceChildren(...Array.from({ length: n }, (_, k) => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'staff');
+    drawStaff(svg, notalar.slice(k * SATIR, (k + 1) * SATIR), SATIR, [hi, lo]);
+    return svg;
   }));
-  ciz('eStaff', ust);
-  const iki = !tek && s.length > (ust + 1) * SATIR;
-  $('eStaff2').style.display = iki || (ust && !tek) ? '' : 'none';
-  $('eStaff2').style.visibility = iki ? '' : 'hidden'; // son sayfada tek satır kaldıysa üstteki yerinden oynamasın
-  if (!tek) ciz('eStaff2', ust + 1);
+  const { width: en, height: boy } = $('eDefter').firstChild.viewBox.baseVal, stil = $('eDefter').style;
+  stil.setProperty('--en', en); stil.setProperty('--boy', boy); stil.setProperty('--ara', ARA); stil.setProperty('--gor', gor);
+  if (gor === 2 && n % 2) $('eDefter').append(document.createElement('i')); // son satır da sayfanın başına gelebilsin
+}
+/** Satır ekranda değilse sayfasını açar */
+function eGetir(satir) {
+  const d = $('eDefter'), satirlar = d.querySelectorAll('.staff'), ilk = d.scrollTop, y = (k) => satirlar[k].getBoundingClientRect().top - satirlar[0].getBoundingClientRect().top;
+  if (y(satir) >= ilk - 2 && y(satir) + satirlar[satir].getBoundingClientRect().height <= ilk + d.clientHeight + 2) return;
+  d.scrollTop = y(editing() ? satir : sayfaBasi(satir));
+}
+
+/** getir: çalınan satır ekranda değilse oraya dön */
+function eShow(at = teaching ? sel : step, getir = true) {
+  const s = song(), end = !teaching && at >= s.length;
+  eCiz();
+  $('eDefter').querySelectorAll('.nt').forEach((g, i) => g.setAttribute('class', `nt ${end || i === at ? 'now' : !teaching && i < at ? 'done' : ''}`));
+  if (getir) eGetir(Math.floor(Math.max(0, Math.min(at, s.length - 1)) / SATIR));
   $('ePrev').hidden = $('eNext').hidden = !teaching;
   if (teaching) {
     $('ePrev').disabled = sel < 0;
@@ -522,11 +542,11 @@ function eShow(at = teaching ? sel : step) {
     $('eUndo').disabled = sel < 0;
     $('eDone').disabled = $('eHear').disabled = !s.length;
     say('eSay', !s.length ? (tapping ? 'Kâğıda bak, tuşlara dokun' : 'Ağır ağır çal, notalarını yazayım') : sel < 0 ? 'En başa ekle' : `${sel + 1} / ${s.length}`);
-    $('eStaff').setAttribute('aria-label', sel < 0 ? 'Seçili nota yok' : `Seçili nota ${full(s[sel])}`);
+    $('eDefter').setAttribute('aria-label', sel < 0 ? 'Seçili nota yok' : `Seçili nota ${full(s[sel])}`);
     return;
   }
   $('eTakil').disabled = end;
-  $('eStaff').setAttribute('aria-label', end ? `${s.length} nota` : `Sıradaki nota ${full(s[at])}`);
+  $('eDefter').setAttribute('aria-label', end ? `${s.length} nota` : `Sıradaki nota ${full(s[at])}`);
   $('eBar').style.width = `${s.length ? (at / s.length) * 100 : 0}%`;
 }
 function eFrame(r, _, t) {
@@ -914,7 +934,7 @@ $('eDone').onclick = ePractice;
 $('eUndo').onclick = () => { eSilence(); song().splice(sel, 1); lens().splice(sel, 1); sel = sel === 0 && song().length ? 0 : sel - 1; lastT = null; save(); eShow(); };
 $('ePrev').onclick = () => eMove(-1);
 $('eNext').onclick = () => eMove(1);
-$('eStaves').onclick = (e) => { const i = e.target.dataset?.i; if (i === undefined) return; if (!teaching) return eDokun(+i); eSilence(); sel = +i; lastT = null; const b = beatsOf(lens()[sel]); if (b) { dur = b; if (tapping) ePads(); } eShow(); };
+$('eDefter').onclick = (e) => { const i = e.target.dataset?.i; if (i === undefined) return; if (!teaching) return eDokun(+i); eSilence(); sel = +i; lastT = null; const b = beatsOf(lens()[sel]); if (b) { dur = b; if (tapping) ePads(); } eShow(); };
 $('eHear').onclick = () => {
   if (hearing) { eSilence(); return eShow(); }
   hearing = true;

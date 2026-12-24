@@ -165,6 +165,13 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 @media (prefers-reduced-motion: no-preference) { .nt.good { animation: pop .3s; } @keyframes pop { 40% { opacity: .3; } } }
 .ver { color: var(--dim); font-size: 14px; padding-top: 8px; }
 
+/* Nota defteri: iki satır görünür, gerisi kaydırarak. --en, --boy, --ara: dizek biriminde satır eni, boyu, arası */
+#eDefter { flex: none; align-self: center; width: min(100%, 30vh * var(--en) / var(--boy)); aspect-ratio: var(--en) / calc(var(--boy) * var(--gor) + var(--ara) * (var(--gor) - 1));
+  overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; }
+#eDefter::-webkit-scrollbar { display: none; }
+#eDefter > * { display: block; width: 100%; max-height: none; aspect-ratio: var(--en) / var(--boy); scroll-snap-align: start; }
+#eDefter > * + * { margin-top: calc(100% * var(--ara) / var(--en)); }
+
 /* ---- nota girişi ---- */
 .nav { display: flex; align-items: center; min-height: 56px; } .nav .say { flex: 1; min-height: 0; }
 .hit { fill: transparent; stroke: none; } .hit ~ * { pointer-events: none; }
