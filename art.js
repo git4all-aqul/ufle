@@ -17,23 +17,32 @@ export const TILES = {
   ezgi: svg(80, 80, f('M14 18C30 2 62 6 72 26C80 44 70 70 50 74C28 78 8 66 6 46C6 34 8 26 14 18Z', 'deniz') + `<g transform="rotate(-8 40 40)">${f('M22 15H57C60 15 61 16 61 19V63C61 66 60 67 57 67H22Z', 'kirmizi')}${f('M22 15H29V67H22Z', 'kirmiziK')}${f('M34 24H56V46H34Z', 'krem')}${l('M36 30H54M36 35H54M36 40H54', 'gumusKK', 1.1)}${f('M46 26C47 30 51 30 51 34C49 32 48 32 47.500 32V39A3.600 2.800 -18 1 1 45.500 36.700V26Z', 'murekkep')}${l('M19 23H25M19 32H25M19 41H25M19 50H25M19 59H25', 'gumus', 2.2)}</g>`),
 };
 
-/** Parmaklar: flüt çalanın gözünden, ağızlık solda. on: fingering.js'teki basılan perdeler. 390x210 */
+/** Parmaklar: gerçek flütün perde düzeni, çalanın gözünden, ağız tarafı solda. on: fingering.js'teki basılan perdeler. 390x200
+    Krem perdelere parmak basar, basılan altın olur. Gümüş kapaklar mekanizmayla kendiliğinden iner kalkar.
+    Üst kenar çalandan uzak yan (Sol♯ kolu orada), alt kenar çalana yakın yan (çubuklar, tril ve ayak kolları). */
 export function fluteChart(on) {
-  const ton = (id) => `fill="var(--r-${on.has(id) ? 'altin' : 'krem'})" stroke="var(--r-cizgi)" stroke-width="2"`;
-  const nokta = (id, x, y) => (on.has(id) ? `<circle cx="${x}" cy="${y}" r="4.500" fill="var(--r-murekkep)"/>` : '');
-  const cup = (id, x) => `<circle cx="${x}" cy="98" r="16.500" ${ton(id)}/>${nokta(id, x, 98)}`;
-  const trill = (id, x) => `<path d="M${x - 2} 72h4v18h-4z" fill="var(--r-gumusK)"/><rect x="${x - 8}" y="46" width="16" height="28" rx="8" ${ton(id)}/>${nokta(id, x, 60)}`;
-  const lever = (id, x, w, r = 0) => `<path d="M${x + w / 2 - 3} 118h6v18h-6z" fill="var(--r-gumusK)"/><rect x="${x}" y="131" width="${w}" height="28" rx="12" transform="rotate(${r} ${x + w / 2} 145)" ${ton(id)}/>${nokta(id, x + w / 2, 145)}`;
-  const word = (x, y, s, lit) => `<text x="${x}" y="${y}" fill="var(--${lit ? 'text' : 'dim'})" font-weight="${lit ? 700 : 500}">${s}</text>`;
-  return svg(390, 210, `
-    <path d="M-6 75H292v46H-6zM292 77H396v42H292z" fill="var(--r-gumus)"/><path d="M-6 109H292v12H-6zM292 108H396v11H292z" fill="var(--r-gumusK)"/>
-    <path d="M287 71h10v54h-10zM42 71h8v54h-8z" fill="var(--r-gumusK)"/><path d="M50 75H287M297 77H396" stroke="var(--r-gumusK)" stroke-width="2"/>
-    <path d="M-10 69Q14 62 34 73q6 23-4 44-18 11-40 5z" fill="var(--r-krem)" stroke="var(--r-gumusK)" stroke-width="2"/><ellipse cx="9" cy="90" rx="11" ry="7" fill="var(--r-murekkep)"/>
-    ${trill('D', 214)}${trill('D#', 249)}
-    ${lever('T', 66, 52, -3)}${lever('G#', 148, 36, 4)}${lever('Eb', 298, 28, -3)}${lever('C#', 329, 27)}${lever('C', 359, 27, 3)}
-    ${cup('L1', 73)}${cup('L2', 112)}${cup('L3', 149)}${cup('R1', 196)}${cup('R2', 233)}${cup('R3', 270)}
-    ${word(111, 30, 'Sol el')}${word(231, 30, 'Sağ el')}
-    ${word(92, 180, 'baş parmak', on.has('T'))}${word(92, 197, '(arkada)', on.has('T'))}${word(166, 180, 'serçe', on.has('G#'))}${word(342, 180, 'serçe', on.has('Eb') || on.has('C#'))}`);
+  const ton = (id) => `fill="var(--r-${on.has(id) ? 'altin' : id ? 'krem' : 'gumus'})" stroke="var(--r-cizgi)" stroke-width="1.800"`;
+  const nokta = (id, x, y, r = 3.6) => (on.has(id) ? `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--r-murekkep)"/>` : '');
+  // Kapak: çubuktan gelen kol, delik kapağı ve ortasındaki çukur
+  const kapak = (id, x, y = 98, r = 12.4) => `<path d="M${x - 3} ${y}h6L${x + 2} 124h-4z" fill="var(--r-gumusKK)"/><circle cx="${x}" cy="${y}" r="${r}" ${ton(id)}/><circle cx="${x}" cy="${y}" r="${r * 0.58}" stroke="var(--r-${on.has(id) ? 'altinK' : 'gumusK'})" stroke-width="1.500"/>${nokta(id, x, y)}`;
+  const parca = (id, d, x, y) => `<path d="${d}" ${ton(id)}/>${nokta(id, x, y, 3)}`;
+  const direk = (x) => `<path d="M${x - 2} 112h4v14h-4z" fill="var(--r-gumusKK)"/><circle cx="${x}" cy="124" r="3.400" fill="var(--r-gumusK)"/>`;
+  const yazi = (x, y, s, lit) => `<text x="${x}" y="${y}" fill="var(--${lit ? 'text' : 'dim'})" font-weight="${lit ? 700 : 500}">${s}</text>`;
+  return svg(390, 200, `
+    <path d="M-6 82H300v34H-6zM300 84H396v30H300z" fill="var(--r-gumus)"/><path d="M-6 107H300v9H-6zM300 106H396v8H300z" fill="var(--r-gumusK)"/><path d="M-6 85H300v3H-6zM300 87H396v3H300z" fill="var(--r-parlak)"/>
+    <path d="M296 79h8v40h-8z" fill="var(--r-gumusK)"/>
+    <path d="M8 122.500H294M310 122.500H388" stroke="var(--r-gumusKK)" stroke-width="3"/>
+    ${[36, 109, 212, 292, 312, 388].map(direk).join('')}
+    <path d="M164 74h7l2 14h-9z" fill="var(--r-gumusKK)"/>
+    ${kapak('', 11, 112, 7)}${kapak('', 27, 112, 7)}
+    ${parca('', 'M84 130C92 128 95 134 93 141C91 148 80 148 78 141C76 135 78 131 84 130Z')}${parca('T', 'M101 128C107 128 109 134 112 141C115 151 109 157 102 156C95 155 92 149 95 141Z', 103, 146)}
+    ${kapak('', 50, 98, 8.5)}${kapak('L1', 72, 98, 10)}${kapak('', 97)}${kapak('L2', 123)}${kapak('L3', 149, 93)}${kapak('', 175, 93)}${kapak('', 201)}${kapak('R1', 227)}${kapak('R2', 256)}${kapak('R3', 284)}
+    ${parca('G#', 'M163 78C159 72 160 58 168 56C178 54 190 58 189 65C188 71 176 70 172 78Z', 172, 63)}
+    ${parca('D', 'M239 126L238 111C237 103 246 103 245 111L244 126Z', 241.5, 110)}${parca('D#', 'M267.500 126L266.500 111C265.500 103 274.500 103 273.500 111L272.500 126Z', 270, 110)}
+    ${kapak('', 322, 93)}${kapak('', 349, 101)}${kapak('', 376, 101)}
+    ${parca('Eb', 'M318 126C326 125 331 130 331 137C331 146 326 151 319 151C311 151 307 145 307 138C307 131 311 127 318 126Z', 319, 139)}${parca('C#', 'M336 127H353C356 127 357 129 357 132V144C357 147 355 149 352 149H339C335 149 334 147 334 144V130Z', 345.5, 138)}${parca('C', 'M363 127H379C382 127 383 129 383 132V142C383 147 380 149 376 149H364C361 149 360 147 360 144V130Z', 371.5, 138)}
+    ${yazi(108, 30, 'Sol el')}${yazi(256, 30, 'Sağ el')}
+    ${yazi(98, 174, 'baş parmak', on.has('T'))}${yazi(98, 190, '(arkada)', on.has('T'))}${yazi(175, 48, 'serçe', on.has('G#'))}${yazi(345, 168, 'serçe', on.has('Eb') || on.has('C#'))}`);
 }
 
 const kusak = (r, renk) => l(`M${50 - r} 72A${r} ${r} 0 0 1 ${50 + r} 72`, renk, 8.4, 'style="stroke-linecap:butt"');

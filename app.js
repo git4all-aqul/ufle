@@ -334,11 +334,27 @@ function aSonraki() {
 }
 
 /* ---------- Parmaklar ---------- */
-let pReg = 5;
 function pEnter() {
   loadFlute();
-  pReg = Math.min(6, octave(store.finger));
+  if (!pTuslar.children.length) pKlavye();
   pShow(store.finger);
+  // Bölüm route içinde açılır; seçili tuşu ortaya getirmek için görünmesini bekle
+  requestAnimationFrame(() => { const b = pTuslar.querySelector('[aria-pressed=true]'); $('pKeys').scrollLeft = b.offsetLeft + b.offsetWidth / 2 - $('pKeys').clientWidth / 2; });
+}
+/** Do4'ten Do7'ye tek klavye, parmakla sağa sola kayar */
+const pTuslar = $('pKeys').firstChild;
+function pKlavye() {
+  let beyaz = 0;
+  for (let m = FLUTE_LOW; m <= FLUTE_HIGH; m++) {
+    const b = document.createElement('button'), siyah = [1, 3, 6, 8, 10].includes(m % 12);
+    b.className = siyah ? 'bk' : 'wk';
+    if (siyah) b.style.left = `calc(var(--tus) * ${beyaz})`; else beyaz++;
+    b.textContent = m % 12 ? noteName(m) : fullName(m);
+    b.setAttribute('aria-label', full(m));
+    b.dataset.m = m;
+    b.onclick = () => pTap(m);
+    pTuslar.append(b);
+  }
 }
 function pShow(m) {
   store.finger = m; save();
@@ -346,10 +362,8 @@ function pShow(m) {
   $('pName').innerHTML = `${noteName(m)}<small>${octave(m)}</small>`;
   drawStaff($('pStaff'), [{ m, plain: true }], 1);
   $('pFlute').innerHTML = fluteChart(pressed(m));
-  text('pLeft', left.join(', ') || 'boş');
-  text('pRight', right.join(', ') || 'boş');
-  pills('pRegs', REGS, pReg, (r) => { const to = m + (r - pReg) * 12; pReg = r; pTap(to); });
-  pianoKeys('pKeys', pReg, pTap, m);
+  $('pFlute').setAttribute('aria-label', `Sol el: ${left.join(', ') || 'boş'}. Sağ el: ${right.join(', ') || 'boş'}`);
+  for (const b of pTuslar.children) b.setAttribute('aria-pressed', +b.dataset.m === m);
 }
 function pTap(m) { pShow(m); playNotes([{ m, ms: 900 }], store.a4, () => {}, () => {}, 0.01); }
 
@@ -417,14 +431,13 @@ function eSetMode(tap) {
 }
 const REGS = [4, 5, 6].map((o) => [o, `${o - 3}. oktav`]);
 /** Do'dan Do'ya bir oktav piyano tuşu */
-function pianoKeys(id, oct, tap, sel) {
+function pianoKeys(id, oct, tap) {
   $(id).replaceChildren(...Array.from({ length: 13 }, (_, k) => {
     const b = document.createElement('button'), m = (oct + 1) * 12 + k, black = [1, 3, 6, 8, 10].includes(k);
     b.className = black ? 'bk' : 'wk';
     if (black) b.style.left = `${({ 1: 1, 3: 2, 6: 4, 8: 5, 10: 6 })[k] * 12.5}%`;
     b.textContent = noteName(m);
     b.setAttribute('aria-label', full(m));
-    if (sel !== undefined) b.setAttribute('aria-pressed', m === sel);
     b.onclick = () => tap(m);
     return b;
   }));
