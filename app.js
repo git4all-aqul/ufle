@@ -1,5 +1,5 @@
 import { mic } from './mic.js';
-import { playNotes, stopNotes, isPlaying, loadFlute } from './player.js';
+import { playNotes, playKey, stopNotes, isPlaying, loadFlute } from './player.js';
 import { NoteListener } from './listener.js';
 import { Tracker, advice } from './tracker.js';
 import { noteName, fullName, midiToHz, oktavAdi, octave, FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
@@ -369,7 +369,7 @@ function pShow(m) {
   $('pFlute').setAttribute('aria-label', `Sol el: ${left.join(', ') || 'boş'}. Sağ el: ${right.join(', ') || 'boş'}`);
   for (const b of $('pKeys').firstChild.children) b.setAttribute('aria-pressed', +b.dataset.m === m);
 }
-function pTap(m) { pShow(m); playNotes([{ m, ms: 900 }], store.a4, () => {}, () => {}, 0.01); }
+function pTap(m) { playKey(m, store.a4, 900); pShow(m); }
 
 /* ---------- Defterim: ezgiler ---------- */
 let tune = null, step = 0, gecilen = 0, tuneT = 0, teaching = false;
@@ -440,7 +440,7 @@ function ePads() {
     if (sel >= 0) { lens()[sel] = b * BEAT; save(); eShow(); }
     ePads();
   });
-  klavye('eKeys', (m) => { eSilence(); eInsert(m, dur * BEAT); playNotes([{ m, ms: Math.min(700, dur * BEAT) }], store.a4, () => {}, () => {}, 0.01); });
+  klavye('eKeys', (m) => { if (isPlaying()) eSilence(); playKey(m, store.a4, Math.min(700, dur * BEAT)); eInsert(m, dur * BEAT); });
 }
 function eInsert(m, ms) {
   song().splice(sel + 1, 0, m);
