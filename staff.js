@@ -13,11 +13,19 @@ const make = (tag, attrs, parent) => {
   return e;
 };
 
+export const SATIR = 8; // bir satırdaki nota
+/** Satırlar sayfa gibi ikişer görünür: 1-2, 3-4... Verilen satırın sayfasındaki ilk satır */
+export const sayfaBasi = (satir) => satir - (satir % 2);
+/** Notaların sığdığı en üst ve en alt konum. Bütün satırlara aynısı verilirse satırlar eşit yükseklikte olur */
+export function sinirlar(notes) {
+  const ps = notes.map((n) => pos(n.m));
+  return [Math.max(8, ...ps) + 3, Math.min(-7, ...ps) - 2];
+}
+
 /** notes: [{ m, beats?, plain? (sapsız), cls?, nefes? (ardında nefes işareti), label?, i? (dokunulabilir) }]; slots: genişliğin kaç notaya bölüneceği */
-export function drawStaff(svg, notes, slots = 8) {
+export function drawStaff(svg, notes, slots = SATIR, [hi, lo] = sinirlar(notes)) {
   const left = 40, slot = slots === 1 ? 70 : 34, w = left + slot * slots + 6;
   const ps = notes.map((n) => pos(n.m));
-  const hi = Math.max(8, ...ps) + 3, lo = Math.min(-7, ...ps) - 2;
   const labels = notes.some((n) => n.label !== undefined);
   const top = (-hi * GAP) / 2, bottom = (-lo * GAP) / 2 + (labels ? 20 : 0);
   svg.setAttribute('viewBox', `0 ${top} ${w} ${bottom - top}`);

@@ -13,7 +13,7 @@ test('hazır parçalar flütün rahat bölgesinde, süreleri çizilebilen nota d
 });
 test('ölçüler tam: hiçbir nota ölçü çizgisini aşmaz', () => {
   // [ölçüdeki vuruş, baştaki eksik ölçü, sondaki es]
-  const olcu = { greensleeves: [6, 1, 3], gymnopedie: [3, 2, 0], kugu: [4, 0, 1], katibim: [4, 0, 1], sarigelin: [5, 4, 0.5], gulnihal: [3, 0, 0] };
+  const olcu = { greensleeves: [6, 1, 3], gymnopedie: [3, 2, 0], kugu: [4, 0, 1], katibim: [4, 0, 1], gulnihal: [3, 0, 0], ari: [4, 0, 2] };
   for (const t of hazir) {
     const [n, bas, son] = olcu[t.id];
     let at = (n - bas) % n;
