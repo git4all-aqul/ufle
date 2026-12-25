@@ -250,6 +250,7 @@ a.ghost { display: grid; place-items: center; color: inherit; text-decoration: n
 #nKart::-webkit-scrollbar { display: none; }
 #nKart article { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; padding: 0 24px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
 #nKart .art { width: min(84vw, 44vh, 360px); }
+#nKart .genis { width: min(100%, 60vh); margin: 5vh 0; }
 #nKart p { margin-top: 10px; min-height: 5.6em; font-size: 19px; text-wrap: balance; }
 #nasil .dots { margin-bottom: 8px; }
 #nefes .alan { flex: 1; position: relative; display: grid; place-items: center; }

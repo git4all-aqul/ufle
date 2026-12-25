@@ -31,7 +31,7 @@ const GREN = {
   ten: [['Koyu', 'sag', 0.45]], golge: [['Koyu', 'sag', 0.6]], sac: [['Isik', 'sol', 0.26]],
   yun: [['Koyu', 'alt', 0.55], ['Isik', 'sol', 0.32]], yunK: [['Koyu', 'sag', 0.7]],
   kirmizi: [['Koyu', 'alt', 0.55], ['Isik', 'ust', 0.18]], kirmiziK: [['Koyu', 'alt', 0.7]],
-  altin: [['Koyu', 'alt', 0.55]], altinK: [['Koyu', '', 0.25]], gumus: [['Koyu', 'alt', 0.22]], gumusK: [['Koyu', '', 0.14]],
+  mercan: [['Koyu', 'alt', 0.4]], altin: [['Koyu', 'alt', 0.55]], altinK: [['Koyu', '', 0.25]], gumus: [['Koyu', 'alt', 0.22]], gumusK: [['Koyu', '', 0.14]],
 };
 /** Grenli dolgu. buyuk: baş kendi büyük ölçüsünde çizildiği için oradaki benek de büyür */
 const g = (d, renk, buyuk = '') => f(d, renk) + GREN[renk].map(([doku, yon, guc]) => `<path d="${d}" fill="url(#gren${doku}${buyuk})" opacity="${guc}" ${yon ? `mask="url(#gren-${yon})"` : ''}/>`).join('');
