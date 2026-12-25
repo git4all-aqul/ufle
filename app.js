@@ -11,6 +11,8 @@ import { HEDEFLER, gunAnahtari as dayKey, hafta, seri, ay, sure } from './takip.
 import { EZGILER, HAFTA, NEFES, TEKRAR, EZGI_TEKRAR, OLCU, TAMAM, nefesHedefi, bosKayit, gecisDizisi, bittiMi, siradaki, bugune, isaretle, Izleyici } from './calisma.js';
 import { yedekle, yedekOku } from './yedek.js';
 import { GecisOlcer, gecisEkle, zorGecis, zorMu } from './gecis.js';
+import { KARTLAR } from './nasil.js';
+import { nefesAni, VER } from './nefes.js';
 import { TUNES, LEVELS, pickNotes } from './tunes.js';
 
 const $ = (id) => document.getElementById(id);
@@ -90,10 +92,10 @@ function setGoal(d) { store.goal = HEDEFLER[Math.max(0, Math.min(HEDEFLER.length
 
 /* ---------- ekranlar ---------- */
 const listener = new NoteListener(store.a4);
-const TITLES = { uzun: 'Üfle', av: 'Nota avı', parmak: 'Parmaklar', ezgi: 'Defterim', takip: 'Çalışma', bugun: 'Bugünün çalışması' };
-const views = { bugun: { enter: bEnter, frame: bFrame, leave: bLeave }, uzun: { enter: uEnter, frame: uFrame, leave: () => tracker.finish() }, av: { enter: aEnter, frame: aFrame, leave: () => clearTimeout(hunt?.timer) }, parmak: { enter: pEnter, leave: stopNotes }, takip: { enter: tEnter }, ezgi: { enter: eEnter, frame: eFrame, leave: eSilence } };
+const TITLES = { uzun: 'Üfle', av: 'Nota avı', parmak: 'Parmaklar', ezgi: 'Defterim', takip: 'Çalışma', bugun: 'Bugünün çalışması', nasil: 'Nasıl üflenir?', nefes: 'Nefes' };
+const views = { bugun: { enter: bEnter, frame: bFrame, leave: bLeave }, uzun: { enter: uEnter, frame: uFrame, leave: () => tracker.finish() }, av: { enter: aEnter, frame: aFrame, leave: () => clearTimeout(hunt?.timer) }, nasil: { enter: nEnter }, nefes: { enter: fEnter, leave: fDur }, parmak: { enter: pEnter, leave: stopNotes }, takip: { enter: tEnter }, ezgi: { enter: eEnter, frame: eFrame, leave: eSilence } };
 let view = null;
-const sessiz = () => view === 'parmak' || view === 'takip' || (view === 'bugun' && !adim); // mikrofonsuz ekranlar
+const sessiz = () => ['parmak', 'takip', 'nasil', 'nefes'].includes(view) || (view === 'bugun' && !adim); // mikrofonsuz ekranlar
 
 async function route() {
   const id = location.hash.slice(1);
@@ -110,9 +112,11 @@ async function route() {
   views[view].enter();
   if (!sessiz()) return listen();
   // Burada dinlemez, yalnızca gösterir ve çalar
+  mic.stop();
   $('notice').hidden = true;
   $(view).hidden = false;
   $('ear').style.setProperty('--on', 0);
+  if (view === 'nasil') $('nKart').scrollLeft = 0; // ekran görünmeden kaydırılamaz
 }
 
 async function listen() {
@@ -169,6 +173,54 @@ mic.onFrame = (f, t) => {
   if (store.debug) text('raw', `${f.hz ? num(f.hz, 1) : '–'} Hz, netlik ${num(f.clarity * 100)}, şiddet ${num(20 * Math.log10(f.rms + 1e-6))} dB`);
   views[view].frame(r, f, t);
 };
+
+/* ---------- Nasıl üflenir? ---------- */
+$('nKart').innerHTML = KARTLAR.map((k) => `<article>${k.resim}<h3>${k.ad}</h3><p>${k.yazi}</p></article>`).join('');
+const nerede = () => Math.round($('nKart').scrollLeft / ($('nKart').clientWidth || 1));
+function nEnter() { nShow(0); }
+function nShow(i = nerede()) {
+  noktalar('nDots', KARTLAR.length, (k) => k === i, `${KARTLAR.length} karttan ${i + 1}.`);
+  text('nGo', i < KARTLAR.length - 1 ? 'Sonraki' : 'Şimdi dene');
+}
+const noktalar = (id, n, dolu, ad) => {
+  $(id).replaceChildren(...Array.from({ length: n }, (_, k) => { const e = document.createElement('i'); if (dolu(k)) e.className = 'ok'; return e; }));
+  $(id).setAttribute('aria-label', ad);
+};
+$('nKart').onscroll = () => nShow();
+$('nGo').onclick = () => { const i = nerede(); if (i === KARTLAR.length - 1) location.hash = 'uzun'; else $('nKart').scrollTo({ left: (i + 1) * $('nKart').clientWidth, behavior: AZ.matches ? 'auto' : 'smooth' }); };
+
+/* ---------- Nefes: flütsüz, mikrofonsuz ---------- */
+const AZ = matchMedia('(prefers-reduced-motion: reduce)');
+const EVRE = { al: ['Al', 'Karnın genişlesin, omuzların kalkmasın'], tut: ['Tut', 'Boğazın açık, omuzların gevşek'], ver: ['Ver', '“Sss” diye, hep aynı hızda'] };
+let fKare = 0, fKilit = null;
+function fDur() {
+  cancelAnimationFrame(fKare);
+  fKare = 0;
+  fKilit?.then((k) => k?.release()).catch(() => {});
+  fKilit = null;
+}
+function fYaz(sayi, ad, soz, not, dugme, dolu, biten) {
+  text('fSay', sayi); text('fAd', ad); say('fSoz', soz); text('fNot', not); text('fGo', dugme);
+  $('fDaire').style.transform = `scale(${AZ.matches ? 1 : (0.56 + 0.44 * dolu).toFixed(3)})`;
+  if ($('fDots').dataset.n !== String(biten)) { $('fDots').dataset.n = biten; noktalar('fDots', VER.length, (k) => k < biten, `${VER.length} nefesten ${biten} tamam`); }
+}
+function fEnter() {
+  fDur();
+  fYaz('', 'Flütsüz, 1,5 dakika', 'Elini karnına koy, omuzlarını bırak', 'Başın dönerse dur, biraz dinlen.', 'Başla', 1, 0);
+}
+function fBasla() {
+  fKilit = navigator.wakeLock?.request('screen').catch(() => null); // ekran kararmasın
+  const ilk = performance.now();
+  const kare = (t) => {
+    const n = nefesAni(t - ilk);
+    if (!n) { fDur(); return fYaz('', 'Tamam!', 'Eline sağlık. Aynı nefesi şimdi flütle dene', '', 'Flütle dene', 1, VER.length); }
+    const [ad, soz] = EVRE[n.evre];
+    fYaz(String(n.kalan), ad, soz, '', 'Bitir', n.dolu, n.nefes);
+    fKare = requestAnimationFrame(kare);
+  };
+  fKare = requestAnimationFrame(kare);
+}
+$('fGo').onclick = () => { if (fKare) fEnter(); else if ($('fDots').dataset.n === String(VER.length)) location.hash = 'uzun'; else fBasla(); };
 
 /* ---------- Üfle: uzun ses ---------- */
 const tracker = new Tracker({ target: store.target, a4: store.a4, onEnd: uEnd });
@@ -387,7 +439,6 @@ function eEnter() {
   olcerYaz();
   $('tune').hidden = true;
   $('tunes').hidden = false;
-  $('kapakDoku').innerHTML = KAPAK_DOKU;
   $('tunes').replaceChildren(...TUNES.map((t) => {
     const b = document.createElement('button'), ad = document.createElement('span');
     ad.textContent = t.name;
@@ -923,7 +974,7 @@ $('bPlay').onclick = bCal;
 $('goalDown').onclick = () => setGoal(-1);
 $('goalUp').onclick = () => setGoal(1);
 for (const [id, d] of [['calPrev', -1], ['calNext', 1]]) $(id).onclick = () => { calAt.setMonth(calAt.getMonth() + d); tShow(); };
-$('back').onclick = () => { if (view === 'bugun' && (adim || !$('bPick').hidden)) return bEnter(); if (view === 'ezgi' && tune) return eEnter(); location.hash = ''; };
+$('back').onclick = () => { if (view === 'bugun' && (adim || !$('bPick').hidden)) return bEnter(); if (view === 'ezgi' && tune) return eEnter(); location.hash = view === 'nasil' || view === 'nefes' ? 'uzun' : ''; };
 $('retry').onclick = () => { if (view === 'uzun') setTarget(store.target); if (view === 'av') aEnter(); if (view === 'bugun') { $('notice').hidden = true; $('bugun').hidden = false; return bDevam(); } listen(); };
 $('uNote').onclick = openNotes;
 $('prev').onclick = () => setTarget(store.target - 1);
@@ -948,9 +999,10 @@ $('eHear').onclick = () => {
 $('hat').checked = store.hat;
 $('hat').onchange = (e) => { store.hat = e.target.checked; save(); paintHome(); };
 addEventListener('hashchange', route);
-document.addEventListener('visibilitychange', () => { if (document.hidden) view === 'takip' || (view === 'bugun' && !adim) ? 0 : view === 'parmak' ? stopNotes() : editing() ? eSilence() : pause(); else if (!view) paintHome(); else if (view === 'takip') tEnter(); else if (view === 'bugun' && !adim) bEnter(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) view === 'nefes' ? fEnter() : view === 'nasil' || view === 'takip' || (view === 'bugun' && !adim) ? 0 : view === 'parmak' ? stopNotes() : editing() ? eSilence() : pause(); else if (!view) paintHome(); else if (view === 'takip') tEnter(); else if (view === 'bugun' && !adim) bEnter(); });
 new ResizeObserver(drawRibbon).observe(cv);
 
+$('kapakDoku').innerHTML = KAPAK_DOKU;
 for (const el of document.querySelectorAll('[data-tile]')) el.innerHTML = TILES[el.dataset.tile];
 setA4(store.a4);
 setDebug(store.debug);

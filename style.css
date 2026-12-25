@@ -243,3 +243,19 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 #bPick { margin: auto 0; display: grid; gap: 18px; }
 #bPick button { display: flex; align-items: center; gap: 18px; text-align: left; font: 700 24px/1.2 var(--serif); letter-spacing: -.015em; } #bPick .art { width: 112px; flex: none; border-radius: 16px; }
 #bPick small { display: block; font: 400 16px/1.5 Bric, sans-serif; letter-spacing: 0; color: var(--dim); }
+
+/* ---- üfleme tekniği ---- */
+a.ghost { display: grid; place-items: center; color: inherit; text-decoration: none; }
+#nKart { flex: 1; display: flex; margin: 0 -20px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; outline-offset: -3px; }
+#nKart::-webkit-scrollbar { display: none; }
+#nKart article { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; padding: 0 24px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+#nKart .art { width: min(84vw, 44vh, 360px); }
+#nKart p { margin-top: 10px; min-height: 5.6em; font-size: 19px; text-wrap: balance; }
+#nasil .dots { margin-bottom: 8px; }
+#nefes .alan { flex: 1; position: relative; display: grid; place-items: center; }
+#nefes .alan > * { grid-area: 1 / 1; }
+#fDaire { width: min(84vw, 46vh, 360px); aspect-ratio: 1; }
+#nefes .alan p { position: relative; text-align: center; color: var(--ink); }
+#fSay { display: block; font: 750 min(26vw, 14vh, 108px)/1 Bric, sans-serif; } #fSay:empty { display: none; }
+#fAd { font: 700 24px/1.3 var(--serif); }
+#nefes .best { margin-bottom: 12px; }

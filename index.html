@@ -42,6 +42,21 @@
     <canvas id="ribbon" aria-hidden="true"></canvas>
     <p class="time"><b id="uSecs">0,0</b> sn</p>
     <p class="tip" id="uTip"></p>
+    <div class="row"><a class="ghost" href="#nasil">Nasıl üflenir?</a><a class="ghost" href="#nefes">Nefes çalış</a></div>
+  </section>
+
+  <section id="nasil" class="view" hidden>
+    <div id="nKart" tabindex="0" aria-label="Kartlar"></div>
+    <div class="dots" id="nDots" role="img"></div>
+    <button class="main" id="nGo"></button>
+  </section>
+
+  <section id="nefes" class="view" hidden>
+    <div class="alan"><i id="fDaire" class="disc" aria-hidden="true"></i><p><b id="fSay"></b><span id="fAd"></span></p></div>
+    <p class="say" id="fSoz" role="status"></p>
+    <div class="dots" id="fDots" role="img"></div>
+    <p class="best" id="fNot"></p>
+    <button class="main" id="fGo"></button>
   </section>
 
   <section id="av" class="view" hidden>
@@ -61,7 +76,6 @@
   </section>
 
   <section id="ezgi" class="view" hidden>
-    <i id="kapakDoku" aria-hidden="true"></i>
     <div id="tunes"></div>
     <div id="tune" hidden>
       <h3 id="eName"></h3>
@@ -110,6 +124,7 @@
     <a class="main" href="#bugun">Çalışmaya başla</a>
   </section>
 
+  <i id="kapakDoku" aria-hidden="true"></i>
   <div id="notice" hidden><p id="noticeText"></p><button class="main" id="retry">Dinlemeye başla</button></div>
   <p id="raw" hidden></p>
 </main>
