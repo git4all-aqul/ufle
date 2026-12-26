@@ -14,6 +14,8 @@ const make = (tag, attrs, parent) => {
   return e;
 };
 
+const BAGLI = { 2.5: [2, 0.5], 7.5: [4, 3.5], 8: [4, 4] }; // tek işaretle yazılamayan süreler
+const CARPMA = 20; // bir çarpmaya ayrılan yer
 export const SATIR = 8; // bir satırdaki nota
 /** Satırlar sayfa gibi ikişer görünür: 1-2, 3-4... Verilen satırın sayfasındaki ilk satır */
 export const sayfaBasi = (satir) => satir - (satir % 2);
@@ -39,9 +41,9 @@ export function drawStaff(svg, notes, slots = SATIR, [hi, lo] = sinirlar(notes))
 export function drawFlow(zemin, serit, notes) {
   const [hi, lo] = sinirlar(notes), top = -hi * 5, bottom = -lo * 5 + 34, boy = bottom - top, bas = 30; // bas: ilk notanın solu
   // Sıradaki notanın diyezi ya da bemolü öncekine değmesin diye önünde yer kalır
-  const ara = notes.map((n, i) => Math.max(ACC[notes[i + 1]?.m % 12] ? 36 : 26, 16 + 24 * Math.min(6, n.sure + n.es)));
+  const ara = notes.map((n, i) => Math.max(ACC[notes[i + 1]?.m % 12] ? 36 : 26, 16 + 24 * Math.min(6, n.sure + n.es)) + CARPMA * (notes[i + 1]?.carpma?.length ?? 0));
   const xs = ara.map(((x) => (a) => (x += a) - a)(bas));
-  const en = (xs.at(-1) ?? 0) + 60;
+  const en = (xs.at(-1) ?? 0) + Math.max(60, ara.at(-1) ?? 0); // son nota bağlıysa bağı da sığsın
   zemin.setAttribute('viewBox', `0 ${top} 2000 ${boy}`);
   serit.setAttribute('viewBox', `0 ${top} ${en} ${boy}`);
   zemin.replaceChildren(); serit.replaceChildren();
@@ -63,16 +65,33 @@ function nota(svg, n, x, on, ard, top, bottom) {
   for (let l = 6; l <= p; l += 2) make('line', { x1: x - 11, x2: x + 11, y1: -l * 5, y2: -l * 5, class: 'ln' }, g);
   for (let l = -6; l >= p; l -= 2) make('line', { x1: x - 11, x2: x + 11, y1: -l * 5, y2: -l * 5, class: 'ln' }, g);
   const b = n.beats ?? 1;
-  if (b === 2.5 && !n.plain) { // ikiliğe bağlı sekizlik
-    const x2 = x + ard * 1.2, yon = p < 0 ? 1 : -1; // bağ sapların öbür yanında
-    kafa(g, x, y, p, 2); kafa(g, x2, y, p, 0.5);
+  const [b1, b2] = (!n.plain && BAGLI[b]) || [];
+  if (b1) {
+    // Bağlanan ikinci nota, süresinin düştüğü yerde ama sıradakine değmeden; bağ sapların öbür yanında
+    const x2 = x + Math.min((ard * 2 * b1) / (b + (n.es ?? 0)), ard * 2 - 30), yon = p < 0 ? 1 : -1;
+    kafa(g, x, y, p, b1); kafa(g, x2, y, p, b2);
     make('path', { d: `M${x + 3} ${y + yon * 8}Q${(x + x2) / 2} ${y + yon * 17} ${x2 - 3} ${y + yon * 8}`, class: 'bag' }, g);
     for (let l = 6; l <= Math.abs(p); l += 2) make('line', { x1: x2 - 11, x2: x2 + 11, y1: -Math.sign(p) * l * 5, y2: -Math.sign(p) * l * 5, class: 'ln' }, g);
   } else kafa(g, x, y, p, b, n.plain);
+  if (n.carpma?.length) carpmalar(g, n.carpma, x - (ACC[n.m % 12] ? 30 : 20), bottom);
   if (n.i !== undefined) make('rect', { x: x - on, y: top, width: on + ard, height: bottom - top, class: 'hit', 'data-i': n.i }, g);
   if (ACC[n.m % 12]) make('text', { x: x - 17, y: y + 5, class: 'acc' }, g).textContent = n.diyez ? '♯' : ACC[n.m % 12];
   if (n.nefes) make('path', { d: `M${x + ard - 2} -49q4 6 -2 11`, class: 'nefes' }, g);
   if (n.label) make('text', { x, y: bottom - 5, class: 'lbl' }, g).textContent = n.label;
+}
+
+/** Notanın önündeki küçük notalar: tekse sapı çizik sekizlik, çoksa birbirine bağlı. son: sonuncusunun yeri */
+function carpmalar(g, notalar, son, bottom) {
+  const xs = notalar.map((_, k) => son - CARPMA * (notalar.length - 1 - k)), ys = notalar.map((c) => -pos(c.m) * 5), tepe = Math.min(...ys) - 20;
+  notalar.forEach((c, k) => {
+    const x = xs[k], y = ys[k];
+    make('ellipse', { cx: x, cy: y, rx: 3.9, ry: 2.8, transform: `rotate(-20 ${x} ${y})`, class: 'head' }, g);
+    make('line', { x1: x + 3.5, x2: x + 3.5, y1: y - 1, y2: tepe, class: 'stem' }, g);
+    if (ACC[c.m % 12]) make('text', { x: x - 10, y: y + 3, class: 'acc kucuk' }, g).textContent = ACC[c.m % 12];
+    make('text', { x, y: bottom - 5, class: 'lbl kucuk' }, g).textContent = c.label;
+  });
+  if (notalar.length === 1) make('path', { d: `M${son + 3.5} ${tepe}q1.5 5 5.500 8M${son - 1} ${tepe + 11}l9 -7`, class: 'flag' }, g);
+  else for (const d of [0, 4]) make('line', { x1: xs[0] + 3.5, x2: son + 3.5, y1: tepe + d, y2: tepe + d, class: 'flag' }, g);
 }
 
 /** Notanın başı, sapı, çengeli ve noktası. b: vuruş */
@@ -84,6 +103,7 @@ function kafa(g, x, y, p, b, plain) {
     make('line', { x1: sx, x2: sx, y1: y + (up ? -1.5 : 1.5), y2: ey, class: 'stem' }, g);
     if (b < 1) make('path', { d: up ? `M${sx} ${ey}q2 8 8 13` : `M${sx} ${ey}q2 -8 8 -13`, class: 'flag' }, g);
     if (b < 0.5) make('path', { d: up ? `M${sx} ${ey + 7}q2 8 8 13` : `M${sx} ${ey - 7}q2 -8 8 -13`, class: 'flag' }, g);
-    if (b === 0.75 || b === 1.5 || b === 3) make('circle', { cx: x + 11, cy: y - (p % 2 ? 0 : 5), r: 1.7, class: 'head' }, g);
+    if (b === 0.75 || b === 1.5 || b === 3 || b === 3.5) make('circle', { cx: x + 11, cy: y - (p % 2 ? 0 : 5), r: 1.7, class: 'head' }, g);
+    if (b === 3.5) make('circle', { cx: x + 16, cy: y - (p % 2 ? 0 : 5), r: 1.7, class: 'head' }, g);
   }
 }

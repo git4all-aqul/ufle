@@ -378,9 +378,12 @@ function pTap(m) { playKey(m, store.a4, 900); pShow(m); }
 let tune = null, step = 0, gecilen = 0, tuneT = 0, teaching = false;
 // Hazır parçanın notaları tunes.js'ten, kendi eklediğin parçanınki kayıttan gelir
 const song = () => (tune.notalar ? tune.notalar.map(([m]) => m) : (store.songs[tune.id] ??= []));
-const lens = () => (tune.notalar ? tune.notalar.map(([, b]) => b * tune.vurus) : (store.lens[tune.id] ??= [])); // her notanın süresi (ms), öğretirken ölçülür
+const lens = () => (tune.notalar ? tune.notalar.map(([, b], i) => b * hizi(i)) : (store.lens[tune.id] ??= [])); // her notanın süresi (ms), öğretirken ölçülür
 const vurusu = (i, l) => (tune.notalar ? tune.notalar[i][1] : beatsOf(l[i]));
 const es = (i) => tune.notalar?.[i][2] ?? 0; // notadan sonraki es (vuruş)
+const hizi = (i) => tune.hizlar?.findLast(([bas]) => i >= bas)?.[1] ?? tune.vurus ?? 0; // o notadaki bir vuruşun süresi (ms)
+const carpma = (i) => tune.notalar?.[i]?.[3] ?? []; // notanın önündeki çarpmalar: örnekte çalınır, çalandan beklenmez
+const CARPMA_MS = 90;
 let lastT = null;
 function eEnter() {
   if (tune && !mic.on) listen();
@@ -521,13 +524,19 @@ function ePlay() {
   text('ePlay', 'Durdur');
   say('eSay', 'Önce bir dinle');
   eShow(from);
-  playNotes(s.slice(from).map((m, i) => ({ m, ms: l[from + i] ?? 450, es: es(from + i) * (tune.vurus ?? 0) })), store.a4, (i) => eOrnek(from + i), () => eHush(() => eGo(from), true));
+  const calinan = [];
+  for (let i = from; i < s.length; i++) {
+    const c = carpma(i), once = calinan.at(-1), pay = c.length * CARPMA_MS;
+    if (once) once[once.es > pay ? 'es' : 'ms'] -= pay; // çarpma vaktini önündekinden alır
+    calinan.push(...c.map((m) => ({ m, ms: CARPMA_MS, es: 0 })), { m: s[i], ms: l[i] ?? 450, es: es(i) * hizi(i), i });
+  }
+  playNotes(calinan, store.a4, (k) => { if (calinan[k].i !== undefined) eOrnek(calinan[k].i); }, () => eHush(() => eGo(from), true));
 }
 function eOrnek(i) {
   const ms = lens()[i] ?? 450;
   eShow(i, 0);
   akis.doldur(i - 1, 1);
-  if (!akis.bakiyor) akis.git(i + 1, ms + es(i) * (tune.vurus ?? 0), ms);
+  if (!akis.bakiyor) akis.git(i + 1, ms + es(i) * hizi(i), ms);
 }
 function eSilence() { hearing = false; tut = null; stopNotes(); text('ePlay', 'Bana çal'); text('eHear', 'Dinle'); }
 function eHush(then, ended = false) {
@@ -540,7 +549,7 @@ function eHush(then, ended = false) {
 /* Çalarken: notalar ortadaki çizgiye akar (akis.js). ms: sıradaki notanın çizgiye varma süresi, 0 ise yerinde kalır */
 const akis = new Akis($('eAkis'), (i) => eDokun(i));
 let akan = ''; // dizekte şu an akan
-const eNotalar = () => { const l = lens(); return song().map((m, i) => { const beats = vurusu(i, l); return { m, beats, plain: !beats, diyez: tune.diyez?.includes(m % 12), nefes: es(i) > 0, label: ad(m), i, sure: tune.notalar ? beats : (l[i] ?? BEAT) / BEAT, es: es(i) }; }); };
+const eNotalar = () => { const l = lens(); return song().map((m, i) => { const beats = vurusu(i, l); return { m, beats, plain: !beats, diyez: tune.diyez?.includes(m % 12), nefes: es(i) > 0, label: ad(m), i, sure: tune.notalar ? beats : (l[i] ?? BEAT) / BEAT, es: es(i), carpma: carpma(i).map((c) => ({ m: c, label: ad(c) })) }; }); };
 function eAkit(at, ms) {
   const anahtar = JSON.stringify([tune.id, song(), lens()]);
   if (anahtar !== akan) { akan = anahtar; akis.ciz(eNotalar()); }
@@ -556,7 +565,7 @@ function eTutBasla(i, t) {
   const ms = lens()[i] ?? 450;
   tut = { i, t, ms, son: t };
   akis.boya(i + 1, true);
-  akis.git(i + 1, Math.max(60, ms + es(i) * (tune.vurus ?? 0) - DUYMA_MS), Math.max(60, ms - DUYMA_MS));
+  akis.git(i + 1, Math.max(60, ms + es(i) * hizi(i) - DUYMA_MS), Math.max(60, ms - DUYMA_MS));
 }
 /** Ses sürdükçe şerit dolar; erken kesilirse yarım kalır ve sıradaki nota beklemeden çizgiye gelir */
 function eTut(r, t) {
@@ -639,7 +648,7 @@ function eFrame(r, _, t) {
     return;
   }
   // Tekrar eden nota: yeniden dil vur ya da biraz daha tut. Arada es varsa uzayan ses tekrar değildir, daha çok beklenir
-  if (!(r.played || (!repeat && r.held > 0) || (repeat && t - tuneT > (es(step - 1) ? lens()[step - 1] + es(step - 1) * tune.vurus + 1000 : Math.max(500, (lens()[step - 1] ?? 0) + 100))))) return;
+  if (!(r.played || (!repeat && r.held > 0) || (repeat && t - tuneT > (es(step - 1) ? lens()[step - 1] + es(step - 1) * hizi(step - 1) + 1000 : Math.max(500, (lens()[step - 1] ?? 0) + 100))))) return;
   olcer.nota(want, t, lens()[step] ?? 450);
   if (repeat && !r.played) oto = step;
   eSonraki(t);

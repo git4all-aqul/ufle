@@ -1,23 +1,26 @@
 // Dosyadan eklenen parça: denetleyip kayda uygun hale getirir. Eklenen parça yalnızca telefonda durur. Tarayıcıya bağlı değil.
-// Dosya: { uygulama: 'ufle-parca', ad, vurus, diyez?, notalar }, alanlar tunes.js'teki gibi.
+// Dosya: { uygulama: 'ufle-parca', ad, vurus, diyez?, hizlar?, notalar }, alanlar tunes.js'teki gibi.
+// hizlar: parça içinde hız değişiyorsa [[kaçıncı notadan başlar, vuruş (ms)]]. Notanın dördüncü değeri önündeki çarpmalardır: [nota, vuruş, es, [nota]]
 import { FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
 
-const VURUS = [0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4]; // çizilebilen nota değerleri; 2.5 bağlı yazılır
+const VURUS = [0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 7.5, 8]; // çizilebilen nota değerleri; 2.5, 7.5 ve 8 bağlı yazılır
 const sayi = (x, en, cok) => Number.isFinite(x) && x >= en && x <= cok;
-const nota = (n) => Array.isArray(n) && (n.length === 2 || n.length === 3) && Number.isInteger(n[0]) && sayi(n[0], FLUTE_LOW, FLUTE_HIGH)
-  && VURUS.includes(n[1]) && (n.length === 2 || sayi(n[2], 0, 16));
+const ses = (m) => Number.isInteger(m) && sayi(m, FLUTE_LOW, FLUTE_HIGH);
+const nota = (n) => Array.isArray(n) && n.length >= 2 && n.length <= 4 && ses(n[0]) && VURUS.includes(n[1]) && (n.length === 2 || sayi(n[2], 0, 16))
+  && (n.length < 4 || (Array.isArray(n[3]) && n[3].length <= 4 && n[3].every(ses)));
 
 export const parcaMi = (p) => !!p && typeof p === 'object' && typeof p.ad === 'string' && p.ad.trim() === p.ad && p.ad.length > 0 && p.ad.length <= 24
   && sayi(p.vurus, 150, 2000) && (p.diyez === undefined || (Array.isArray(p.diyez) && p.diyez.every((d) => [3, 8, 10].includes(d))))
+  && (p.hizlar === undefined || (Array.isArray(p.hizlar) && p.hizlar.every((h) => Array.isArray(h) && Number.isInteger(h[0]) && h[0] >= 0 && sayi(h[1], 150, 2000))))
   && Array.isArray(p.notalar) && p.notalar.length > 0 && p.notalar.length <= 2000 && p.notalar.every(nota);
 
-/** Dosya metnini okur: { ad, vurus, diyez?, notalar }. Üfle parçası değilse null */
+/** Dosya metnini okur: { ad, vurus, diyez?, hizlar?, notalar }. Üfle parçası değilse null */
 export function parcaOku(metin) {
   let p;
   try { p = JSON.parse(metin); } catch { return null; }
   if (p?.uygulama !== 'ufle-parca' || !parcaMi(p)) return null;
-  const { ad, vurus, diyez, notalar } = p;
-  return { ad, vurus, ...(diyez && { diyez }), notalar };
+  const { ad, vurus, diyez, hizlar, notalar } = p;
+  return { ad, vurus, ...(diyez && { diyez }), ...(hizlar && { hizlar }), notalar };
 }
 
 /** Listeye ekler; aynı adlısı varsa onun yerine geçer */
