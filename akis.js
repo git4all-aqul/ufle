@@ -1,5 +1,5 @@
 // Akan dizek: ortadaki çizgi sabit durur, notalar sola akar. Sıradaki nota çizgiye gelip çalınmayı bekler.
-// Alttaki şerit notanın uzunluğudur, ses tutuldukça dolar. Çizgi şarkının vuruşunda sessizce yanar.
+// Alttaki şerit notanın uzunluğudur, ses tutuldukça dolar.
 import { drawFlow } from './staff.js';
 
 const OLCEK = 1.25;    // dizek biriminden piksele
@@ -14,7 +14,6 @@ export class Akis {
     this.elde = -Infinity;
     el.innerHTML = '<svg class="staff zemin" preserveAspectRatio="xMinYMid slice" aria-hidden="true"></svg><b></b><div><svg class="staff serit" aria-hidden="true"></svg></div>';
     [this.zemin, this.serit] = el.querySelectorAll('svg');
-    this.cizgi = el.querySelector('b');
     this.dolgu = [];
     this.#surukle(dokun);
   }
@@ -57,20 +56,6 @@ export class Akis {
 
   /** Örnek çalarken elle bakılıyorsa ekrana karışma */
   get bakiyor() { return performance.now() - this.elde < BAKIS_MS; }
-
-  /** Çizgi şarkının vuruşunda yanar. sure: iki yanış arası (ms), 0 ise yanmaz */
-  nabiz(sure) {
-    this.isik?.cancel();
-    this.isik = sure ? this.cizgi.animate([{ opacity: 1, transform: 'scaleX(2)' }, { opacity: 0.6, transform: 'scaleX(1)', offset: Math.min(0.6, 300 / sure) }, { opacity: 0.6, transform: 'scaleX(1)' }], { duration: sure, iterations: Infinity }) : null;
-    this.nabizMs = sure;
-  }
-
-  /** Vuruşun neresindeyiz: faz 0-1. Çalan biraz erken ya da geçse ışık yerinde kalır, çok kaydıysa ona uyar */
-  uydur(faz, pay = 0) {
-    if (!this.isik) return;
-    const simdi = ((this.isik.currentTime ?? 0) / this.nabizMs) % 1, fark = Math.abs(simdi - faz) % 1;
-    if (Math.min(fark, 1 - fark) > pay) this.isik.currentTime = faz * this.nabizMs;
-  }
 
   dur() { cancelAnimationFrame(this.kare); }
 

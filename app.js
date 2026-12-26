@@ -500,7 +500,6 @@ function eOrnek(i) {
   const ms = lens()[i] ?? 450;
   eShow(i, 0);
   akis.doldur(i - 1, 1);
-  akis.uydur(eFaz(i));
   if (!akis.bakiyor) akis.git(i + 1, ms + es(i) * (tune.vurus ?? 0), ms);
 }
 function eSilence() { hearing = false; tut = null; stopNotes(); text('ePlay', 'Bana çal'); text('eHear', 'Dinle'); }
@@ -517,18 +516,9 @@ let akan = ''; // dizekte şu an akan
 const eNotalar = () => { const l = lens(); return song().map((m, i) => { const beats = vurusu(i, l); return { m, beats, plain: !beats, nefes: es(i) > 0, label: noteName(m), i, sure: tune.notalar ? beats : (l[i] ?? BEAT) / BEAT, es: es(i) }; }); };
 function eAkit(at, ms) {
   const anahtar = JSON.stringify([tune.id, song(), lens()]);
-  if (anahtar !== akan) { akan = anahtar; akis.ciz(eNotalar()); akis.nabiz(nabizMs()); }
+  if (anahtar !== akan) { akan = anahtar; akis.ciz(eNotalar()); }
   akis.boya(at);
   if (ms) akis.git(at, ms);
-}
-/** Çizginin kaç ms'de bir yanacağı; çalarak yazılan notaların vuruşu bilinmez, yanmaz */
-const nabizMs = () => (tune.notalar ? tune.vurus * (tune.nabiz?.[0] ?? 1) : lens().every(beatsOf) ? BEAT : 0);
-/** i. nota başlarken vuruşun neresinde olunduğu (0-1) */
-function eFaz(i) {
-  const [boy, eksik] = tune.nabiz ?? [1, 0], l = lens();
-  let v = -eksik;
-  for (let k = 0; k < i; k++) v += (vurusu(k, l) ?? 0) + es(k);
-  return (((v / boy) % 1) + 1) % 1;
 }
 const DUYMA_MS = 100; // notanın başlamasıyla duyulması arası
 let tut = null; // çalanın şu an tuttuğu nota: { i, t, ms }
@@ -619,7 +609,6 @@ function eSonraki(t) {
   eShow(step, 0);
   tut = { i: step - 1, t, ms };
   akis.boya(step, true);
-  akis.uydur((eFaz(step - 1) + DUYMA_MS / (nabizMs() || 1)) % 1, 0.2);
   akis.git(step, Math.max(60, ms + es(step - 1) * (tune.vurus ?? 0) - DUYMA_MS), Math.max(60, ms - DUYMA_MS)); // sıradaki nota, çalınanın süresi kadar sonra çizgide
   if (step < s.length) return say('eSay', '');
   olcerYaz();
