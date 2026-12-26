@@ -162,7 +162,7 @@ function flushDay() {
 mic.onStop = () => pause();
 mic.onFrame = (f, t) => {
   if (!view) return;
-  const r = listener.push(f, t);
+  const r = listener.push(f, t, view === 'ezgi' ? beklenen() : undefined); // Defterim'de sıradaki nota biraz tiz ya da pes de olsa sayılır
   if (r.cents !== null) heard += Math.min(50, t - prevT);
   prevT = t;
   const ear = $('ear').style;
@@ -599,7 +599,7 @@ function eFrame(r, _, t) {
     return;
   }
   // Tekrar eden nota: yeniden dil vur ya da biraz daha tut
-  if (!(r.played || (!repeat && r.held > 0) || (repeat && t - tuneT > Math.max(1000, (lens()[step - 1] ?? 0) + 400)))) return;
+  if (!(r.played || (!repeat && r.held > 0) || (repeat && t - tuneT > Math.max(500, (lens()[step - 1] ?? 0) + 100)))) return;
   olcer.nota(want, t, lens()[step] ?? 450);
   eSonraki(t);
 }

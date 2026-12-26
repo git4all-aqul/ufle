@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { midiToHz, detectPitch, bufferNeeded } from '../pitch.js';
+import { midiToHz, hzToMidi, detectPitch, bufferNeeded } from '../pitch.js';
 import { NoteListener, loudness } from '../listener.js';
 import { LEVELS, pickNotes } from '../tunes.js';
 
@@ -52,4 +52,28 @@ test('hafif flüt duyulur, hafif nefes ve oda gürültüsü duyulmaz', () => {
 test('nota avı art arda aynı notayı vermez', () => {
   const n = pickNotes(LEVELS[0].notes, 200);
   assert.ok(n.every((m, i) => m !== n[i - 1]));
+});
+// Defterim: sıradaki nota belli. notalar: beklenenler, calinan: [midi, ms]; kaç nota ilerlediğini verir
+function izle(notalar, calinan) {
+  const l = new NoteListener();
+  let i = 0, t = 0;
+  for (const [m, ms] of calinan) for (const end = t + ms; t < end; t += 16) {
+    const r = l.push({ hz: midiToHz(m), clarity: 0.95, rms: 0.1 }, t, notalar[i]);
+    if (r.note === notalar[i] && (r.played || r.held > 0)) i++;
+  }
+  return i;
+}
+test('sıradaki nota yarım sesten biraz fazla kaysa da sayılır, komşu nota sayılmaz', () => {
+  assert.equal(izle([71], [[hzToMidi(510), 300]]), 1);
+  assert.equal(izle([71], [[70.42, 300]]), 1);
+  assert.equal(izle([71], [[71.65, 300]]), 0);
+});
+test('hep tiz ya da pes çalan Si Do Re Do Si takılmaz', () => {
+  const n = [71, 72, 74, 72, 71];
+  for (const kay of [-0.55, -0.4, 0, 0.4, 0.55]) assert.equal(izle(n, n.map((m) => [m + kay, 300])), 5, `${kay}`);
+});
+test('sınırda yalpalayan ses de sayılır, uzayan önceki nota sıradaki sayılmaz', () => {
+  assert.equal(izle([71], Array.from({ length: 12 }, (_, i) => [i % 3 ? 71.5 : 71.63, 32])), 1);
+  assert.equal(izle([71, 72], [[71.45, 1500]]), 1);
+  assert.equal(izle([72, 71], [[71.55, 1500]]), 1);
 });
