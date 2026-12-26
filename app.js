@@ -2,7 +2,7 @@ import { mic } from './mic.js';
 import { playNotes, playKey, stopNotes, isPlaying, loadFlute } from './player.js';
 import { NoteListener } from './listener.js';
 import { Tracker, advice } from './tracker.js';
-import { noteName, fullName, midiToHz, oktavAdi, octave, FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
+import { noteName, notaAdi, fullName, midiToHz, oktavAdi, octave, FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
 import { drawStaff, SATIR, sayfaBasi, sinirlar } from './staff.js';
 import { Akis } from './akis.js';
 import { pressed, fingers } from './fingering.js';
@@ -19,7 +19,8 @@ const text = (id, s) => { if ($(id).textContent !== s) $(id).textContent = s; };
 const say = (id, s, cls = '') => { text(id, s); $(id).className = `say ${cls}`; };
 const num = (x, d = 0) => x.toFixed(d).replace('.', ',');
 const GOOD = 10; // ±sent: akortta sayılan bant
-const full = (m) => `${fullName(m)}, ${oktavAdi(m)}`;
+const ad = (m) => (view === 'ezgi' ? notaAdi(m, tune?.diyez) : noteName(m)); // parçanın kendi yazımıyla
+const full = (m) => `${ad(m)}${octave(m)}, ${oktavAdi(m)}`;
 
 /* ---------- kayıtlar ---------- */
 const KEY = 'ufle.v1';
@@ -470,7 +471,7 @@ function ePractice() {
   eGo(0);
   if (was) listen();
 }
-function eGo(n) { olcerYaz(); tut = null; eKonum(n); listener.reset(); eShow(); say('eSay', `${noteName(song()[n])} ile başla`); }
+function eGo(n) { olcerYaz(); tut = null; eKonum(n); listener.reset(); eShow(); say('eSay', `${ad(song()[n])} ile başla`); }
 
 function eKonum(n) { gecilen = n ? gecilen + Math.max(0, n - step) : 0; step = n; } // atlanan notalar çalınmış sayılmaz
 /** Dizekte dokunulan notaya gider; örnek çalıyorsa oradan çalmayı sürdürür */
@@ -513,7 +514,7 @@ function eHush(then, ended = false) {
 /* Çalarken: notalar ortadaki çizgiye akar (akis.js). ms: sıradaki notanın çizgiye varma süresi, 0 ise yerinde kalır */
 const akis = new Akis($('eAkis'), (i) => eDokun(i));
 let akan = ''; // dizekte şu an akan
-const eNotalar = () => { const l = lens(); return song().map((m, i) => { const beats = vurusu(i, l); return { m, beats, plain: !beats, nefes: es(i) > 0, label: noteName(m), i, sure: tune.notalar ? beats : (l[i] ?? BEAT) / BEAT, es: es(i) }; }); };
+const eNotalar = () => { const l = lens(); return song().map((m, i) => { const beats = vurusu(i, l); return { m, beats, plain: !beats, diyez: tune.diyez?.includes(m % 12), nefes: es(i) > 0, label: ad(m), i, sure: tune.notalar ? beats : (l[i] ?? BEAT) / BEAT, es: es(i) }; }); };
 function eAkit(at, ms) {
   const anahtar = JSON.stringify([tune.id, song(), lens()]);
   if (anahtar !== akan) { akan = anahtar; akis.ciz(eNotalar()); }
@@ -590,9 +591,11 @@ function eFrame(r, _, t) {
   if (teaching) { if (r.played && r.note >= FLUTE_LOW && r.note <= FLUTE_HIGH) eHeard(r.note, t); return; }
   if (step >= s.length) return;
   const want = s[step], repeat = step > 0 && s[step - 1] === want;
+  // Hızlı tekrarda dil vuruşu duyulmayabilir: sonraki nota geldiyse tekrar da çalınmıştır
+  if (repeat && r.played && r.note !== want && r.note === s[step + 1]) { eSonraki(t); eSonraki(t); akis.doldur(step - 3, 1); akis.doldur(step - 2, 1); return; }
   if (r.note !== want) {
     // Önceki notanın uzaması yanlış sayılmaz
-    if (r.held > 150 && !(step > 0 && r.note === s[step - 1])) { olcer.zorlandi(); say('eSay', (r.note - want) % 12 === 0 ? octaveHint(r.note, want) : `Bu ${noteName(r.note)}, sıradaki ${noteName(want)}`, 'off'); }
+    if (r.held > 150 && !(step > 0 && r.note === s[step - 1])) { olcer.zorlandi(); say('eSay', (r.note - want) % 12 === 0 ? octaveHint(r.note, want) : `Bu ${ad(r.note)}, sıradaki ${ad(want)}`, 'off'); }
     return;
   }
   // Tekrar eden nota: yeniden dil vur ya da biraz daha tut

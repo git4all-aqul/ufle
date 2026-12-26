@@ -71,6 +71,8 @@ export const hzToMidi = (hz, a4 = 440) => 69 + 12 * Math.log2(hz / a4);
 export const midiToHz = (m, a4 = 440) => a4 * 2 ** ((m - 69) / 12);
 
 const NAMES = ['Do', 'Do♯', 'Re', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Sol', 'La♭', 'La', 'Si♭', 'Si'];
+/** Bemol yerine diyez yazılan ad. diyez: hangi sesler (0-11) */
+export const notaAdi = (m, diyez) => (diyez?.includes(m % 12) ? { 3: 'Re♯', 8: 'Sol♯', 10: 'La♯' }[m % 12] : noteName(m));
 export const noteName = (m) => NAMES[((m % 12) + 12) % 12];
 export const octave = (m) => Math.floor(m / 12) - 1;
 export const fullName = (m) => noteName(m) + octave(m);

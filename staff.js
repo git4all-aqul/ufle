@@ -5,7 +5,8 @@ const STEP = [0, 0, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];            // pitch.js'teki a
 const ACC = ['', '♯', '', '♭', '', '', '♯', '', '♭', '', '♭', ''];
 const GAP = 10;
 
-const pos = (m) => (Math.floor(m / 12) - 5) * 7 + STEP[m % 12] - 6; // Si4 = 0, yukarı artar
+/** diyez: bemol yerine diyez yazılıyorsa nota bir basamak aşağıda durur */
+const pos = (m, diyez) => (Math.floor(m / 12) - 5) * 7 + STEP[m % 12] - (diyez ? 1 : 0) - 6; // Si4 = 0, yukarı artar
 const make = (tag, attrs, parent) => {
   const e = document.createElementNS(NS, tag);
   for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -18,11 +19,11 @@ export const SATIR = 8; // bir satırdaki nota
 export const sayfaBasi = (satir) => satir - (satir % 2);
 /** Notaların sığdığı en üst ve en alt konum. Bütün satırlara aynısı verilirse satırlar eşit yükseklikte olur */
 export function sinirlar(notes) {
-  const ps = notes.map((n) => pos(n.m));
+  const ps = notes.map((n) => pos(n.m, n.diyez));
   return [Math.max(8, ...ps) + 3, Math.min(-7, ...ps) - 2];
 }
 
-/** notes: [{ m, beats?, plain? (sapsız), cls?, nefes? (ardında nefes işareti), label?, i? (dokunulabilir) }]; slots: genişliğin kaç notaya bölüneceği */
+/** notes: [{ m, beats?, plain? (sapsız), diyez? (bemol yerine diyez), cls?, nefes? (ardında nefes işareti), label?, i? (dokunulabilir) }]; slots: genişliğin kaç notaya bölüneceği */
 export function drawStaff(svg, notes, slots = SATIR, [hi, lo] = sinirlar(notes)) {
   const left = 40, slot = slots === 1 ? 70 : 34, w = left + slot * slots + 6;
   const labels = notes.some((n) => n.label !== undefined);
@@ -37,7 +38,8 @@ export function drawStaff(svg, notes, slots = SATIR, [hi, lo] = sinirlar(notes))
 /** Akan dizek (akis.js). zemin: yerinde duran çizgiler ve anahtar; serit: yan yana bütün notalar. Altta her notanın uzunluğu kadar bir şerit durur. n.sure: vuruş, n.es: ardındaki es */
 export function drawFlow(zemin, serit, notes) {
   const [hi, lo] = sinirlar(notes), top = -hi * 5, bottom = -lo * 5 + 34, boy = bottom - top, bas = 30; // bas: ilk notanın solu
-  const ara = notes.map((n) => Math.max(26, 16 + 24 * Math.min(6, n.sure + n.es)));
+  // Sıradaki notanın diyezi ya da bemolü öncekine değmesin diye önünde yer kalır
+  const ara = notes.map((n, i) => Math.max(ACC[notes[i + 1]?.m % 12] ? 36 : 26, 16 + 24 * Math.min(6, n.sure + n.es)));
   const xs = ara.map(((x) => (a) => (x += a) - a)(bas));
   const en = (xs.at(-1) ?? 0) + 60;
   zemin.setAttribute('viewBox', `0 ${top} 2000 ${boy}`);
@@ -56,7 +58,7 @@ export function drawFlow(zemin, serit, notes) {
 
 /** Tek nota. on, ard: solunda ve sağında ona ayrılan yer */
 function nota(svg, n, x, on, ard, top, bottom) {
-  const p = pos(n.m), y = (-p * GAP) / 2;
+  const p = pos(n.m, n.diyez), y = (-p * GAP) / 2;
   const g = make('g', { class: `nt ${n.cls ?? ''}` }, svg);
   for (let l = 6; l <= p; l += 2) make('line', { x1: x - 11, x2: x + 11, y1: -l * 5, y2: -l * 5, class: 'ln' }, g);
   for (let l = -6; l >= p; l -= 2) make('line', { x1: x - 11, x2: x + 11, y1: -l * 5, y2: -l * 5, class: 'ln' }, g);
@@ -66,10 +68,11 @@ function nota(svg, n, x, on, ard, top, bottom) {
     const sx = up ? x + 5.6 : x - 5.6, ey = y + (up ? -32 : 32);
     make('line', { x1: sx, x2: sx, y1: y + (up ? -1.5 : 1.5), y2: ey, class: 'stem' }, g);
     if (b < 1) make('path', { d: up ? `M${sx} ${ey}q2 8 8 13` : `M${sx} ${ey}q2 -8 8 -13`, class: 'flag' }, g);
-    if (b === 1.5 || b === 3) make('circle', { cx: x + 11, cy: y - (p % 2 ? 0 : 5), r: 1.7, class: 'head' }, g);
+    if (b < 0.5) make('path', { d: up ? `M${sx} ${ey + 7}q2 8 8 13` : `M${sx} ${ey - 7}q2 -8 8 -13`, class: 'flag' }, g);
+    if (b === 0.75 || b === 1.5 || b === 3) make('circle', { cx: x + 11, cy: y - (p % 2 ? 0 : 5), r: 1.7, class: 'head' }, g);
   }
   if (n.i !== undefined) make('rect', { x: x - on, y: top, width: on + ard, height: bottom - top, class: 'hit', 'data-i': n.i }, g);
-  if (ACC[n.m % 12]) make('text', { x: x - 17, y: y + 5, class: 'acc' }, g).textContent = ACC[n.m % 12];
+  if (ACC[n.m % 12]) make('text', { x: x - 17, y: y + 5, class: 'acc' }, g).textContent = n.diyez ? '♯' : ACC[n.m % 12];
   if (n.nefes) make('path', { d: `M${x + ard - 2} -49q4 6 -2 11`, class: 'nefes' }, g);
   if (n.label) make('text', { x, y: bottom - 5, class: 'lbl' }, g).textContent = n.label;
 }
