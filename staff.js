@@ -34,10 +34,10 @@ export function drawStaff(svg, notes, slots = SATIR, [hi, lo] = sinirlar(notes))
   notes.forEach((n, i) => nota(svg, n, left + slot * (i + 0.5), slot / 2, slot / 2, top, bottom));
 }
 
-/** Akan dizek (akis.js). zemin: yerinde duran çizgiler ve anahtar; serit: yan yana bütün notalar. Uzun nota daha çok yer tutar */
+/** Akan dizek (akis.js). zemin: yerinde duran çizgiler ve anahtar; serit: yan yana bütün notalar. Altta her notanın uzunluğu kadar bir şerit durur. n.sure: vuruş, n.es: ardındaki es */
 export function drawFlow(zemin, serit, notes) {
-  const [hi, lo] = sinirlar(notes), top = -hi * 5, bottom = -lo * 5 + 20, boy = bottom - top, bas = 30; // bas: ilk notanın solu
-  const ara = notes.map((n) => 24 + 13 * Math.min(4, n.beats ?? 1) + (n.nefes ? 8 : 0));
+  const [hi, lo] = sinirlar(notes), top = -hi * 5, bottom = -lo * 5 + 34, boy = bottom - top, bas = 30; // bas: ilk notanın solu
+  const ara = notes.map((n) => Math.max(26, 16 + 24 * Math.min(6, n.sure + n.es)));
   const xs = ara.map(((x) => (a) => (x += a) - a)(bas));
   const en = (xs.at(-1) ?? 0) + 60;
   zemin.setAttribute('viewBox', `0 ${top} 2000 ${boy}`);
@@ -46,7 +46,12 @@ export function drawFlow(zemin, serit, notes) {
   for (let i = -2; i <= 2; i++) make('line', { x1: 0, x2: 2000, y1: i * GAP, y2: i * GAP, class: 'ln' }, zemin);
   make('path', { d: CLEF, class: 'clef', transform: `translate(14 ${GAP * 2}) scale(.04 -.04)` }, zemin);
   notes.forEach((n, i) => nota(serit, n, xs[i], (ara[i - 1] ?? 40) / 2, ara[i] / 2, top, bottom));
-  return { xs, en, boy };
+  const dolgu = notes.map((n, i) => {
+    const w = (ara[i] * n.sure) / (n.sure + n.es) - 4, yer = { x: xs[i], y: bottom - 27, height: 7, rx: 3.5 };
+    make('rect', { ...yer, width: w, class: 'sure' }, serit);
+    return { e: make('rect', { ...yer, width: 0, class: 'dolu' }, serit), w };
+  });
+  return { xs, en, boy, dolgu };
 }
 
 /** Tek nota. on, ard: solunda ve sağında ona ayrılan yer */

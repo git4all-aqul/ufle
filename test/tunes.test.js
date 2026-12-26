@@ -21,3 +21,6 @@ test('ölçüler tam: hiçbir nota ölçü çizgisini aşmaz', () => {
     assert.equal((at + son) % n, 0, `${t.id} ${at}`);
   }
 });
+test('çizgi rahat bir hızda yanar', () => {
+  for (const t of hazir) { const ms = t.vurus * (t.nabiz?.[0] ?? 1); assert.ok(ms >= 450 && ms <= 1500, `${t.id} ${ms}`); }
+});

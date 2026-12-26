@@ -1,7 +1,8 @@
 // Akan dizek: ortadaki çizgi sabit durur, notalar sola akar. Sıradaki nota çizgiye gelip çalınmayı bekler.
+// Alttaki şerit notanın uzunluğudur, ses tutuldukça dolar. Çizgi şarkının vuruşunda sessizce yanar.
 import { drawFlow } from './staff.js';
 
-const OLCEK = 1.3;     // dizek biriminden piksele
+const OLCEK = 1.25;    // dizek biriminden piksele
 const BAKIS_MS = 2000; // elle bakıldıktan sonra örnek çalarken geri dönme süresi
 
 export class Akis {
@@ -13,36 +14,62 @@ export class Akis {
     this.elde = -Infinity;
     el.innerHTML = '<svg class="staff zemin" preserveAspectRatio="xMinYMid slice" aria-hidden="true"></svg><b></b><div><svg class="staff serit" aria-hidden="true"></svg></div>';
     [this.zemin, this.serit] = el.querySelectorAll('svg');
+    this.cizgi = el.querySelector('b');
+    this.dolgu = [];
     this.#surukle(dokun);
   }
 
   ciz(notalar) {
-    const { xs, en, boy } = drawFlow(this.zemin, this.serit, notalar);
+    const { xs, en, boy, dolgu } = drawFlow(this.zemin, this.serit, notalar);
     this.xs = xs.map((x) => x * OLCEK);
+    this.dolgu = dolgu;
     this.el.style.height = this.serit.style.height = `${boy * OLCEK}px`;
     this.serit.style.width = `${en * OLCEK}px`;
     this.nt = [...this.serit.querySelectorAll('.nt')];
+    this.dur();
     this.#koy(0);
   }
 
-  /** at: sıradaki nota. at === nota sayısı: hepsi çalındı */
-  boya(at) {
-    const bitti = at >= this.nt.length;
-    this.nt.forEach((g, i) => g.setAttribute('class', `nt ${bitti || i === at ? 'now' : i < at ? 'done' : ''}`));
+  /** at: sıradaki nota. calan: ondan önceki nota hâlâ ses veriyor. at === nota sayısı: hepsi çalındı */
+  boya(at, calan = false) {
+    const n = this.nt.length, simdi = calan ? at - 1 : at;
+    this.nt.forEach((g, i) => g.setAttribute('class', `nt ${simdi >= n || i === simdi ? 'now' : i < simdi ? 'done' : ''}`));
+    if (!calan) for (let i = at; i < n; i++) this.doldur(i, 0);
   }
 
-  /** i. notayı ms içinde çizgiye getirir. takip: örnek çalarken; o sırada elle bakılıyorsa karışmaz */
-  git(i, ms, takip = false) {
-    if (takip && performance.now() - this.elde < BAKIS_MS) return;
-    const bas = this.yer, son = this.xs[Math.max(0, Math.min(this.xs.length - 1, i))], t0 = performance.now();
-    cancelAnimationFrame(this.kare);
-    if (!(ms > 0) || matchMedia('(prefers-reduced-motion: reduce)').matches) return this.#koy(son);
+  /** i. notanın şeridini boyar. oran: 0-1 */
+  doldur(i, oran) { const d = this.dolgu[i]; d?.e.setAttribute('width', d.w * Math.min(1, oran)); }
+
+  /** i. notayı ms içinde çizgiye getirir. tut: bu sırada bir önceki notanın şeridi bu sürede dolar (ms) */
+  git(i, ms, tut = 0) {
+    const bas = this.yer, son = this.xs[Math.max(0, Math.min(this.xs.length - 1, i))], t0 = performance.now(), hareket = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.dur();
+    if (!(ms > 0)) return this.#koy(son);
+    if (!hareket) this.#koy(son);
     const adim = (t) => {
-      const p = Math.max(0, Math.min(1, (t - t0) / ms));
-      this.#koy(bas + (son - bas) * p);
-      if (p < 1) this.kare = requestAnimationFrame(adim);
+      const gecen = Math.max(0, t - t0), p = Math.min(1, gecen / ms);
+      if (hareket) this.#koy(bas + (son - bas) * p);
+      if (tut) this.doldur(i - 1, gecen / tut);
+      if (p < 1 && (hareket || tut)) this.kare = requestAnimationFrame(adim);
     };
     this.kare = requestAnimationFrame(adim);
+  }
+
+  /** Örnek çalarken elle bakılıyorsa ekrana karışma */
+  get bakiyor() { return performance.now() - this.elde < BAKIS_MS; }
+
+  /** Çizgi şarkının vuruşunda yanar. sure: iki yanış arası (ms), 0 ise yanmaz */
+  nabiz(sure) {
+    this.isik?.cancel();
+    this.isik = sure ? this.cizgi.animate([{ opacity: 1, transform: 'scaleX(2)' }, { opacity: 0.6, transform: 'scaleX(1)', offset: Math.min(0.6, 300 / sure) }, { opacity: 0.6, transform: 'scaleX(1)' }], { duration: sure, iterations: Infinity }) : null;
+    this.nabizMs = sure;
+  }
+
+  /** Vuruşun neresindeyiz: faz 0-1. Çalan biraz erken ya da geçse ışık yerinde kalır, çok kaydıysa ona uyar */
+  uydur(faz, pay = 0) {
+    if (!this.isik) return;
+    const simdi = ((this.isik.currentTime ?? 0) / this.nabizMs) % 1, fark = Math.abs(simdi - faz) % 1;
+    if (Math.min(fark, 1 - fark) > pay) this.isik.currentTime = faz * this.nabizMs;
   }
 
   dur() { cancelAnimationFrame(this.kare); }

@@ -1,6 +1,7 @@
 /*
  * Defterim'deki parçalar. Hepsinin ezgisi telifsiz: bestecisi öleli 70 yılı geçmiş ya da anonim. Tek ses için kendimiz sadeleştirdik.
  * notalar: [nota, vuruş, ardındaki es (vuruş)?]. vurus: bir vuruşun süresi (ms).
+ * nabiz: çalma ekranındaki çizgi kaç vuruşta bir yanar, baştaki eksik vuruş kaçtır; yoksa her vuruşta.
  * notalar yoksa çalan kişi parçayı bir kez çalar (ya da elle girer), telefonunda saklanır.
  */
 const tekrar = (n, ...dizi) => Array.from({ length: n }, () => dizi).flat();
@@ -51,12 +52,12 @@ const ARI = [...sekizlik(...AR1, ...AR1, ...AR2, 77, 76, 75, ...AR2, 78, 79, 80,
   76, 77, 76, 75, 76, 77, 76, 75, 76, 77, 76, 75, 76, 78, 79, 80), [81, 2]];
 
 export const TUNES = [
-  { id: 'greensleeves', name: 'Greensleeves', vurus: 420, notalar: GREENSLEEVES },
+  { id: 'greensleeves', name: 'Greensleeves', vurus: 420, nabiz: [3, 1], notalar: GREENSLEEVES },
   { id: 'gymnopedie', name: 'Gymnopédie', vurus: 740, notalar: GYMNOPEDIE },
   { id: 'kugu', name: 'Kuğu Gölü', vurus: 720, notalar: KUGU },
   { id: 'katibim', name: 'Kâtibim', vurus: 600, notalar: KATIBIM },
-  { id: 'gulnihal', name: 'Gülnihal', vurus: 420, notalar: GULNIHAL },
-  { id: 'ari', name: 'Arının Uçuşu', vurus: 320, notalar: ARI },
+  { id: 'gulnihal', name: 'Gülnihal', vurus: 420, nabiz: [3, 0], notalar: GULNIHAL },
+  { id: 'ari', name: 'Arının Uçuşu', vurus: 320, nabiz: [2, 0], notalar: ARI },
   { id: 'valse', name: 'Valse', info: 'Evgeny Grinko' },
 ];
 export const LEVELS = [

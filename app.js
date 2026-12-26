@@ -470,7 +470,7 @@ function ePractice() {
   eGo(0);
   if (was) listen();
 }
-function eGo(n) { olcerYaz(); eKonum(n); listener.reset(); eShow(); say('eSay', `${noteName(song()[n])} ile başla`); }
+function eGo(n) { olcerYaz(); tut = null; eKonum(n); listener.reset(); eShow(); say('eSay', `${noteName(song()[n])} ile başla`); }
 
 function eKonum(n) { gecilen = n ? gecilen + Math.max(0, n - step) : 0; step = n; } // atlanan notalar çalınmış sayılmaz
 /** Dizekte dokunulan notaya gider; örnek çalıyorsa oradan çalmayı sürdürür */
@@ -494,9 +494,16 @@ function ePlay() {
   text('ePlay', 'Durdur');
   say('eSay', 'Önce bir dinle');
   eShow(from);
-  playNotes(s.slice(from).map((m, i) => ({ m, ms: l[from + i] ?? 450, es: es(from + i) * (tune.vurus ?? 0) })), store.a4, (i) => { eShow(from + i, 0); akis.git(from + i + 1, l[from + i] + es(from + i) * (tune.vurus ?? 0) || 450, true); }, () => eHush(() => eGo(from), true));
+  playNotes(s.slice(from).map((m, i) => ({ m, ms: l[from + i] ?? 450, es: es(from + i) * (tune.vurus ?? 0) })), store.a4, (i) => eOrnek(from + i), () => eHush(() => eGo(from), true));
 }
-function eSilence() { hearing = false; stopNotes(); text('ePlay', 'Bana çal'); text('eHear', 'Dinle'); }
+function eOrnek(i) {
+  const ms = lens()[i] ?? 450;
+  eShow(i, 0);
+  akis.doldur(i - 1, 1);
+  akis.uydur(eFaz(i));
+  if (!akis.bakiyor) akis.git(i + 1, ms + es(i) * (tune.vurus ?? 0), ms);
+}
+function eSilence() { hearing = false; tut = null; stopNotes(); text('ePlay', 'Bana çal'); text('eHear', 'Dinle'); }
 function eHush(then, ended = false) {
   const was = ended || isPlaying();
   eSilence();
@@ -507,12 +514,33 @@ function eHush(then, ended = false) {
 /* Çalarken: notalar ortadaki çizgiye akar (akis.js). ms: sıradaki notanın çizgiye varma süresi, 0 ise yerinde kalır */
 const akis = new Akis($('eAkis'), (i) => eDokun(i));
 let akan = ''; // dizekte şu an akan
-const eNotalar = () => { const l = lens(); return song().map((m, i) => { const beats = vurusu(i, l); return { m, beats, plain: !beats, nefes: es(i) > 0, label: noteName(m), i }; }); };
+const eNotalar = () => { const l = lens(); return song().map((m, i) => { const beats = vurusu(i, l); return { m, beats, plain: !beats, nefes: es(i) > 0, label: noteName(m), i, sure: tune.notalar ? beats : (l[i] ?? BEAT) / BEAT, es: es(i) }; }); };
 function eAkit(at, ms) {
   const anahtar = JSON.stringify([tune.id, song(), lens()]);
-  if (anahtar !== akan) { akan = anahtar; akis.ciz(eNotalar()); }
+  if (anahtar !== akan) { akan = anahtar; akis.ciz(eNotalar()); akis.nabiz(nabizMs()); }
   akis.boya(at);
   if (ms) akis.git(at, ms);
+}
+/** Çizginin kaç ms'de bir yanacağı; çalarak yazılan notaların vuruşu bilinmez, yanmaz */
+const nabizMs = () => (tune.notalar ? tune.vurus * (tune.nabiz?.[0] ?? 1) : lens().every(beatsOf) ? BEAT : 0);
+/** i. nota başlarken vuruşun neresinde olunduğu (0-1) */
+function eFaz(i) {
+  const [boy, eksik] = tune.nabiz ?? [1, 0], l = lens();
+  let v = -eksik;
+  for (let k = 0; k < i; k++) v += (vurusu(k, l) ?? 0) + es(k);
+  return (((v / boy) % 1) + 1) % 1;
+}
+const DUYMA_MS = 100; // notanın başlamasıyla duyulması arası
+let tut = null; // çalanın şu an tuttuğu nota: { i, t, ms }
+/** Ses sürdükçe şerit dolar; erken kesilirse yarım kalır ve sıradaki nota beklemeden çizgiye gelir */
+function eTut(r, t) {
+  if (!tut) return;
+  const oran = (t - tut.t + DUYMA_MS) / tut.ms, suruyor = r.note === song()[tut.i];
+  if (suruyor && oran < 1) return;
+  const { i } = tut;
+  tut = null;
+  if (oran < 0.8) akis.git(step, 200); else akis.doldur(i, 1);
+  akis.boya(step);
 }
 
 /* Nota yazarken: bütün satırlar alt alta durur, ikisi görünür (tuşlar varken biri). Parmakla kaydırmak seçili notayı değiştirmez. */
@@ -565,7 +593,9 @@ function eShow(at = teaching ? sel : step, ms = 250) {
   $('eBar').style.width = `${s.length ? (at / s.length) * 100 : 0}%`;
 }
 function eFrame(r, _, t) {
-  if (!tune || r.note === null ) return;
+  if (!tune) return;
+  if (!teaching) eTut(r, t);
+  if (r.note === null) return;
   const s = song();
   if (teaching) { if (r.played && r.note >= FLUTE_LOW && r.note <= FLUTE_HIGH) eHeard(r.note, t); return; }
   if (step >= s.length) return;
@@ -576,7 +606,7 @@ function eFrame(r, _, t) {
     return;
   }
   // Tekrar eden nota: yeniden dil vur ya da biraz daha tut
-  if (!(r.played || (!repeat && r.held > 0) || (repeat && t - tuneT > 1000))) return;
+  if (!(r.played || (!repeat && r.held > 0) || (repeat && t - tuneT > Math.max(1000, (lens()[step - 1] ?? 0) + 400)))) return;
   olcer.nota(want, t, lens()[step] ?? 450);
   eSonraki(t);
 }
@@ -586,7 +616,11 @@ function eSonraki(t) {
   const ms = lens()[step] ?? 450;
   step++;
   takilKapat();
-  eShow(step, ms + es(step - 1) * (tune.vurus ?? 0)); // sıradaki nota, çalınanın süresi kadar sonra çizgide
+  eShow(step, 0);
+  tut = { i: step - 1, t, ms };
+  akis.boya(step, true);
+  akis.uydur((eFaz(step - 1) + DUYMA_MS / (nabizMs() || 1)) % 1, 0.2);
+  akis.git(step, Math.max(60, ms + es(step - 1) * (tune.vurus ?? 0) - DUYMA_MS), Math.max(60, ms - DUYMA_MS)); // sıradaki nota, çalınanın süresi kadar sonra çizgide
   if (step < s.length) return say('eSay', '');
   olcerYaz();
   if (gecilen * 2 <= s.length) store.tunes[tune.id] = (store.tunes[tune.id] ?? 0) + 1;
