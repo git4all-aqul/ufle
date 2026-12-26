@@ -1,6 +1,7 @@
 /*
  * Defterim'deki parçalar. Hepsinin ezgisi telifsiz: bestecisi öleli 70 yılı geçmiş ya da anonim. Tek ses için kendimiz sadeleştirdik.
  * notalar: [nota, vuruş, ardındaki es (vuruş)?]. vurus: bir vuruşun süresi (ms).
+ * diyez: bemol yerine diyez yazılacak sesler (3: Re♯, 8: Sol♯, 10: La♯).
  * notalar yoksa çalan kişi parçayı bir kez çalar (ya da elle girer), telefonunda saklanır.
  */
 const tekrar = (n, ...dizi) => Array.from({ length: n }, () => dizi).flat();
@@ -50,13 +51,48 @@ const ARI = [...sekizlik(...AR1, ...AR1, ...AR2, 77, 76, 75, ...AR2, 78, 79, 80,
   81, 80, 79, 78, 79, 78, 77, 76, 77, 76, 75, 74, 73, 72, 71, 70, 69, 70, 69, 68, 69, 70, 69, 68, 69, 70, 69, 68, 69, 71, 72, 74,
   76, 77, 76, 75, 76, 77, 76, 75, 76, 77, 76, 75, 76, 78, 79, 80), [81, 2]];
 
+// Bint el Şalabiya, Levant halk ezgisi (nihavent); bizde "Böyle Gelmiş Böyle Geçer". Yalnızca halk ezgisi: 1950'lerde eklenen ara bölüm ve saz cevapları yok.
+// Yazılı do minörden tam beşli yukarı, sol minöre alındı: aslı flütün en pes sesinin altına iniyor.
+const B1 = [[74, 0.5], [74, 0.5], [74, 0.5], [75, 0.25], [74, 0.25], [72, 0.25], [75, 0.25], [74, 0.5, 1], [74, 0.5], [75, 0.5], [79, 0.5],
+  [78, 0.25], [75, 0.25], [75, 0.25], [74, 0.25], [72, 0.5, 1]];
+const B2 = [[75, 0.5], [75, 0.5], [74, 0.5], [74, 0.5], [72, 0.25], [70, 0.25], [72, 0.5], [70, 0.25], [69, 0.25],
+  [67, 0.5], [69, 0.25], [70, 0.25], [72, 0.25], [70, 0.25], [70, 0.25], [69, 0.25], [69, 0.25], [67, 0.25], [67, 0.25], [66, 0.25]];
+const BINT = [...B1, ...B2, [67, 1, 0.5], ...B2, [67, 0.5, 1], ...B1, ...B2, [67, 1, 0.5], ...B2, [67, 1]];
+
+// Beethoven, Für Elise (1810), özgün tonunda: ana bölüm, tekrarıyla
+const L1 = [[76, 0.25], [75, 0.25], [76, 0.25], [75, 0.25], [76, 0.25], [71, 0.25], [74, 0.25], [72, 0.25], [69, 0.5, 0.25], [60, 0.25], [64, 0.25], [69, 0.25], [71, 0.5, 0.25]];
+const L2 = [...L1, [64, 0.25], [68, 0.25], [71, 0.25], [72, 0.5, 0.25], [64, 0.25], ...L1, [64, 0.25], [72, 0.25], [71, 0.25]];
+const ELISE = [...L2, [69, 1], ...L2, [69, 0.5, 0.25], [71, 0.25], [72, 0.25], [74, 0.25], [76, 0.75], [67, 0.25], [77, 0.25], [76, 0.25],
+  [74, 0.75], [65, 0.25], [76, 0.25], [74, 0.25], [72, 0.75], [64, 0.25], [74, 0.25], [72, 0.25], [71, 0.5],
+  ...[64, 64, 76, 64, 76, 76, 88, 75, 76, 75, 76, 75, 76, 75].map((m) => [m, 0.25]), ...L2, [69, 1]];
+
+// Mozart, Küçük Bir Gece Müziği (1787), 1. bölümün açılışı, birinci keman, özgün tonunda (sol majör)
+const onaltilik = (...n) => n.map((m) => [m, 0.25]);
+const M1 = [[79, 0.5], [78, 0.5], [78, 1.5], [81, 0.5], [84, 0.5], [78, 0.5]];
+const GECE = [[79, 1, 0.5], [74, 0.5], [79, 1, 0.5], [74, 0.5], [79, 0.5], [74, 0.5], [79, 0.5], [83, 0.5], [86, 1, 1],
+  [84, 1, 0.5], [81, 0.5], [84, 1, 0.5], [81, 0.5], [84, 0.5], [81, 0.5], [78, 0.5], [81, 0.5], [74, 1, 1],
+  [79, 0.5, 0.5], [79, 1.5], [83, 0.5], [81, 0.5], [79, 0.5], ...M1, [81, 0.5], [79, 0.5], [79, 1.5], [83, 0.5], [81, 0.5], [79, 0.5], ...M1,
+  [79, 0.5], [79, 0.5], ...onaltilik(79, 78, 76, 78), [79, 0.5], [79, 0.5], ...onaltilik(83, 81, 79, 81), [83, 0.5], [83, 0.5], ...onaltilik(86, 84, 83, 84), [86, 1, 1],
+  [74, 2], [76, 2], [74, 0.5], [72, 0.5], [72, 1], [72, 0.5], [71, 0.5], [71, 1], [71, 0.5], [69, 0.5], [69, 1], [67, 0.5], [66, 0.5], [64, 0.5], [66, 0.5],
+  [67, 0.5, 0.5], [69, 0.5, 0.5], [71, 0.5, 1.5], [74, 2], [76, 2], [74, 0.5], ...[72, 72, 72, 72, 71, 71, 71, 71, 69, 69, 69, 67, 66, 64, 66].map((m) => [m, 0.5]), [67, 2]];
+
+// J. Strauss II, Mavi Tuna (1866): birinci vals, özgün tonunda (re majör)
+const T = (a, b, c, d, e, f) => [[a, 1], [b, 1], [c, 1], [d, 2], [e, 1], [e, 1, 1], [f, 1], [f, 1, 1]];
+const TUNA = [...T(62, 66, 69, 69, 81, 78), [62, 1], ...T(62, 66, 69, 69, 81, 79), [61, 1], ...T(61, 64, 71, 71, 83, 79), [61, 1], ...T(61, 64, 71, 71, 83, 78), [62, 1],
+  ...T(62, 66, 69, 74, 86, 81), [62, 1], ...T(62, 66, 69, 74, 86, 83), [76, 1], [76, 1], [79, 1], [83, 1], [83, 4], [80, 1], [81, 1], [90, 4], [86, 1], [78, 1],
+  [78, 2], [76, 1], [83, 2], [81, 1], [74, 1]];
+
 export const TUNES = [
   { id: 'greensleeves', name: 'Greensleeves', vurus: 420, notalar: GREENSLEEVES },
   { id: 'gymnopedie', name: 'Gymnopédie', vurus: 740, notalar: GYMNOPEDIE },
-  { id: 'kugu', name: 'Kuğu Gölü', vurus: 720, notalar: KUGU },
+  { id: 'kugu', name: 'Kuğu Gölü', vurus: 720, diyez: [8], notalar: KUGU },
   { id: 'katibim', name: 'Kâtibim', vurus: 600, notalar: KATIBIM },
-  { id: 'gulnihal', name: 'Gülnihal', vurus: 420, notalar: GULNIHAL },
-  { id: 'ari', name: 'Arının Uçuşu', vurus: 320, notalar: ARI },
+  { id: 'gulnihal', name: 'Gülnihal', vurus: 420, diyez: [3], notalar: GULNIHAL },
+  { id: 'ari', name: 'Arının Uçuşu', vurus: 320, diyez: [3, 8], notalar: ARI },
+  { id: 'bint', name: 'Bint el Şalabiya', vurus: 840, notalar: BINT },
+  { id: 'elise', name: 'Für Elise', vurus: 900, diyez: [3, 8], notalar: ELISE },
+  { id: 'gece', name: 'Gece Müziği', vurus: 560, notalar: GECE },
+  { id: 'tuna', name: 'Mavi Tuna', vurus: 400, diyez: [8], notalar: TUNA },
   { id: 'valse', name: 'Valse', info: 'Evgeny Grinko' },
 ];
 export const LEVELS = [

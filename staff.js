@@ -5,7 +5,8 @@ const STEP = [0, 0, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];            // pitch.js'teki a
 const ACC = ['', '♯', '', '♭', '', '', '♯', '', '♭', '', '♭', ''];
 const GAP = 10;
 
-const pos = (m) => (Math.floor(m / 12) - 5) * 7 + STEP[m % 12] - 6; // Si4 = 0, yukarı artar
+/** diyez: bemol yerine diyez yazılıyorsa nota bir basamak aşağıda durur */
+const pos = (m, diyez) => (Math.floor(m / 12) - 5) * 7 + STEP[m % 12] - (diyez ? 1 : 0) - 6; // Si4 = 0, yukarı artar
 const make = (tag, attrs, parent) => {
   const e = document.createElementNS(NS, tag);
   for (const k in attrs) e.setAttribute(k, attrs[k]);
@@ -18,14 +19,14 @@ export const SATIR = 8; // bir satırdaki nota
 export const sayfaBasi = (satir) => satir - (satir % 2);
 /** Notaların sığdığı en üst ve en alt konum. Bütün satırlara aynısı verilirse satırlar eşit yükseklikte olur */
 export function sinirlar(notes) {
-  const ps = notes.map((n) => pos(n.m));
+  const ps = notes.map((n) => pos(n.m, n.diyez));
   return [Math.max(8, ...ps) + 3, Math.min(-7, ...ps) - 2];
 }
 
-/** notes: [{ m, beats?, plain? (sapsız), cls?, nefes? (ardında nefes işareti), label?, i? (dokunulabilir) }]; slots: genişliğin kaç notaya bölüneceği */
+/** notes: [{ m, beats?, plain? (sapsız), diyez? (bemol yerine diyez), cls?, nefes? (ardında nefes işareti), label?, i? (dokunulabilir) }]; slots: genişliğin kaç notaya bölüneceği */
 export function drawStaff(svg, notes, slots = SATIR, [hi, lo] = sinirlar(notes)) {
   const left = 40, slot = slots === 1 ? 70 : 34, w = left + slot * slots + 6;
-  const ps = notes.map((n) => pos(n.m));
+  const ps = notes.map((n) => pos(n.m, n.diyez));
   const labels = notes.some((n) => n.label !== undefined);
   const top = (-hi * GAP) / 2, bottom = (-lo * GAP) / 2 + (labels ? 20 : 0);
   svg.setAttribute('viewBox', `0 ${top} ${w} ${bottom - top}`);
@@ -43,10 +44,11 @@ export function drawStaff(svg, notes, slots = SATIR, [hi, lo] = sinirlar(notes))
       const sx = up ? x + 5.6 : x - 5.6, ey = y + (up ? -32 : 32);
       make('line', { x1: sx, x2: sx, y1: y + (up ? -1.5 : 1.5), y2: ey, class: 'stem' }, g);
       if (b < 1) make('path', { d: up ? `M${sx} ${ey}q2 8 8 13` : `M${sx} ${ey}q2 -8 8 -13`, class: 'flag' }, g);
-      if (b === 1.5 || b === 3) make('circle', { cx: x + 11, cy: y - (p % 2 ? 0 : 5), r: 1.7, class: 'head' }, g);
+      if (b < 0.5) make('path', { d: up ? `M${sx} ${ey + 7}q2 8 8 13` : `M${sx} ${ey - 7}q2 -8 8 -13`, class: 'flag' }, g);
+      if (b === 0.75 || b === 1.5 || b === 3) make('circle', { cx: x + 11, cy: y - (p % 2 ? 0 : 5), r: 1.7, class: 'head' }, g);
     }
     if (n.i !== undefined) make('rect', { x: x - slot / 2, y: top, width: slot, height: bottom - top, class: 'hit', 'data-i': n.i }, g);
-    if (ACC[n.m % 12]) make('text', { x: x - 17, y: y + 5, class: 'acc' }, g).textContent = ACC[n.m % 12];
+    if (ACC[n.m % 12]) make('text', { x: x - 17, y: y + 5, class: 'acc' }, g).textContent = n.diyez ? '♯' : ACC[n.m % 12];
     if (n.nefes) make('path', { d: `M${x + slot / 2 - 2} -49q4 6 -2 11`, class: 'nefes' }, g);
     if (n.label) make('text', { x, y: bottom - 5, class: 'lbl' }, g).textContent = n.label;
   });
