@@ -1,5 +1,5 @@
 // Uygulamanın küçük resimleri: düz renkli, elle yazılmış SVG. Renkler style.css'teki --r-* değişkenlerinden.
-import { f, l, firca, gk, EL_UC } from './resim.js';
+import { f, l, firca, gk, PARMAK_SIMGE } from './resim.js';
 const svg = (w, h, body, extra = '') => `<svg class="art" viewBox="0 0 ${w} ${h}" ${extra}>${body}</svg>`;
 const daire = (x, y, r, renk) => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--r-${renk})"/>`;
 
@@ -12,28 +12,36 @@ export const TILES = {
   // Bir nota
   av: svg(80, 80, f('M10 28C16 8 46 2 62 14C78 26 78 54 64 68C48 80 18 76 10 58C4 46 6 40 10 28Z', 'mercan') + f('M47 14C50 26 66 28 64 46C60 38 54 36 51 36V58A12 9 -18 1 1 45 51V14Z', 'murekkep')),
   // Perdelere basan parmaklar
-  parmak: svg(80, 80, f('M8 34C8 12 36 2 56 10C76 18 80 46 70 62C58 78 26 78 14 62C8 54 8 44 8 34Z', 'altin') + `<g transform="translate(-76 -252) scale(1.05)">${f('M72 286.500L149 277.100V294.100L72 303.500Z', 'gumus')}${f('M72 298L149 288.600V294.100L72 303.500Z', 'gumusK')}${[[88.2, 291], [102.1, 289.3], [116, 287.6], [131.9, 285.6]].map(([x, y]) => daire(x, y + 1, 7, 'gumusKK') + daire(x, y, 7, 'gumus')).join('')}${EL_UC}</g>`),
+  parmak: svg(80, 80, f('M8 34C8 12 36 2 56 10C76 18 80 46 70 62C58 78 26 78 14 62C8 54 8 44 8 34Z', 'altin') + PARMAK_SIMGE),
   // Notaların yazıldığı defter
   ezgi: svg(80, 80, f('M14 18C30 2 62 6 72 26C80 44 70 70 50 74C28 78 8 66 6 46C6 34 8 26 14 18Z', 'deniz') + `<g transform="rotate(-8 40 40)">${f('M22 15H57C60 15 61 16 61 19V63C61 66 60 67 57 67H22Z', 'kirmizi')}${f('M22 15H29V67H22Z', 'kirmiziK')}${f('M34 24H56V46H34Z', 'krem')}${l('M36 30H54M36 35H54M36 40H54', 'gumusKK', 1.1)}${f('M46 26C47 30 51 30 51 34C49 32 48 32 47.500 32V39A3.600 2.800 -18 1 1 45.500 36.700V26Z', 'murekkep')}${l('M19 23H25M19 32H25M19 41H25M19 50H25M19 59H25', 'gumus', 2.2)}</g>`),
 };
 
-/** Parmaklar: flüt çalanın gözünden, ağızlık solda. on: fingering.js'teki basılan perdeler. 390x210 */
+/** Parmaklar: gerçek flütün perde düzeni, çalanın gözünden, ağız tarafı solda. on: fingering.js'teki basılan perdeler. 390x168
+    Krem perdelere parmak basar, basılan altın olur. Gümüş kapaklar mekanizmayla kendiliğinden iner kalkar.
+    Üst kenar çalandan uzak yan (Sol♯ kolu orada), alt kenar çalana yakın yan (çubuklar, tril ve ayak kolları). */
 export function fluteChart(on) {
-  const ton = (id) => `fill="var(--r-${on.has(id) ? 'altin' : 'krem'})" stroke="var(--r-cizgi)" stroke-width="2"`;
-  const nokta = (id, x, y) => (on.has(id) ? `<circle cx="${x}" cy="${y}" r="4.500" fill="var(--r-murekkep)"/>` : '');
-  const cup = (id, x) => `<circle cx="${x}" cy="98" r="16.500" ${ton(id)}/>${nokta(id, x, 98)}`;
-  const trill = (id, x) => `<path d="M${x - 2} 72h4v18h-4z" fill="var(--r-gumusK)"/><rect x="${x - 8}" y="46" width="16" height="28" rx="8" ${ton(id)}/>${nokta(id, x, 60)}`;
-  const lever = (id, x, w, r = 0) => `<path d="M${x + w / 2 - 3} 118h6v18h-6z" fill="var(--r-gumusK)"/><rect x="${x}" y="131" width="${w}" height="28" rx="12" transform="rotate(${r} ${x + w / 2} 145)" ${ton(id)}/>${nokta(id, x + w / 2, 145)}`;
-  const word = (x, y, s, lit) => `<text x="${x}" y="${y}" fill="var(--${lit ? 'text' : 'dim'})" font-weight="${lit ? 700 : 500}">${s}</text>`;
-  return svg(390, 210, `
-    <path d="M-6 75H292v46H-6zM292 77H396v42H292z" fill="var(--r-gumus)"/><path d="M-6 109H292v12H-6zM292 108H396v11H292z" fill="var(--r-gumusK)"/>
-    <path d="M287 71h10v54h-10zM42 71h8v54h-8z" fill="var(--r-gumusK)"/><path d="M50 75H287M297 77H396" stroke="var(--r-gumusK)" stroke-width="2"/>
-    <path d="M-10 69Q14 62 34 73q6 23-4 44-18 11-40 5z" fill="var(--r-krem)" stroke="var(--r-gumusK)" stroke-width="2"/><ellipse cx="9" cy="90" rx="11" ry="7" fill="var(--r-murekkep)"/>
-    ${trill('D', 214)}${trill('D#', 249)}
-    ${lever('T', 66, 52, -3)}${lever('G#', 148, 36, 4)}${lever('Eb', 298, 28, -3)}${lever('C#', 329, 27)}${lever('C', 359, 27, 3)}
-    ${cup('L1', 73)}${cup('L2', 112)}${cup('L3', 149)}${cup('R1', 196)}${cup('R2', 233)}${cup('R3', 270)}
-    ${word(111, 30, 'Sol el')}${word(231, 30, 'Sağ el')}
-    ${word(92, 180, 'baş parmak', on.has('T'))}${word(92, 197, '(arkada)', on.has('T'))}${word(166, 180, 'serçe', on.has('G#'))}${word(342, 180, 'serçe', on.has('Eb') || on.has('C#'))}`);
+  const ton = (id) => `fill="var(--r-${on.has(id) ? 'altin' : id ? 'krem' : 'gumus'})" stroke="var(--r-cizgi)" stroke-width="1.800"`;
+  const nokta = (id, x, y, r = 3.6) => (on.has(id) ? `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--r-murekkep)"/>` : '');
+  // Kapak: çubuktan gelen kol, delik kapağı ve ortasındaki çukur
+  const kapak = (id, x, y = 98, r = 12.4) => `<path d="M${x - 3} ${y}h6L${x + 2} 124h-4z" fill="var(--r-gumusKK)"/><circle cx="${x}" cy="${y}" r="${r}" ${ton(id)}/><circle cx="${x}" cy="${y}" r="${r * 0.58}" stroke="var(--r-${on.has(id) ? 'altinK' : 'gumusK'})" stroke-width="1.500"/>${nokta(id, x, y)}`;
+  const parca = (id, d, x, y) => `<path d="${d}" ${ton(id)}/>${nokta(id, x, y, 3)}`;
+  const direk = (x) => `<path d="M${x - 2} 112h4v14h-4z" fill="var(--r-gumusKK)"/><circle cx="${x}" cy="124" r="3.400" fill="var(--r-gumusK)"/>`;
+  const yazi = (x, y, s, lit) => `<text x="${x}" y="${y}" fill="var(--${lit ? 'text' : 'dim'})" font-weight="${lit ? 700 : 500}">${s}</text>`;
+  return svg(390, 168, `<g transform="translate(0 -30)">
+    <path d="M-6 82H300v34H-6zM300 84H396v30H300z" fill="var(--r-gumus)"/><path d="M-6 107H300v9H-6zM300 106H396v8H300z" fill="var(--r-gumusK)"/><path d="M-6 85H300v3H-6zM300 87H396v3H300z" fill="var(--r-parlak)"/>
+    <path d="M296 79h8v40h-8z" fill="var(--r-gumusK)"/>
+    <path d="M8 122.500H294M310 122.500H388" stroke="var(--r-gumusKK)" stroke-width="3"/>
+    ${[36, 109, 212, 292, 312, 388].map(direk).join('')}
+    <path d="M164 74h7l2 14h-9z" fill="var(--r-gumusKK)"/>
+    ${kapak('', 11, 112, 7)}${kapak('', 27, 112, 7)}
+    ${parca('', 'M84 130C92 128 95 134 93 141C91 148 80 148 78 141C76 135 78 131 84 130Z')}${parca('T', 'M101 128C107 128 109 134 112 141C115 151 109 157 102 156C95 155 92 149 95 141Z', 103, 146)}
+    ${kapak('', 50, 98, 8.5)}${kapak('L1', 72, 98, 10)}${kapak('', 97)}${kapak('L2', 123)}${kapak('L3', 149, 93)}${kapak('', 175, 93)}${kapak('', 201)}${kapak('R1', 227)}${kapak('R2', 256)}${kapak('R3', 284)}
+    ${parca('G#', 'M163 78C159 72 160 58 168 56C178 54 190 58 189 65C188 71 176 70 172 78Z', 172, 63)}
+    ${parca('D', 'M239 126L238 111C237 103 246 103 245 111L244 126Z', 241.5, 110)}${parca('D#', 'M267.500 126L266.500 111C265.500 103 274.500 103 273.500 111L272.500 126Z', 270, 110)}
+    ${kapak('', 322, 93)}${kapak('', 349, 101)}${kapak('', 376, 101)}
+    ${parca('Eb', 'M318 126C326 125 331 130 331 137C331 146 326 151 319 151C311 151 307 145 307 138C307 131 311 127 318 126Z', 319, 139)}${parca('C#', 'M336 127H353C356 127 357 129 357 132V144C357 147 355 149 352 149H339C335 149 334 147 334 144V130Z', 345.5, 138)}${parca('C', 'M363 127H379C382 127 383 129 383 132V142C383 147 380 149 376 149H364C361 149 360 147 360 144V130Z', 371.5, 138)}
+    ${yazi(98, 174, 'baş parmak', on.has('T'))}${yazi(98, 190, '(arkada)', on.has('T'))}${yazi(175, 48, 'serçe', on.has('G#'))}${yazi(345, 168, 'serçe', on.has('Eb') || on.has('C#'))}</g>`);
 }
 
 const kusak = (r, renk) => l(`M${50 - r} 72A${r} ${r} 0 0 1 ${50 + r} 72`, renk, 8.4, 'style="stroke-linecap:butt"');
@@ -73,6 +81,24 @@ export const COVERS = {
     ${f('M-20 -2L-29 2L-19 5Z', 'murekkep')}${gk('M-22 1C-21 -9 -9 -13 2 -12C13 -11 18 -6 18 1C18 9 11 13 1 13C-11 13 -21 9 -22 1Z', 'altin')}
     ${f('M-15 -8.500C-12 -3 -12 5 -14.500 9.500L-8.500 12C-6 5 -6 -5 -9 -11ZM-3 -12C0 -5 0 6 -2.500 13L4 13C6.500 6 6.500 -5 3.500 -12Z', 'murekkep')}
     ${daire(18, 0, 8.5, 'murekkep')}${daire(20.5, -1.5, 2, 'krem')}${l('M20 -7C21 -13 25 -15 28 -14M23 -5C26 -10 30 -10 32 -8', 'murekkep', 1.8)}${l('M-4 13L-6 18M4 13L4 18M10 11L13 16', 'murekkep', 1.8)}</g>`),
+  // Nar ağacının altında: açılmış bir nar
+  bint: svg(100, 100, `<path d="M0 0H100V100H0Z" fill="var(--r-altin)"/>${firca([-2, 22, 18, 18, 38, 20, 58, 12, 80, 16], 'yunK', 4, 0.5)}${gk('M22 18C16 28 18 36 28 40C32 30 30 22 22 18Z', 'yun')}${gk('M74 15C84 18 90 28 86 38C76 34 72 24 74 15Z', 'yun')}${gk('M34 19C40 24 46 24 50 14C44 10 38 12 34 19Z', 'yun')}
+    ${gk('M54 26L50 17L57 20L60 13L64 20L71 17L67 27C82 31 88 44 86 58C84 76 72 88 56 88C38 88 24 76 22 58C21 40 34 28 54 26Z', 'kirmizi')}${f('M38 62C34 48 46 38 60 40C74 42 80 54 76 66C72 78 60 82 50 78C43 75 39 69 38 62Z', 'krem')}
+    ${[[46, 60], [51, 69], [60, 73], [68, 67], [71, 58], [65, 49], [56, 47], [48, 51], [61, 60]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="4.200" ry="5" transform="rotate(${i * 40} ${x} ${y})" fill="var(--r-${i % 3 ? 'kirmiziK' : 'mercan'})"/>`).join('')}${firca([29, 62, 30, 48, 38, 37, 47, 33], 'mercan', 3)}`),
+  // Elise'ye mühürlü mektup ve tüy kalem
+  elise: svg(100, 100, `<path d="M0 0H100V100H0Z" fill="var(--r-kirmiziK)"/><g transform="rotate(-9 50 56)">${gk('M14 38H80V82H14Z', 'gumus')}${f('M14 38H80V82H14Z', 'krem', 'opacity=".82"')}${l('M15 81L40 58M79 81L55 58', 'leke', 2)}${f('M14 38H80L50 65C48 67 46 67 44 65Z', 'leke')}${l('M14 38L44 65C46 67 48 67 50 65L80 38', 'altinK', 1.6)}</g>
+    ${gk('M42 58C46 54 54 55 56 60C60 65 56 72 50 72C43 73 38 65 42 58Z', 'kirmizi')}
+    ${gk('M94 6C78 8 64 22 60 42L57 56C66 52 74 46 80 38L74 38C80 34 86 28 88 22L83 23C88 18 92 12 94 6Z', 'mont')}${firca([92, 9, 78, 24, 66, 42, 52, 69], 'montC', 2.4)}`),
+  // Geceleyin keman
+  gece: svg(100, 100, `<path d="M0 0H100V100H0Z" fill="var(--r-montA)"/>${gk('M30 12C20 16 14 26 17 36C20 46 32 50 41 44C32 44 25 38 24 29C23 22 25 16 30 12Z', 'altin')}${[[52, 14, 2], [88, 52, 2], [14, 62, 1.6], [84, 78, 1.6], [26, 80, 2]].map(([x, y, r]) => daire(x, y, r, 'krem')).join('')}
+    <g transform="translate(52 56) rotate(38)">${f('M-2.500 -52H2.500V-16H-2.500Z', 'murekkep')}${gk('M-3 -54C-6 -58 -2 -63 2 -60C6 -58 4 -53 2.500 -51H-2.500Z', 'altinK')}${l('M-7 -56H7M-6 -51H6', 'murekkep', 2)}
+    ${gk('M0 -21C10 -22 17 -16 16 -8C15 -3 10 -2 11 3C12 7 19 9 19 18C19 29 10 33 0 33C-10 33 -19 29 -19 18C-19 9 -12 7 -11 3C-10 -2 -15 -3 -16 -8C-17 -16 -10 -22 0 -21Z', 'altinK')}
+    ${l('M-9 4C-6 7 -10 11 -7 14M9 4C6 7 10 11 7 14', 'murekkep', 2)}${f('M-3 -20H3L4 -2H-4ZM-3 18H3L5 30H-5Z', 'murekkep')}${l('M-7 10H7', 'krem', 2.4)}${l('M-1.500 -48V20M1.500 -48V20', 'krem', 0.7)}</g>
+    ${firca([12, 50, 40, 66, 66, 80, 90, 92], 'krem', 2.4, 0.6)}`),
+  // Tepelerin arasından kıvrılan nehir
+  tuna: svg(100, 100, `<path d="M0 0H100V100H0Z" fill="var(--r-krem)"/>${daire(66, 28, 13, 'kirmizi')}${gk('M-2 46C12 28 28 28 42 42C54 34 70 34 82 42C90 38 96 38 102 42V102H-2Z', 'yun')}${gk('M-2 60C14 50 30 56 40 64C30 80 18 92 -2 96Z', 'yunK')}${gk('M102 56C88 52 74 58 68 66C74 82 86 92 102 98Z', 'yunK')}
+    ${f('M47 42C56 46 66 48 62 55C57 62 36 62 32 72C28 84 34 94 30 104H92C90 92 84 84 70 78C58 73 62 68 70 62C80 54 66 45 52 41Z', 'cam')}${firca([54, 47, 60, 51, 54, 57, 42, 63], 'lila', 2.2)}${firca([40, 76, 46, 84, 60, 88, 72, 86], 'lila', 2.8)}${firca([44, 92, 56, 97, 74, 95], 'lila', 2.4)}
+    ${f('M18 46h7v-12l-3.500 -9l-3.500 9zM25 40h9v8h-9z', 'altin')}${f('M18 34L21.500 23L25 34ZM24 41L29.500 36L35 41Z', 'kirmiziK')}`),
   valse: svg(100, 100, `<path d="M0 0H100V100H0Z" fill="var(--r-lila)"/>${f('M0 62C16 40 30 60 48 42C66 24 84 34 100 18V0H0Z', 'krem')}${l('M14 10l-3 11M32 18l-3 11M52 8l-3 11M72 14l-3 9M14 34l-3 10M90 6l-3 9', 'murekkep', 1.6)}
     ${kusak(38, 'kirmizi')}${kusak(29.800, 'altin')}${kusak(21.600, 'deniz')}${kusak(13.400, 'murekkep')}<path d="M0 72H100V100H0Z" fill="var(--r-krem)"/>
     <path d="M14.300 72v28M28.600 72v28M42.900 72v28M57.200 72v28M71.500 72v28M85.800 72v28" stroke="var(--r-murekkep)" stroke-width="1"/>

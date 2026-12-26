@@ -1,8 +1,8 @@
 import { mic } from './mic.js';
-import { playNotes, stopNotes, isPlaying, loadFlute } from './player.js';
+import { playNotes, playKey, stopNotes, isPlaying, loadFlute } from './player.js';
 import { NoteListener } from './listener.js';
 import { Tracker, advice } from './tracker.js';
-import { noteName, fullName, midiToHz, oktavAdi, octave, FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
+import { noteName, notaAdi, fullName, midiToHz, oktavAdi, octave, FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
 import { drawStaff, SATIR, sayfaBasi, sinirlar } from './staff.js';
 import { pressed, fingers } from './fingering.js';
 import { fluteChart, TILES, COVERS } from './art.js';
@@ -18,7 +18,8 @@ const text = (id, s) => { if ($(id).textContent !== s) $(id).textContent = s; };
 const say = (id, s, cls = '') => { text(id, s); $(id).className = `say ${cls}`; };
 const num = (x, d = 0) => x.toFixed(d).replace('.', ',');
 const GOOD = 10; // ±sent: akortta sayılan bant
-const full = (m) => `${fullName(m)}, ${oktavAdi(m)}`;
+const ad = (m) => (view === 'ezgi' ? notaAdi(m, tune?.diyez) : noteName(m)); // parçanın kendi yazımıyla
+const full = (m) => `${ad(m)}${octave(m)}, ${oktavAdi(m)}`;
 
 /* ---------- kayıtlar ---------- */
 const KEY = 'ufle.v1';
@@ -334,11 +335,31 @@ function aSonraki() {
 }
 
 /* ---------- Parmaklar ---------- */
-let pReg = 5;
 function pEnter() {
   loadFlute();
-  pReg = Math.min(6, octave(store.finger));
+  klavye('pKeys', pTap);
   pShow(store.finger);
+  ortala('pKeys', store.finger);
+}
+/** Do4'ten Do7'ye tek klavye, parmakla sağa sola kayar; ilk çağrıda kurulur */
+function klavye(id, tap) {
+  const tuslar = $(id).firstChild;
+  if (tuslar.children.length) return;
+  let beyaz = 0;
+  for (let m = FLUTE_LOW; m <= FLUTE_HIGH; m++) {
+    const b = document.createElement('button'), siyah = [1, 3, 6, 8, 10].includes(m % 12);
+    b.className = siyah ? 'bk' : 'wk';
+    if (siyah) b.style.left = `calc(var(--tus) * ${beyaz})`; else beyaz++;
+    b.textContent = m % 12 ? noteName(m) : fullName(m);
+    b.setAttribute('aria-label', full(m));
+    b.dataset.m = m;
+    b.onclick = () => tap(m);
+    tuslar.append(b);
+  }
+}
+/** Notanın tuşunu ortaya getirir. Bölüm bu sırada açılıyor olabilir, görünmesini bekler */
+function ortala(id, m) {
+  requestAnimationFrame(() => { const b = $(id).querySelector(`[data-m="${m}"]`); $(id).scrollLeft = b.offsetLeft + b.offsetWidth / 2 - $(id).clientWidth / 2; });
 }
 function pShow(m) {
   store.finger = m; save();
@@ -346,12 +367,10 @@ function pShow(m) {
   $('pName').innerHTML = `${noteName(m)}<small>${octave(m)}</small>`;
   drawStaff($('pStaff'), [{ m, plain: true }], 1);
   $('pFlute').innerHTML = fluteChart(pressed(m));
-  text('pLeft', left.join(', ') || 'boş');
-  text('pRight', right.join(', ') || 'boş');
-  pills('pRegs', REGS, pReg, (r) => { const to = m + (r - pReg) * 12; pReg = r; pTap(to); });
-  pianoKeys('pKeys', pReg, pTap, m);
+  $('pFlute').setAttribute('aria-label', `Sol el: ${left.join(', ') || 'boş'}. Sağ el: ${right.join(', ') || 'boş'}`);
+  for (const b of $('pKeys').firstChild.children) b.setAttribute('aria-pressed', +b.dataset.m === m);
 }
-function pTap(m) { pShow(m); playNotes([{ m, ms: 900 }], store.a4, () => {}, () => {}, 0.01); }
+function pTap(m) { playKey(m, store.a4, 900); pShow(m); }
 
 /* ---------- Defterim: ezgiler ---------- */
 let tune = null, step = 0, gecilen = 0, tuneT = 0, teaching = false;
@@ -386,7 +405,7 @@ function eEnter() {
 const BEAT = 500; // dokunarak girilen dörtlük (ms)
 const DURS = [[0.5, 'Sekizlik'], [1, 'Dörtlük'], [1.5, 'Noktalı dörtlük'], [2, 'İkilik'], [3, 'Noktalı ikilik']];
 const beatsOf = (ms) => DURS.find(([b]) => b * BEAT === ms)?.[0]; // çalarak ölçülen sürelerin nota değeri yoktur
-let hearing = false, sel = -1, tapping = true, dur = 1, reg = 5;
+let hearing = false, sel = -1, tapping = true, dur = 1;
 const editing = () => view === 'ezgi' && tune && teaching && tapping;
 
 function eTeach() {
@@ -412,22 +431,8 @@ function eSetMode(tap) {
   eSilence();
   pills('eMode', [[true, 'Dokunarak'], [false, 'Çalarak']], tap, eSetMode);
   $('eTap').hidden = $('eHear').hidden = !tap;
-  if (tap) { mic.stop(); $('ear').style.setProperty('--on', 0); ePads(); } else listen();
+  if (tap) { mic.stop(); $('ear').style.setProperty('--on', 0); ePads(); ortala('eKeys', song()[sel] ?? 76); } else listen();
   eShow();
-}
-const REGS = [4, 5, 6].map((o) => [o, `${o - 3}. oktav`]);
-/** Do'dan Do'ya bir oktav piyano tuşu */
-function pianoKeys(id, oct, tap, sel) {
-  $(id).replaceChildren(...Array.from({ length: 13 }, (_, k) => {
-    const b = document.createElement('button'), m = (oct + 1) * 12 + k, black = [1, 3, 6, 8, 10].includes(k);
-    b.className = black ? 'bk' : 'wk';
-    if (black) b.style.left = `${({ 1: 1, 3: 2, 6: 4, 8: 5, 10: 6 })[k] * 12.5}%`;
-    b.textContent = noteName(m);
-    b.setAttribute('aria-label', full(m));
-    if (sel !== undefined) b.setAttribute('aria-pressed', m === sel);
-    b.onclick = () => tap(m);
-    return b;
-  }));
 }
 const durIcon = (b) => `<svg viewBox="0 0 26 34"><ellipse cx="10" cy="26" rx="5.500" ry="4" transform="rotate(-20 10 26)" ${b < 2 ? 'class="f"' : ''}/><path d="M15 24V5${b < 1 ? 'q2 7 7 10' : ''}"/>${b === 1.5 || b === 3 ? '<circle cx="21" cy="26" r="1.600" class="f"/>' : ''}</svg>`;
 function ePads() {
@@ -436,8 +441,7 @@ function ePads() {
     if (sel >= 0) { lens()[sel] = b * BEAT; save(); eShow(); }
     ePads();
   });
-  pills('eRegs', REGS, reg, (r) => { reg = r; ePads(); });
-  pianoKeys('eKeys', reg, (m) => { eSilence(); eInsert(m, dur * BEAT); playNotes([{ m, ms: Math.min(700, dur * BEAT) }], store.a4, () => {}, () => {}, 0.01); });
+  klavye('eKeys', (m) => { if (isPlaying()) eSilence(); playKey(m, store.a4, Math.min(700, dur * BEAT)); eInsert(m, dur * BEAT); });
 }
 function eInsert(m, ms) {
   song().splice(sel + 1, 0, m);
@@ -466,7 +470,7 @@ function ePractice() {
   eGo(0);
   if (was) listen();
 }
-function eGo(n) { olcerYaz(); eKonum(n); listener.reset(); eShow(); say('eSay', `${noteName(song()[n])} ile başla`); }
+function eGo(n) { olcerYaz(); eKonum(n); listener.reset(); eShow(); say('eSay', `${ad(song()[n])} ile başla`); }
 
 function eKonum(n) { gecilen = n ? gecilen + Math.max(0, n - step) : 0; step = n; } // atlanan notalar çalınmış sayılmaz
 /** Dizekte dokunulan notaya gider; örnek çalıyorsa oradan çalmayı sürdürür */
@@ -510,7 +514,7 @@ function eCiz() {
   const anahtar = JSON.stringify([tune.id, gor, s, l]);
   if (anahtar === cizili) return;
   cizili = anahtar;
-  const notalar = s.map((m, i) => { const beats = vurusu(i, l); return { m, beats, plain: !beats, nefes: es(i) > 0, label: noteName(m), i }; });
+  const notalar = s.map((m, i) => { const beats = vurusu(i, l); return { m, beats, plain: !beats, diyez: tune.diyez?.includes(m % 12), nefes: es(i) > 0, label: ad(m), i }; });
   const [hi, lo] = sinirlar(notalar);
   $('eDefter').replaceChildren(...Array.from({ length: n }, (_, k) => {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -555,9 +559,11 @@ function eFrame(r, _, t) {
   if (teaching) { if (r.played && r.note >= FLUTE_LOW && r.note <= FLUTE_HIGH) eHeard(r.note, t); return; }
   if (step >= s.length) return;
   const want = s[step], repeat = step > 0 && s[step - 1] === want;
+  // Hızlı tekrarda dil vuruşu duyulmayabilir: sonraki nota geldiyse tekrar da çalınmıştır
+  if (repeat && r.played && r.note !== want && r.note === s[step + 1]) { eSonraki(t); return eSonraki(t); }
   if (r.note !== want) {
     // Önceki notanın uzaması yanlış sayılmaz
-    if (r.held > 150 && !(step > 0 && r.note === s[step - 1])) { olcer.zorlandi(); say('eSay', (r.note - want) % 12 === 0 ? octaveHint(r.note, want) : `Bu ${noteName(r.note)}, sıradaki ${noteName(want)}`, 'off'); }
+    if (r.held > 150 && !(step > 0 && r.note === s[step - 1])) { olcer.zorlandi(); say('eSay', (r.note - want) % 12 === 0 ? octaveHint(r.note, want) : `Bu ${ad(r.note)}, sıradaki ${ad(want)}`, 'off'); }
     return;
   }
   // Tekrar eden nota: yeniden dil vur ya da biraz daha tut

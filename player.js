@@ -1,6 +1,6 @@
 // Ezgiyi WAV'a çevirip <audio> ile, yani telefonun müzik kanalından çalar.
 // Web Audio, iPhone'da mikrofon kullanıldıktan sonra kısık kalabiliyor.
-import { midiToHz } from './pitch.js';
+import { midiToHz, FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
 
 const RATE = 44100, LEAD_S = 0.35; // baştaki sessizlik: kanal değişirken ilk nota kaybolmasın
 let now = null;
@@ -104,8 +104,59 @@ export function playNotes(notes, a4, onStep, onEnd, lead) {
   el.play().catch(done);
 }
 
+/* Klavye tuşları. Peş peşe basınca gecikmesin: notanın sesi bir kez hesaplanır, basılanın komşuları önden yüklenir
+   ve ses kanalı iki tuş arasında kapanıp açılmaz. Telefon çok sayıda <audio> taşıyamaz, en çok KOMSU * 2 + 1 tane açık durur. */
+const KOMSU = 4;
+const sesler = new Map(), acik = new Map(); // nota -> dosya adresi, nota -> <audio>
+let calan = null, imza = '', isit = 0;
+function tusSesi(m, a4, ms) {
+  if (!sesler.has(m)) sesler.set(m, URL.createObjectURL(wav(render([{ m, ms }], a4, 0.01).pcm)));
+  if (!acik.has(m)) {
+    const el = new Audio(sesler.get(m));
+    el.preload = 'auto';
+    el.load();
+    acik.set(m, el);
+  }
+  return acik.get(m);
+}
+function kapat(el) { el.pause(); el.removeAttribute('src'); }
+
+/** Tuşun notasını hemen çalar; önceki tuşun sesi kesilir */
+export function playKey(m, a4, ms) {
+  if (now) stopNotes();
+  const yeni = `${a4} ${ms} ${bank.size === NOTES.length}`; // akort, süre ya da kayıtlar değiştiyse eskiler geçersiz
+  if (yeni !== imza) {
+    tuslariBirak();
+    for (const url of sesler.values()) URL.revokeObjectURL(url);
+    sesler.clear();
+    imza = yeni;
+  }
+  if (!calan) session('playback'); // sessiz anahtarı açıkken de duyulsun
+  else calan.pause();
+  calan = tusSesi(m, a4, ms);
+  calan.currentTime = 0;
+  calan.play().catch(() => {});
+  clearTimeout(isit);
+  isit = setTimeout(() => komsular(m, a4, ms, 1), 30);
+}
+/** Yakındaki notaları sırayla hazırlar; her adım kısa sürer ki dokunuşu bekletmesin */
+function komsular(m, a4, ms, k) {
+  if (k > KOMSU) return;
+  for (const [n, el] of acik) if (Math.abs(n - m) > KOMSU && el !== calan) { kapat(el); acik.delete(n); }
+  for (const n of [m + k, m - k]) if (n >= FLUTE_LOW && n <= FLUTE_HIGH) tusSesi(n, a4, ms);
+  isit = setTimeout(() => komsular(m, a4, ms, k + 1), 10);
+}
+function tuslariBirak() {
+  clearTimeout(isit);
+  for (const el of acik.values()) kapat(el);
+  acik.clear();
+  if (calan) session('auto');
+  calan = null;
+}
+
 export const isPlaying = () => !!now;
 export function stopNotes() {
+  tuslariBirak();
   if (!now) return;
   const { el, url, id } = now;
   now = null;
