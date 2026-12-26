@@ -166,6 +166,15 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 @media (prefers-reduced-motion: no-preference) { .nt.good { animation: pop .3s; } @keyframes pop { 40% { opacity: .3; } } }
 .ver { color: var(--dim); font-size: 14px; padding-top: 8px; }
 
+/* Akan dizek: çizgi ortada durur, notalar sola akar, anahtarın önünde silinir */
+#eAkis { position: relative; flex: none; margin: 0 -20px; touch-action: none; cursor: grab; }
+#eAkis svg { position: absolute; top: 0; left: 0; height: 100%; max-height: none; }
+#eAkis .zemin { width: 100%; }
+#eAkis .serit { left: 50%; will-change: transform; }
+#eAkis > div { position: absolute; inset: 0; overflow: hidden; --sil: linear-gradient(90deg, transparent 44px, #000 76px calc(100% - 36px), transparent); -webkit-mask: var(--sil); mask: var(--sil); }
+#eAkis .now .open { fill: var(--bg); }
+#eAkis b { position: absolute; left: 50%; top: 0; bottom: 30px; width: 3px; margin-left: -1.500px; border-radius: 2px; background: var(--r-mercan); }
+
 /* Nota defteri: iki satır görünür, gerisi kaydırarak. --en, --boy, --ara: dizek biriminde satır eni, boyu, arası */
 #eDefter { flex: none; align-self: center; width: min(100%, 30vh * var(--en) / var(--boy)); aspect-ratio: var(--en) / calc(var(--boy) * var(--gor) + var(--ara) * (var(--gor) - 1));
   overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; }

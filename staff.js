@@ -25,29 +25,46 @@ export function sinirlar(notes) {
 /** notes: [{ m, beats?, plain? (sapsız), cls?, nefes? (ardında nefes işareti), label?, i? (dokunulabilir) }]; slots: genişliğin kaç notaya bölüneceği */
 export function drawStaff(svg, notes, slots = SATIR, [hi, lo] = sinirlar(notes)) {
   const left = 40, slot = slots === 1 ? 70 : 34, w = left + slot * slots + 6;
-  const ps = notes.map((n) => pos(n.m));
   const labels = notes.some((n) => n.label !== undefined);
   const top = (-hi * GAP) / 2, bottom = (-lo * GAP) / 2 + (labels ? 20 : 0);
   svg.setAttribute('viewBox', `0 ${top} ${w} ${bottom - top}`);
   svg.replaceChildren();
   for (let i = -2; i <= 2; i++) make('line', { x1: 0, x2: w, y1: i * GAP, y2: i * GAP, class: 'ln' }, svg);
   make('path', { d: CLEF, class: 'clef', transform: `translate(4 ${GAP * 2}) scale(.04 -.04)` }, svg);
-  notes.forEach((n, i) => {
-    const p = ps[i], x = left + slot * (i + 0.5), y = (-p * GAP) / 2;
-    const g = make('g', { class: `nt ${n.cls ?? ''}` }, svg);
-    for (let l = 6; l <= p; l += 2) make('line', { x1: x - 11, x2: x + 11, y1: -l * 5, y2: -l * 5, class: 'ln' }, g);
-    for (let l = -6; l >= p; l -= 2) make('line', { x1: x - 11, x2: x + 11, y1: -l * 5, y2: -l * 5, class: 'ln' }, g);
-    const b = n.beats ?? 1, up = p < 0;
-    make('ellipse', { cx: x, cy: y, rx: b >= 2 ? 5.6 : 6.2, ry: b >= 2 ? 3.8 : 4.4, transform: `rotate(-20 ${x} ${y})`, class: b >= 2 ? 'open' : 'head' }, g);
-    if (b < 4 && !n.plain) {
-      const sx = up ? x + 5.6 : x - 5.6, ey = y + (up ? -32 : 32);
-      make('line', { x1: sx, x2: sx, y1: y + (up ? -1.5 : 1.5), y2: ey, class: 'stem' }, g);
-      if (b < 1) make('path', { d: up ? `M${sx} ${ey}q2 8 8 13` : `M${sx} ${ey}q2 -8 8 -13`, class: 'flag' }, g);
-      if (b === 1.5 || b === 3) make('circle', { cx: x + 11, cy: y - (p % 2 ? 0 : 5), r: 1.7, class: 'head' }, g);
-    }
-    if (n.i !== undefined) make('rect', { x: x - slot / 2, y: top, width: slot, height: bottom - top, class: 'hit', 'data-i': n.i }, g);
-    if (ACC[n.m % 12]) make('text', { x: x - 17, y: y + 5, class: 'acc' }, g).textContent = ACC[n.m % 12];
-    if (n.nefes) make('path', { d: `M${x + slot / 2 - 2} -49q4 6 -2 11`, class: 'nefes' }, g);
-    if (n.label) make('text', { x, y: bottom - 5, class: 'lbl' }, g).textContent = n.label;
-  });
+  notes.forEach((n, i) => nota(svg, n, left + slot * (i + 0.5), slot / 2, slot / 2, top, bottom));
+}
+
+/** Akan dizek (akis.js). zemin: yerinde duran çizgiler ve anahtar; serit: yan yana bütün notalar. Uzun nota daha çok yer tutar */
+export function drawFlow(zemin, serit, notes) {
+  const [hi, lo] = sinirlar(notes), top = -hi * 5, bottom = -lo * 5 + 20, boy = bottom - top, bas = 30; // bas: ilk notanın solu
+  const ara = notes.map((n) => 24 + 13 * Math.min(4, n.beats ?? 1) + (n.nefes ? 8 : 0));
+  const xs = ara.map(((x) => (a) => (x += a) - a)(bas));
+  const en = (xs.at(-1) ?? 0) + 60;
+  zemin.setAttribute('viewBox', `0 ${top} 2000 ${boy}`);
+  serit.setAttribute('viewBox', `0 ${top} ${en} ${boy}`);
+  zemin.replaceChildren(); serit.replaceChildren();
+  for (let i = -2; i <= 2; i++) make('line', { x1: 0, x2: 2000, y1: i * GAP, y2: i * GAP, class: 'ln' }, zemin);
+  make('path', { d: CLEF, class: 'clef', transform: `translate(14 ${GAP * 2}) scale(.04 -.04)` }, zemin);
+  notes.forEach((n, i) => nota(serit, n, xs[i], (ara[i - 1] ?? 40) / 2, ara[i] / 2, top, bottom));
+  return { xs, en, boy };
+}
+
+/** Tek nota. on, ard: solunda ve sağında ona ayrılan yer */
+function nota(svg, n, x, on, ard, top, bottom) {
+  const p = pos(n.m), y = (-p * GAP) / 2;
+  const g = make('g', { class: `nt ${n.cls ?? ''}` }, svg);
+  for (let l = 6; l <= p; l += 2) make('line', { x1: x - 11, x2: x + 11, y1: -l * 5, y2: -l * 5, class: 'ln' }, g);
+  for (let l = -6; l >= p; l -= 2) make('line', { x1: x - 11, x2: x + 11, y1: -l * 5, y2: -l * 5, class: 'ln' }, g);
+  const b = n.beats ?? 1, up = p < 0;
+  make('ellipse', { cx: x, cy: y, rx: b >= 2 ? 5.6 : 6.2, ry: b >= 2 ? 3.8 : 4.4, transform: `rotate(-20 ${x} ${y})`, class: b >= 2 ? 'open' : 'head' }, g);
+  if (b < 4 && !n.plain) {
+    const sx = up ? x + 5.6 : x - 5.6, ey = y + (up ? -32 : 32);
+    make('line', { x1: sx, x2: sx, y1: y + (up ? -1.5 : 1.5), y2: ey, class: 'stem' }, g);
+    if (b < 1) make('path', { d: up ? `M${sx} ${ey}q2 8 8 13` : `M${sx} ${ey}q2 -8 8 -13`, class: 'flag' }, g);
+    if (b === 1.5 || b === 3) make('circle', { cx: x + 11, cy: y - (p % 2 ? 0 : 5), r: 1.7, class: 'head' }, g);
+  }
+  if (n.i !== undefined) make('rect', { x: x - on, y: top, width: on + ard, height: bottom - top, class: 'hit', 'data-i': n.i }, g);
+  if (ACC[n.m % 12]) make('text', { x: x - 17, y: y + 5, class: 'acc' }, g).textContent = ACC[n.m % 12];
+  if (n.nefes) make('path', { d: `M${x + ard - 2} -49q4 6 -2 11`, class: 'nefes' }, g);
+  if (n.label) make('text', { x, y: bottom - 5, class: 'lbl' }, g).textContent = n.label;
 }

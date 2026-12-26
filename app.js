@@ -4,6 +4,7 @@ import { NoteListener } from './listener.js';
 import { Tracker, advice } from './tracker.js';
 import { noteName, fullName, midiToHz, oktavAdi, octave, FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
 import { drawStaff, SATIR, sayfaBasi, sinirlar } from './staff.js';
+import { Akis } from './akis.js';
 import { pressed, fingers } from './fingering.js';
 import { fluteChart, TILES, COVERS } from './art.js';
 import { afis, KAPAK_DOKU } from './resim.js';
@@ -479,11 +480,8 @@ function eDokun(i) {
   eKonum(i);
   ePlay();
 }
-/** Satırın başına, zaten oradaysa bir önceki satıra */
-function eSatirBasi() {
-  const at = Math.min(step, song().length - 1), bas = Math.floor(at / SATIR) * SATIR;
-  eGo(at === bas && step === at ? Math.max(0, bas - SATIR) : bas);
-}
+const GERI = 4;
+const eGeri = () => eGo(Math.max(0, Math.min(step, song().length) - GERI));
 
 // Bana çal: mikrofon kapanır (yoksa iPhone sesi kısar), bitince dinleme yeniden başlar
 function ePlay() {
@@ -495,7 +493,8 @@ function ePlay() {
   $('ear').style.setProperty('--on', 0);
   text('ePlay', 'Durdur');
   say('eSay', 'Önce bir dinle');
-  playNotes(s.slice(from).map((m, i) => ({ m, ms: l[from + i] ?? 450, es: es(from + i) * (tune.vurus ?? 0) })), store.a4, (i) => eShow(from + i, !i || (from + i) % SATIR === 0), () => eHush(() => eGo(from), true));
+  eShow(from);
+  playNotes(s.slice(from).map((m, i) => ({ m, ms: l[from + i] ?? 450, es: es(from + i) * (tune.vurus ?? 0) })), store.a4, (i) => { eShow(from + i, 0); akis.git(from + i + 1, l[from + i] + es(from + i) * (tune.vurus ?? 0) || 450, true); }, () => eHush(() => eGo(from), true));
 }
 function eSilence() { hearing = false; stopNotes(); text('ePlay', 'Bana çal'); text('eHear', 'Dinle'); }
 function eHush(then, ended = false) {
@@ -505,7 +504,18 @@ function eHush(then, ended = false) {
   if (was) listen();
 }
 
-/* Nota defteri: bütün satırlar alt alta durur, ikisi görünür (tuşlar varken biri). Parmakla kaydırmak çalınan yeri değiştirmez. */
+/* Çalarken: notalar ortadaki çizgiye akar (akis.js). ms: sıradaki notanın çizgiye varma süresi, 0 ise yerinde kalır */
+const akis = new Akis($('eAkis'), (i) => eDokun(i));
+let akan = ''; // dizekte şu an akan
+const eNotalar = () => { const l = lens(); return song().map((m, i) => { const beats = vurusu(i, l); return { m, beats, plain: !beats, nefes: es(i) > 0, label: noteName(m), i }; }); };
+function eAkit(at, ms) {
+  const anahtar = JSON.stringify([tune.id, song(), lens()]);
+  if (anahtar !== akan) { akan = anahtar; akis.ciz(eNotalar()); }
+  akis.boya(at);
+  if (ms) akis.git(at, ms);
+}
+
+/* Nota yazarken: bütün satırlar alt alta durur, ikisi görünür (tuşlar varken biri). Parmakla kaydırmak seçili notayı değiştirmez. */
 const ARA = 9; // satır arası, dizek biriminde
 let cizili = ''; // defterde şu an çizili olan
 function eCiz() {
@@ -513,7 +523,7 @@ function eCiz() {
   const anahtar = JSON.stringify([tune.id, gor, s, l]);
   if (anahtar === cizili) return;
   cizili = anahtar;
-  const notalar = s.map((m, i) => { const beats = vurusu(i, l); return { m, beats, plain: !beats, nefes: es(i) > 0, label: noteName(m), i }; });
+  const notalar = eNotalar();
   const [hi, lo] = sinirlar(notalar);
   $('eDefter').replaceChildren(...Array.from({ length: n }, (_, k) => {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -532,14 +542,15 @@ function eGetir(satir) {
   d.scrollTop = y(editing() ? satir : sayfaBasi(satir));
 }
 
-/** getir: çalınan satır ekranda değilse oraya dön */
-function eShow(at = teaching ? sel : step, getir = true) {
+function eShow(at = teaching ? sel : step, ms = 250) {
   const s = song(), end = !teaching && at >= s.length;
-  eCiz();
-  $('eDefter').querySelectorAll('.nt').forEach((g, i) => g.setAttribute('class', `nt ${end || i === at ? 'now' : !teaching && i < at ? 'done' : ''}`));
-  if (getir) eGetir(Math.floor(Math.max(0, Math.min(at, s.length - 1)) / SATIR));
+  $('eDefter').hidden = !teaching;
+  $('eAkis').hidden = teaching;
   $('ePrev').hidden = $('eNext').hidden = !teaching;
   if (teaching) {
+    eCiz();
+    $('eDefter').querySelectorAll('.nt').forEach((g, i) => g.setAttribute('class', `nt ${i === at ? 'now' : ''}`));
+    eGetir(Math.floor(Math.max(0, Math.min(at, s.length - 1)) / SATIR));
     $('ePrev').disabled = sel < 0;
     $('eNext').disabled = sel >= s.length - 1;
     $('eUndo').disabled = sel < 0;
@@ -548,8 +559,9 @@ function eShow(at = teaching ? sel : step, getir = true) {
     $('eDefter').setAttribute('aria-label', sel < 0 ? 'Seçili nota yok' : `Seçili nota ${full(s[sel])}`);
     return;
   }
+  eAkit(at, ms);
   $('eTakil').disabled = end;
-  $('eDefter').setAttribute('aria-label', end ? `${s.length} nota` : `Sıradaki nota ${full(s[at])}`);
+  $('eAkis').setAttribute('aria-label', end ? `${s.length} nota` : `Sıradaki nota ${full(s[at])}`);
   $('eBar').style.width = `${s.length ? (at / s.length) * 100 : 0}%`;
 }
 function eFrame(r, _, t) {
@@ -571,9 +583,10 @@ function eFrame(r, _, t) {
 function eSonraki(t) {
   const s = song();
   tuneT = t;
+  const ms = lens()[step] ?? 450;
   step++;
   takilKapat();
-  eShow();
+  eShow(step, ms + es(step - 1) * (tune.vurus ?? 0)); // sıradaki nota, çalınanın süresi kadar sonra çizgide
   if (step < s.length) return say('eSay', '');
   olcerYaz();
   if (gecilen * 2 <= s.length) store.tunes[tune.id] = (store.tunes[tune.id] ?? 0) + 1;
@@ -931,13 +944,13 @@ $('next').onclick = () => setTarget(store.target + 1);
 $('aAgain').onclick = aEnter;
 $('eReset').onclick = () => eHush(() => eGo(0));
 $('ePlay').onclick = () => (isPlaying() ? eHush(() => eGo(step)) : ePlay());
-$('eLine').onclick = () => eHush(eSatirBasi);
+$('eGeri').onclick = () => eHush(eGeri);
 $('eEdit').onclick = () => { eSilence(); eTeach(); };
 $('eDone').onclick = ePractice;
 $('eUndo').onclick = () => { eSilence(); song().splice(sel, 1); lens().splice(sel, 1); sel = sel === 0 && song().length ? 0 : sel - 1; lastT = null; save(); eShow(); };
 $('ePrev').onclick = () => eMove(-1);
 $('eNext').onclick = () => eMove(1);
-$('eDefter').onclick = (e) => { const i = e.target.dataset?.i; if (i === undefined) return; if (!teaching) return eDokun(+i); eSilence(); sel = +i; lastT = null; const b = beatsOf(lens()[sel]); if (b) { dur = b; if (tapping) ePads(); } eShow(); };
+$('eDefter').onclick = (e) => { const i = e.target.dataset?.i; if (i === undefined) return; eSilence(); sel = +i; lastT = null; const b = beatsOf(lens()[sel]); if (b) { dur = b; if (tapping) ePads(); } eShow(); };
 $('eHear').onclick = () => {
   if (hearing) { eSilence(); return eShow(); }
   hearing = true;
