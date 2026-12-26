@@ -1,6 +1,6 @@
 // Önce ağ (güncelleme hemen gelsin), ağ yoksa ya da yavaşsa önbellek.
 const CACHE = 'ufle';
-const FILES = ['./', 'style.css', 'app.js', 'mic.js', 'player.js', 'pitch.js', 'listener.js', 'tracker.js', 'staff.js', 'akis.js', 'art.js', 'resim.js', 'takip.js', 'yedek.js', 'gecis.js', 'calisma.js', 'fingering.js', 'tunes.js', ...[60, 64, 69, 72, 76, 81, 84, 88, 93, 96].map((m) => `flute/${m}.mp3`), 'manifest.webmanifest',
+const FILES = ['./', 'style.css', 'app.js', 'mic.js', 'player.js', 'pitch.js', 'listener.js', 'tracker.js', 'staff.js', 'akis.js', 'art.js', 'resim.js', 'takip.js', 'yedek.js', 'parca.js', 'gecis.js', 'calisma.js', 'fingering.js', 'tunes.js', ...[60, 64, 69, 72, 76, 81, 84, 88, 93, 96].map((m) => `flute/${m}.mp3`), 'manifest.webmanifest',
   'icon-180.png', 'icon-512.png', 'img/kagit.png', 'img/gren.png', 'img/gren-isik.png', 'fonts/besley-latin-wght-normal.woff2', 'fonts/besley-latin-ext-wght-normal.woff2',
   'fonts/bricolage-grotesque-latin-wght-normal.woff2', 'fonts/bricolage-grotesque-latin-ext-wght-normal.woff2'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));

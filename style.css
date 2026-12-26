@@ -96,7 +96,7 @@ h2 { font-size: 20px; font-weight: 600; }
 .ln { stroke: var(--line); stroke-width: 1; }
 .clef { fill: var(--dim); stroke: none; }
 .nt { color: var(--text); }
-.nt .head { fill: currentColor; stroke: none; } .nt .open { stroke-width: 2.2; } .nt .stem { stroke-width: 1.4; } .nt .flag { stroke-width: 1.8; } .nt .nefes { stroke: var(--dim); stroke-width: 2; }
+.nt .head { fill: currentColor; stroke: none; } .nt .open { stroke-width: 2.2; } .nt .stem { stroke-width: 1.4; } .nt .flag { stroke-width: 1.8; } .nt .nefes { stroke: var(--dim); stroke-width: 2; } .nt .bag { fill: none; stroke: currentColor; stroke-width: 1.8; }
 .nt.done { color: var(--line); } .nt.now, .nt.good { color: var(--now); }
 .staff text { fill: currentColor; stroke: none; font: 600 11px Bric, sans-serif; text-anchor: middle; }
 .staff .acc { font-size: 15px; font-family: system-ui, sans-serif; }
@@ -130,6 +130,7 @@ canvas { flex: 1 1 140px; min-height: 110px; width: calc(100% + 40px); margin: 0
 #tunes .plak:last-child:nth-child(odd) { grid-column: 1 / -1; } /* tek kalan ortada */
 .plak span { display: block; margin: 0 -20px; white-space: nowrap; }
 #tunes small { display: block; font: 400 15px/1.35 Bric, sans-serif; letter-spacing: 0; color: var(--dim); }
+#tunesAlt .say { min-height: 0; }
 #tune { flex: 1; display: flex; flex-direction: column; }
 h3 { font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; text-align: center; margin-top: 2vh; }
 .bar { height: 6px; border-radius: 3px; background: var(--well); overflow: hidden; margin: 8px 0 20px; }

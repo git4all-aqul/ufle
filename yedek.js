@@ -3,6 +3,7 @@ import { HEDEFLER } from './takip.js';
 import { HAFTA } from './calisma.js';
 import { FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
 import { LEVELS } from './tunes.js';
+import { parcaMi } from './parca.js';
 
 export const yedekle = (kayit, tarih = new Date()) => JSON.stringify({ uygulama: 'ufle', bicim: 1, tarih: tarih.toISOString(), kayit });
 
@@ -21,6 +22,7 @@ const ALAN = {
   takes: dizi((t) => nesne(t) && ses(t.note) && sayi(t.ms) && sayi(t.d)),
   days: hepsi((x) => sayi(x)), hunt: hepsi((x) => tam(x, 0, 10)), tunes: hepsi((x) => tam(x, 0)),
   gecisler: (x) => hepsi((g) => nesne(g) && tam(g.n, 1) && sayi(g.z, 0, 1))(x) && Object.keys(x).every((k) => /^\d+-\d+$/.test(k) && k.split('-').every((m) => nota(+m))),
+  parcalar: dizi(parcaMi),
   songs: hepsi(dizi(ses)), lens: hepsi(dizi((x) => x === null || sayi(x))),
   pratik: (p) => nesne(p) && tam(p.hafta, 0) && tam(p.gun, 0, HAFTA.length - 1) && (p.tarih === null || typeof p.tarih === 'string')
     && dizi((a) => tam(a, 0, 2))(p.adim) && p.adim.length === 3 && sayi(p.ilk) && sayi(p.son) && nesne(p.bitti)

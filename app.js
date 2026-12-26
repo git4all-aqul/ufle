@@ -11,6 +11,7 @@ import { afis, KAPAK_DOKU } from './resim.js';
 import { HEDEFLER, gunAnahtari as dayKey, hafta, seri, ay, sure } from './takip.js';
 import { EZGILER, HAFTA, NEFES, TEKRAR, EZGI_TEKRAR, OLCU, TAMAM, nefesHedefi, bosKayit, gecisDizisi, bittiMi, siradaki, bugune, isaretle, Izleyici } from './calisma.js';
 import { yedekle, yedekOku } from './yedek.js';
+import { parcaOku, parcaEkle } from './parca.js';
 import { GecisOlcer, gecisEkle, zorGecis, zorMu } from './gecis.js';
 import { TUNES, LEVELS, pickNotes } from './tunes.js';
 
@@ -24,7 +25,7 @@ const full = (m) => `${ad(m)}${octave(m)}, ${oktavAdi(m)}`;
 
 /* ---------- kayıtlar ---------- */
 const KEY = 'ufle.v1';
-const ilkKayit = () => ({ target: 71, a4: 440, debug: false, level: 0, takes: [], days: {}, hunt: {}, tunes: {}, songs: {}, lens: {}, hat: true, finger: 71, goal: 5, pratik: bosKayit(), gecisler: {}, yedek: null });
+const ilkKayit = () => ({ target: 71, a4: 440, debug: false, level: 0, takes: [], days: {}, hunt: {}, tunes: {}, songs: {}, lens: {}, parcalar: [], hat: true, finger: 71, goal: 5, pratik: bosKayit(), gecisler: {}, yedek: null });
 const store = ilkKayit(); // yedek: son yedeğin zamanı
 try { Object.assign(store, JSON.parse(localStorage.getItem(KEY))); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch {} };
@@ -388,19 +389,44 @@ function eEnter() {
   tune = null;
   olcerYaz();
   $('tune').hidden = true;
-  $('tunes').hidden = false;
+  $('tunes').hidden = $('tunesAlt').hidden = false;
   $('kapakDoku').innerHTML = KAPAK_DOKU;
-  $('tunes').replaceChildren(...TUNES.map((t) => {
+  $('pDurum').textContent = '';
+  $('tunes').replaceChildren(...[...TUNES, ...store.parcalar.map((p) => ({ ...p, id: `ek:${p.ad}`, name: p.ad, ek: true }))].map((t) => {
     const b = document.createElement('button'), ad = document.createElement('span');
     ad.textContent = t.name;
     b.className = 'plak';
-    b.innerHTML = `<i>${COVERS[t.id]}</i>`;
+    b.innerHTML = `<i>${COVERS[t.id] ?? COVERS.ek}</i>`;
     if (!t.notalar) { const s = document.createElement('small'); s.textContent = store.songs[t.id]?.length ? 'Senin notaların' : 'Notalarını sen ekle'; ad.append(s); }
     b.append(ad);
-    b.onclick = () => { tune = t; text('eName', t.name); $('tunes').hidden = true; $('tune').hidden = false; $('eEdit').hidden = !!t.notalar; song().length ? ePractice() : eTeach(); };
+    b.onclick = () => { tune = t; text('eName', t.name); $('tunes').hidden = $('tunesAlt').hidden = true; $('tune').hidden = false; $('eEdit').hidden = !!t.notalar; $('eKaldir').hidden = !t.ek; text('eKaldir', 'Kaldır'); song().length ? ePractice() : eTeach(); };
     return b;
   }));
 }
+
+/* Dosyadan parça ekleme: parça yalnızca bu telefonda durur */
+$('pEkle').onclick = () => $('pDosya').click();
+$('pDosya').onchange = async (e) => {
+  const dosya = e.target.files[0];
+  e.target.value = '';
+  if (!dosya) return;
+  const p = parcaOku(await dosya.text().catch(() => ''));
+  if (!p) return text('pDurum', 'Bu dosya bir Üfle parçası değil');
+  store.parcalar = parcaEkle(store.parcalar, p);
+  save();
+  if (view !== 'ezgi' || tune) return;
+  eEnter();
+  text('pDurum', `${p.ad} eklendi`);
+  [...$('tunes').querySelectorAll('.plak')].find((b) => b.lastChild.textContent === p.ad)?.scrollIntoView({ block: 'center' });
+};
+/** İlk dokunuş sorar, ikincisi kaldırır */
+$('eKaldir').onclick = () => {
+  if ($('eKaldir').textContent === 'Kaldır') return text('eKaldir', 'Kaldırılsın mı?');
+  store.parcalar = store.parcalar.filter((p) => p.ad !== tune.ad);
+  delete store.tunes[tune.id];
+  save();
+  eEnter();
+};
 
 // Nota girişi: dokunarak (mikrofon kapalı) ya da çalarak. Yeni nota, seçili notanın arkasına yazılır.
 const BEAT = 500; // dokunarak girilen dörtlük (ms)

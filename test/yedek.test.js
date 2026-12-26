@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { yedekle, yedekOku } from '../yedek.js';
 import { bosKayit } from '../calisma.js';
 
-const kayit = { target: 71, a4: 440, debug: false, level: 1, takes: [{ d: 1, note: 71, ms: 5200, spread: 4 }], days: { '2026-1-5': 60000 }, hunt: { 0: 9 }, tunes: { valse: 2 }, gecisler: { '67-74': { n: 4, z: 0.6 } }, songs: { valse: [67, 69] }, lens: { valse: [500, null] }, hat: true, finger: 71, goal: 5, pratik: bosKayit() };
+const kayit = { target: 71, a4: 440, debug: false, level: 1, takes: [{ d: 1, note: 71, ms: 5200, spread: 4 }], days: { '2026-1-5': 60000 }, hunt: { 0: 9 }, tunes: { valse: 2 }, gecisler: { '67-74': { n: 4, z: 0.6 } }, songs: { valse: [67, 69] }, lens: { valse: [500, null] }, parcalar: [{ ad: 'Deneme', vurus: 600, notalar: [[60, 1]] }], hat: true, finger: 71, goal: 5, pratik: bosKayit() };
 
 test('yedek geri okununca kayıt aynı kalır', () => {
   const y = yedekOku(yedekle(kayit, new Date('2026-12-23T09:00:00Z')));
@@ -15,5 +15,5 @@ test('eski yedekte olmayan alan sorun değil, tanınmayan alan atlanır', () => 
 });
 test('bozuk ya da başka dosya kabul edilmez', () => {
   for (const m of ['', 'merhaba', 'null', '[]', '{"kayit":{}}', yedekle(kayit).slice(0, 80)]) assert.equal(yedekOku(m), null);
-  for (const kotu of [{ finger: 200 }, { finger: '<b>' }, { goal: 7 }, { songs: { valse: ['a'] } }, { takes: {} }, { days: { a: 'x' } }, { gecisler: { '<b>': { n: 1, z: 1 } } }, { pratik: { ...bosKayit(), zor: [1, 2] } }, { pratik: { ...bosKayit(), gun: 9 } }]) assert.equal(yedekOku(yedekle({ ...kayit, ...kotu })), null, JSON.stringify(kotu));
+  for (const kotu of [{ finger: 200 }, { finger: '<b>' }, { goal: 7 }, { songs: { valse: ['a'] } }, { takes: {} }, { parcalar: [{ ad: 'x' }] }, { days: { a: 'x' } }, { gecisler: { '<b>': { n: 1, z: 1 } } }, { pratik: { ...bosKayit(), zor: [1, 2] } }, { pratik: { ...bosKayit(), gun: 9 } }]) assert.equal(yedekOku(yedekle({ ...kayit, ...kotu })), null, JSON.stringify(kotu));
 });

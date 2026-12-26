@@ -62,17 +62,28 @@ function nota(svg, n, x, on, ard, top, bottom) {
   const g = make('g', { class: `nt ${n.cls ?? ''}` }, svg);
   for (let l = 6; l <= p; l += 2) make('line', { x1: x - 11, x2: x + 11, y1: -l * 5, y2: -l * 5, class: 'ln' }, g);
   for (let l = -6; l >= p; l -= 2) make('line', { x1: x - 11, x2: x + 11, y1: -l * 5, y2: -l * 5, class: 'ln' }, g);
-  const b = n.beats ?? 1, up = p < 0;
+  const b = n.beats ?? 1;
+  if (b === 2.5 && !n.plain) { // ikiliğe bağlı sekizlik
+    const x2 = x + ard * 1.2, yon = p < 0 ? 1 : -1; // bağ sapların öbür yanında
+    kafa(g, x, y, p, 2); kafa(g, x2, y, p, 0.5);
+    make('path', { d: `M${x + 3} ${y + yon * 8}Q${(x + x2) / 2} ${y + yon * 17} ${x2 - 3} ${y + yon * 8}`, class: 'bag' }, g);
+    for (let l = 6; l <= Math.abs(p); l += 2) make('line', { x1: x2 - 11, x2: x2 + 11, y1: -Math.sign(p) * l * 5, y2: -Math.sign(p) * l * 5, class: 'ln' }, g);
+  } else kafa(g, x, y, p, b, n.plain);
+  if (n.i !== undefined) make('rect', { x: x - on, y: top, width: on + ard, height: bottom - top, class: 'hit', 'data-i': n.i }, g);
+  if (ACC[n.m % 12]) make('text', { x: x - 17, y: y + 5, class: 'acc' }, g).textContent = n.diyez ? '♯' : ACC[n.m % 12];
+  if (n.nefes) make('path', { d: `M${x + ard - 2} -49q4 6 -2 11`, class: 'nefes' }, g);
+  if (n.label) make('text', { x, y: bottom - 5, class: 'lbl' }, g).textContent = n.label;
+}
+
+/** Notanın başı, sapı, çengeli ve noktası. b: vuruş */
+function kafa(g, x, y, p, b, plain) {
+  const up = p < 0;
   make('ellipse', { cx: x, cy: y, rx: b >= 2 ? 5.6 : 6.2, ry: b >= 2 ? 3.8 : 4.4, transform: `rotate(-20 ${x} ${y})`, class: b >= 2 ? 'open' : 'head' }, g);
-  if (b < 4 && !n.plain) {
+  if (b < 4 && !plain) {
     const sx = up ? x + 5.6 : x - 5.6, ey = y + (up ? -32 : 32);
     make('line', { x1: sx, x2: sx, y1: y + (up ? -1.5 : 1.5), y2: ey, class: 'stem' }, g);
     if (b < 1) make('path', { d: up ? `M${sx} ${ey}q2 8 8 13` : `M${sx} ${ey}q2 -8 8 -13`, class: 'flag' }, g);
     if (b < 0.5) make('path', { d: up ? `M${sx} ${ey + 7}q2 8 8 13` : `M${sx} ${ey - 7}q2 -8 8 -13`, class: 'flag' }, g);
     if (b === 0.75 || b === 1.5 || b === 3) make('circle', { cx: x + 11, cy: y - (p % 2 ? 0 : 5), r: 1.7, class: 'head' }, g);
   }
-  if (n.i !== undefined) make('rect', { x: x - on, y: top, width: on + ard, height: bottom - top, class: 'hit', 'data-i': n.i }, g);
-  if (ACC[n.m % 12]) make('text', { x: x - 17, y: y + 5, class: 'acc' }, g).textContent = n.diyez ? '♯' : ACC[n.m % 12];
-  if (n.nefes) make('path', { d: `M${x + ard - 2} -49q4 6 -2 11`, class: 'nefes' }, g);
-  if (n.label) make('text', { x, y: bottom - 5, class: 'lbl' }, g).textContent = n.label;
 }

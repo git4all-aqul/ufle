@@ -99,6 +99,10 @@ export const COVERS = {
   tuna: svg(100, 100, `<path d="M0 0H100V100H0Z" fill="var(--r-krem)"/>${daire(66, 28, 13, 'kirmizi')}${gk('M-2 46C12 28 28 28 42 42C54 34 70 34 82 42C90 38 96 38 102 42V102H-2Z', 'yun')}${gk('M-2 60C14 50 30 56 40 64C30 80 18 92 -2 96Z', 'yunK')}${gk('M102 56C88 52 74 58 68 66C74 82 86 92 102 98Z', 'yunK')}
     ${f('M47 42C56 46 66 48 62 55C57 62 36 62 32 72C28 84 34 94 30 104H92C90 92 84 84 70 78C58 73 62 68 70 62C80 54 66 45 52 41Z', 'cam')}${firca([54, 47, 60, 51, 54, 57, 42, 63], 'lila', 2.2)}${firca([40, 76, 46, 84, 60, 88, 72, 86], 'lila', 2.8)}${firca([44, 92, 56, 97, 74, 95], 'lila', 2.4)}
     ${f('M18 46h7v-12l-3.500 -9l-3.500 9zM25 40h9v8h-9z', 'altin')}${f('M18 34L21.500 23L25 34ZM24 41L29.500 36L35 41Z', 'kirmiziK')}`),
+  // Dosyadan eklenen parça: rulo açılmış nota kâğıdı
+  ek: svg(100, 100, `<path d="M0 0H100V100H0Z" fill="var(--r-kirmizi)"/>${daire(50, 50, 38, 'altin')}<g transform="rotate(8 50 50)">${gk('M20 22C40 18 60 26 80 21V74C60 79 40 71 20 76Z', 'gumus')}
+    ${firca([24, 33, 42, 31, 60, 35, 76, 33], 'leke', 2)}${firca([24, 65, 42, 63, 60, 67, 76, 65], 'leke', 2)}${gk('M20 76C40 71 60 79 80 74C86 74 86 84 80 84C60 89 40 81 20 86C14 86 14 76 20 76Z', 'gumusK')}
+    ${f('M42 32L66 28V35L42 39Z', 'murekkep')}${l('M43.500 34V57M64.500 31V53', 'murekkep', 3)}${f('M44.500 57C43 63 33 65 32 60C32 54 41 51 44.500 55ZM65.500 53C64 59 54 61 53 56C53 50 62 47 65.500 51Z', 'murekkep')}</g>`),
   valse: svg(100, 100, `<path d="M0 0H100V100H0Z" fill="var(--r-lila)"/>${f('M0 62C16 40 30 60 48 42C66 24 84 34 100 18V0H0Z', 'krem')}${l('M14 10l-3 11M32 18l-3 11M52 8l-3 11M72 14l-3 9M14 34l-3 10M90 6l-3 9', 'murekkep', 1.6)}
     ${kusak(38, 'kirmizi')}${kusak(29.800, 'altin')}${kusak(21.600, 'deniz')}${kusak(13.400, 'murekkep')}<path d="M0 72H100V100H0Z" fill="var(--r-krem)"/>
     <path d="M14.300 72v28M28.600 72v28M42.900 72v28M57.200 72v28M71.500 72v28M85.800 72v28" stroke="var(--r-murekkep)" stroke-width="1"/>
