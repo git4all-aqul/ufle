@@ -77,3 +77,7 @@ test('sınırda yalpalayan ses de sayılır, uzayan önceki nota sıradaki sayı
   assert.equal(izle([71, 72], [[71.45, 1500]]), 1);
   assert.equal(izle([72, 71], [[71.55, 1500]]), 1);
 });
+test('başta komşu nota sanılan ses banda girince sayılır', () => {
+  assert.equal(izle([69], [[69.66, 160], [69.5, 200]]), 1);
+  assert.equal(izle([67, 69], [[67.4, 300], [69.66, 160], [69.5, 200]]), 2);
+});

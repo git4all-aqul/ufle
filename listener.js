@@ -29,7 +29,7 @@ export function loudness(buf, sampleRate, quietMs = QUIET_MS) {
 export class NoteListener {
   constructor(a4 = 440) { this.a4 = a4; this.reset(); }
 
-  reset() { this.note = null; this.cand = null; this.lastVoiced = -1e9; this.peak = 0; this.dipped = false; this.t0 = 0; this.ref = 0; }
+  reset() { this.note = null; this.cand = null; this.lastVoiced = -1e9; this.peak = 0; this.dipped = false; this.t0 = 0; this.ref = 0; this.sayilan = null; }
 
   /**
    * frame: { hz, clarity, rms, level, quiet } (son ikisi loudness'tan)
@@ -51,8 +51,9 @@ export class NoteListener {
     this.lastVoiced = t;
 
     const beklenen = want !== null && Math.abs(midi - want) <= PAY;
-    // Hep tiz ya da pes çalanda yarım ses yandaki nota öncekine de yakın durur: ses, önceki notanın gerçek perdesinden ayrıldıysa yeni notadır
-    const gecti = beklenen && this.note !== null && this.note !== want && Math.abs(midi - want) < Math.abs(this.ref - want) - 0.5;
+    // Hep tiz ya da pes çalanda yarım ses yandaki nota öncekine de yakın durur: ses, sayılmış önceki notanın gerçek perdesinden ayrıldıysa yeni notadır.
+    // Önceki nota sayılmamışsa, yani bu nota bir an komşusu sanıldıysa, ya da dil vurulduysa banda girmesi yeter
+    const gecti = beklenen && this.note !== null && this.note !== want && (this.dipped || this.note !== this.sayilan || Math.abs(midi - want) < Math.abs(this.ref - want) - 0.5);
     const same = this.note !== null && Math.abs(midi - this.note) < 0.65 && !gecti;
     if (same) {
       if (t - (this.cand?.son ?? -1e9) > TITREK_MS) this.cand = null;
@@ -68,6 +69,7 @@ export class NoteListener {
     else return { note: this.note, cents: null, played: false, held: 0 };
     if (t - this.cand.t < STABLE_MS) return { note: this.note, cents: null, played: false, held: 0 };
     this.note = near;
+    if (near === want) this.sayilan = near;
     this.t0 = this.cand.t;
     this.ref = midi;
     this.cand = null;
