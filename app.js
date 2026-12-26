@@ -471,7 +471,7 @@ function ePractice() {
   eGo(0);
   if (was) listen();
 }
-function eGo(n) { olcerYaz(); tut = null; eKonum(n); listener.reset(); eShow(); say('eSay', `${ad(song()[n])} ile başla`); }
+function eGo(n) { olcerYaz(); tut = null; oto = -1; eKonum(n); listener.reset(); eShow(); say('eSay', `${ad(song()[n])} ile başla`); }
 
 function eKonum(n) { gecilen = n ? gecilen + Math.max(0, n - step) : 0; step = n; } // atlanan notalar çalınmış sayılmaz
 /** Dizekte dokunulan notaya gider; örnek çalıyorsa oradan çalmayı sürdürür */
@@ -521,16 +521,28 @@ function eAkit(at, ms) {
   akis.boya(at);
   if (ms) akis.git(at, ms);
 }
+const KOPMA_MS = 150; // bundan uzun kesilen ses bitmiştir
 const DUYMA_MS = 100; // notanın başlamasıyla duyulması arası
+let oto = -1; // dil vuruşu duyulmadan, uzayan sesle geçilen tekrar notası
 let tut = null; // çalanın şu an tuttuğu nota: { i, t, ms }
+/** i. nota t anında duyuldu: şeridi dolmaya, sıradaki nota onun süresi kadar sonra çizgiye varmak üzere akmaya başlar */
+function eTutBasla(i, t) {
+  const ms = lens()[i] ?? 450;
+  tut = { i, t, ms, son: t };
+  akis.boya(i + 1, true);
+  akis.git(i + 1, Math.max(60, ms + es(i) * (tune.vurus ?? 0) - DUYMA_MS), Math.max(60, ms - DUYMA_MS));
+}
 /** Ses sürdükçe şerit dolar; erken kesilirse yarım kalır ve sıradaki nota beklemeden çizgiye gelir */
 function eTut(r, t) {
   if (!tut) return;
-  const oran = (t - tut.t + DUYMA_MS) / tut.ms, suruyor = r.note === song()[tut.i];
-  if (suruyor && oran < 1) return;
+  // Ses bir an oktavına sıçrar ya da kaybolursa nota kesilmiş sayılmaz
+  if (r.note !== null && (r.note - song()[tut.i]) % 12 === 0) tut.son = t;
+  const oran = (tut.son - tut.t + DUYMA_MS) / tut.ms;
+  if (oran < 1 && t - tut.son < KOPMA_MS) return;
   const { i } = tut;
   tut = null;
-  if (oran < 0.8) akis.git(step, 200); else akis.doldur(i, 1);
+  if (oran < 0.8) akis.git(step, 200);
+  akis.doldur(i, oran < 0.8 ? oran : 1);
   akis.boya(step);
 }
 
@@ -593,26 +605,26 @@ function eFrame(r, _, t) {
   const want = s[step], repeat = step > 0 && s[step - 1] === want;
   // Hızlı tekrarda dil vuruşu duyulmayabilir: sonraki nota geldiyse tekrar da çalınmıştır
   if (repeat && r.played && r.note !== want && r.note === s[step + 1]) { eSonraki(t); eSonraki(t); akis.doldur(step - 3, 1); akis.doldur(step - 2, 1); return; }
+  // Uzayan sesle geçilen tekrar şimdi gerçekten çalındı: baştan say
+  if (r.played && oto === step - 1 && r.note === s[step - 1]) { oto = -1; tuneT = t; akis.git(step - 1, 0); akis.doldur(step - 1, 0); return eTutBasla(step - 1, t); }
   if (r.note !== want) {
     // Önceki notanın uzaması yanlış sayılmaz
     if (r.held > 150 && !(step > 0 && r.note === s[step - 1])) { olcer.zorlandi(); say('eSay', (r.note - want) % 12 === 0 ? octaveHint(r.note, want) : `Bu ${ad(r.note)}, sıradaki ${ad(want)}`, 'off'); }
     return;
   }
-  // Tekrar eden nota: yeniden dil vur ya da biraz daha tut
-  if (!(r.played || (!repeat && r.held > 0) || (repeat && t - tuneT > Math.max(500, (lens()[step - 1] ?? 0) + 100)))) return;
+  // Tekrar eden nota: yeniden dil vur ya da biraz daha tut. Arada es varsa uzayan ses tekrar değildir, daha çok beklenir
+  if (!(r.played || (!repeat && r.held > 0) || (repeat && t - tuneT > (es(step - 1) ? lens()[step - 1] + es(step - 1) * tune.vurus + 1000 : Math.max(500, (lens()[step - 1] ?? 0) + 100))))) return;
   olcer.nota(want, t, lens()[step] ?? 450);
+  if (repeat && !r.played) oto = step;
   eSonraki(t);
 }
 function eSonraki(t) {
   const s = song();
   tuneT = t;
-  const ms = lens()[step] ?? 450;
   step++;
   takilKapat();
   eShow(step, 0);
-  tut = { i: step - 1, t, ms };
-  akis.boya(step, true);
-  akis.git(step, Math.max(60, ms + es(step - 1) * (tune.vurus ?? 0) - DUYMA_MS), Math.max(60, ms - DUYMA_MS)); // sıradaki nota, çalınanın süresi kadar sonra çizgide
+  eTutBasla(step - 1, t);
   if (step < s.length) return say('eSay', '');
   olcerYaz();
   if (gecilen * 2 <= s.length) store.tunes[tune.id] = (store.tunes[tune.id] ?? 0) + 1;
