@@ -177,6 +177,14 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 #eAkis .now .open { fill: var(--bg); }
 #eAkis b { position: absolute; left: 50%; top: 0; bottom: 20px; width: 3px; margin-left: -1.500px; border-radius: 2px; background: var(--r-mercan); }
 
+/* Nota kâğıdı: bütün parça ekranı kaplayan tek sayfada */
+#sayfa { max-width: none; height: 100dvh; max-height: none; border-radius: 0; padding: calc(var(--top) + 4px) max(12px, env(safe-area-inset-right, 0px)) calc(var(--bot) + 8px) max(12px, env(safe-area-inset-left, 0px)); }
+#sayfa[open] { display: flex; flex-direction: column; }
+#sayfa header { flex: none; } #sayfa h2 { flex: 1; text-align: center; font-size: 22px; } #sayfa header button { min-width: 82px; min-height: 48px; color: var(--dim); } #kBoy { text-align: left; } #sayfa .close { text-align: right; }
+#kSayfa { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; } #kSayfa::-webkit-scrollbar { display: none; }
+#kNotalar { display: block; margin: 0; max-height: none; } #kNotalar .head { fill: currentColor; stroke: none; } #kNotalar .es { stroke-width: 1.8; }
+#ePractice .link { width: auto; flex: 1 1 auto; white-space: nowrap; }
+
 /* Nota defteri: iki satır görünür, gerisi kaydırarak. --en, --boy, --ara: dizek biriminde satır eni, boyu, arası */
 #eDefter { flex: none; align-self: center; width: min(100%, 30vh * var(--en) / var(--boy)); aspect-ratio: var(--en) / calc(var(--boy) * var(--gor) + var(--ara) * (var(--gor) - 1));
   overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; }

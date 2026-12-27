@@ -3,7 +3,7 @@ import { playNotes, playKey, stopNotes, isPlaying, loadFlute } from './player.js
 import { NoteListener } from './listener.js';
 import { Tracker, advice } from './tracker.js';
 import { noteName, notaAdi, fullName, midiToHz, oktavAdi, octave, FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
-import { drawStaff, SATIR, sayfaBasi, sinirlar } from './staff.js';
+import { drawStaff, drawSayfa, EN_BUYUK, SATIR, sayfaBasi, sinirlar } from './staff.js';
 import { Akis } from './akis.js';
 import { pressed, fingers } from './fingering.js';
 import { fluteChart, TILES, COVERS } from './art.js';
@@ -101,6 +101,7 @@ const sessiz = () => view === 'parmak' || view === 'takip' || (view === 'bugun' 
 async function route() {
   const id = location.hash.slice(1);
   takilKapat();
+  $('sayfa').close();
   olcerYaz();
   if (view) { views[view].leave?.(); $(view).hidden = true; flushDay(); }
   adim = null;
@@ -119,6 +120,7 @@ async function route() {
 }
 
 async function listen() {
+  if ($('sayfa').open) return; // kâğıda bakarken dinlemez
   const id = view;
   $('notice').hidden = true;
   $(id).hidden = false;
@@ -1018,6 +1020,40 @@ $('aAgain').onclick = aEnter;
 $('eReset').onclick = () => eHush(() => eGo(0));
 $('ePlay').onclick = () => (isPlaying() ? eHush(() => eGo(step)) : ePlay());
 $('eGeri').onclick = () => eHush(eGeri);
+
+/* Nota kâğıdı: parçanın bütün notaları tek sayfada. Mikrofon kapanır, ekran açık kalır */
+let kagitKilit = null, buyuk = false;
+function kagitCiz() {
+  const { clientWidth: en, clientHeight: boy } = $('kSayfa');
+  const olcek = drawSayfa($('kNotalar'), eNotalar(), en, buyuk ? Infinity : boy);
+  text('kBoy', buyuk ? 'Tek sayfa' : 'Büyüt');
+  $('kBoy').style.visibility = buyuk || olcek < EN_BUYUK ? '' : 'hidden'; // kısa parça zaten en büyük
+}
+async function ekranAcik() {
+  try {
+    const l = await navigator.wakeLock?.request('screen');
+    if ($('sayfa').open && !kagitKilit) kagitKilit = l; else l?.release();
+  } catch {}
+}
+$('eKagit').onclick = () => {
+  eSilence();
+  mic.stop();
+  flushDay();
+  $('ear').style.setProperty('--on', 0);
+  text('kAd', tune.name);
+  buyuk = false;
+  $('sayfa').showModal();
+  kagitCiz();
+  $('kSayfa').scrollTop = 0;
+  ekranAcik();
+};
+$('kBoy').onclick = () => { buyuk = !buyuk; kagitCiz(); $('kSayfa').scrollTop = 0; };
+$('sayfa').onclose = () => {
+  kagitKilit?.release().catch(() => {});
+  kagitKilit = null;
+  if (view === 'ezgi' && tune && !teaching && !document.hidden) eHush(() => eGo(step), true);
+};
+addEventListener('resize', () => { if ($('sayfa').open) kagitCiz(); });
 $('eEdit').onclick = () => { eSilence(); eTeach(); };
 $('eDone').onclick = ePractice;
 $('eUndo').onclick = () => { eSilence(); song().splice(sel, 1); lens().splice(sel, 1); sel = sel === 0 && song().length ? 0 : sel - 1; lastT = null; save(); eShow(); };
@@ -1034,7 +1070,7 @@ $('eHear').onclick = () => {
 $('hat').checked = store.hat;
 $('hat').onchange = (e) => { store.hat = e.target.checked; save(); paintHome(); };
 addEventListener('hashchange', route);
-document.addEventListener('visibilitychange', () => { if (document.hidden) view === 'takip' || (view === 'bugun' && !adim) ? 0 : view === 'parmak' ? stopNotes() : editing() ? eSilence() : pause(); else if (!view) paintHome(); else if (view === 'takip') tEnter(); else if (view === 'bugun' && !adim) bEnter(); });
+document.addEventListener('visibilitychange', () => { if ($('sayfa').open) { if (document.hidden) kagitKilit = null; else ekranAcik(); } else if (document.hidden) view === 'takip' || (view === 'bugun' && !adim) ? 0 : view === 'parmak' ? stopNotes() : editing() ? eSilence() : pause(); else if (!view) paintHome(); else if (view === 'takip') tEnter(); else if (view === 'bugun' && !adim) bEnter(); });
 new ResizeObserver(drawRibbon).observe(cv);
 
 for (const el of document.querySelectorAll('[data-tile]')) el.innerHTML = TILES[el.dataset.tile];

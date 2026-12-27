@@ -25,7 +25,7 @@ export function sinirlar(notes) {
   return [Math.max(8, ...ps) + 3, Math.min(-7, ...ps) - 2];
 }
 
-/** notes: [{ m, beats?, plain? (sapsız), diyez? (bemol yerine diyez), cls?, nefes? (ardında nefes işareti), label?, i? (dokunulabilir) }]; slots: genişliğin kaç notaya bölüneceği */
+/** notes: [{ m, beats?, plain? (sapsız), diyez? (bemol yerine diyez), bag? (bağlı ikinci notanın uzaklığı), cls?, nefes? (ardında nefes işareti), label?, i? (dokunulabilir) }]; slots: genişliğin kaç notaya bölüneceği */
 export function drawStaff(svg, notes, slots = SATIR, [hi, lo] = sinirlar(notes)) {
   const left = 40, slot = slots === 1 ? 70 : 34, w = left + slot * slots + 6;
   const labels = notes.some((n) => n.label !== undefined);
@@ -58,6 +58,73 @@ export function drawFlow(zemin, serit, notes) {
   return { xs, en, boy, dolgu };
 }
 
+export const EN_BUYUK = 1.3; // en büyük ölçek
+const SOL = 34, SAG = 6; // sayfadaki satırın başında anahtara, sonunda boşluğa ayrılan yer
+const ES_YER = 14; // bir es işaretine ayrılan yer
+/** Esin işaretleri: 1.5 -> dörtlük ve sekizlik es */
+export function esler(es) {
+  const isaret = [];
+  for (const b of [4, 2, 1, 0.5, 0.25]) while (es >= b) { isaret.push(b); es -= b; }
+  return isaret;
+}
+/** Tek es işareti, x: ortası */
+function esCiz(g, x, b) {
+  if (b >= 2) return make('rect', { x: x - 5, y: b === 4 ? -10 : -5, width: 10, height: 5, class: 'head' }, g);
+  if (b === 1) return make('path', { d: `M${x - 2.5} -14L${x + 3} -7Q${x - 3} -2 ${x + 3.5} 5Q${x - 5} 2 ${x} 12`, class: 'es' }, g);
+  for (let k = 0; k < (b === 0.5 ? 1 : 2); k++) {
+    make('circle', { cx: x - 3 - k * 1.8, cy: -5.5 + k * 8, r: 2.1, class: 'head' }, g);
+    make('path', { d: `M${x - 3 - k * 1.8} ${-4.5 + k * 8}q4 2.500 ${7 - k * 0.4} -2`, class: 'es' }, g);
+  }
+  make('path', { d: `M${x + 4} -6.500L${x - (b === 0.5 ? 0 : 1.5)} ${b === 0.5 ? 9 : 14}`, class: 'es' }, g);
+}
+
+/** Bütün notaları en x boy (px) sayfaya sığdırır: her satıra sığdığı kadar nota, bütün satırlara aynı ölçek.
+    Döner: { olcek (dizek biriminden piksele), boy (dizek birimiyle), satirlar: [{ bas, y, top, bottom, xs, ara }] } */
+export function sayfaDuzeni(notes, en, boy, enCok = EN_BUYUK) {
+  const on = notes.map((n) => 11 + (ACC[n.m % 12] ? 11 : 0) + CARPMA * (n.carpma?.length ?? 0)); // notanın solunda gereken yer
+  const ard = notes.map((n) => Math.max(BAGLI[n.beats] ? 44 : 13, 9 + 5 * Math.min(4, n.sure + n.es)) + ES_YER * esler(n.es).length);
+  const dene = (olcek) => {
+    const w = en / olcek - SOL - SAG, satirlar = [];
+    for (let i = 0, y = 0; i < notes.length;) {
+      let k = i, dolu = 0;
+      while (k < notes.length && (k === i || dolu + on[k] + ard[k] <= w)) { dolu += on[k] + ard[k]; k++; }
+      const s = notes.slice(i, k), ps = s.map((n) => pos(n.m, n.diyez));
+      const hi = Math.max(6, ...ps.map((p) => p + 2), ...s.flatMap((n) => (n.carpma ?? []).map((c) => pos(c.m) + 5)));
+      const top = -hi * 5, bottom = -Math.min(-7, ...ps.map((p) => p - 2)) * 5 + 16;
+      const pay = k < notes.length || dolu > w * 0.8 ? Math.max(0, w - dolu) / s.length : 0; // son satır kısaysa yayılmaz
+      let x = SOL;
+      const yer = s.map((_, j) => { const [a, b] = [on[i + j] + pay / 2, ard[i + j] + pay / 2]; x += a + b; return { x: x - b, on: a, ard: b }; });
+      satirlar.push({ bas: i, y: y - top, top, bottom, yer });
+      y += bottom - top + 4;
+      i = k;
+    }
+    const son = satirlar.at(-1);
+    return { olcek, boy: son ? son.y + son.bottom : 0, satirlar };
+  };
+  let olcek = enCok, d = dene(olcek);
+  while (d.boy * olcek > boy && olcek > 0.3) d = dene((olcek -= 0.01));
+  return d;
+}
+
+/** Bütün notalar tek sayfada. en, boy: sayfanın yeri (px). Kullanılan ölçeği döner */
+export function drawSayfa(svg, notes, en, boy) {
+  const d = sayfaDuzeni(notes, en, boy), w = en / d.olcek;
+  svg.setAttribute('viewBox', `0 0 ${w} ${d.boy}`);
+  svg.style.width = `${en}px`; svg.style.height = `${d.boy * d.olcek}px`;
+  svg.replaceChildren(...d.satirlar.map(({ bas, y, top, bottom, yer }) => {
+    const g = make('g', { transform: `translate(0 ${y})` }, svg);
+    for (let i = -2; i <= 2; i++) make('line', { x1: 0, x2: w, y1: i * GAP, y2: i * GAP, class: 'ln' }, g);
+    make('path', { d: CLEF, class: 'clef', transform: `translate(4 ${GAP * 2}) scale(.04 -.04)` }, g);
+    yer.forEach(({ x, on, ard }, k) => {
+      const n = notes[bas + k], es = esler(n.es);
+      nota(g, { ...n, i: undefined, nefes: false, bag: 28 }, x, on, ard, top, bottom);
+      es.forEach((b, j) => esCiz(g, x + ard - ES_YER * (es.length - j - 0.5), b));
+    });
+    return g;
+  }));
+  return d.olcek;
+}
+
 /** Tek nota. on, ard: solunda ve sağında ona ayrılan yer */
 function nota(svg, n, x, on, ard, top, bottom) {
   const p = pos(n.m, n.diyez), y = (-p * GAP) / 2;
@@ -68,7 +135,7 @@ function nota(svg, n, x, on, ard, top, bottom) {
   const [b1, b2] = (!n.plain && BAGLI[b]) || [];
   if (b1) {
     // Bağlanan ikinci nota, süresinin düştüğü yerde ama sıradakine değmeden; bağ sapların öbür yanında
-    const x2 = x + Math.min((ard * 2 * b1) / (b + (n.es ?? 0)), ard * 2 - 30), yon = p < 0 ? 1 : -1;
+    const x2 = x + (n.bag ?? Math.min((ard * 2 * b1) / (b + (n.es ?? 0)), ard * 2 - 30)), yon = p < 0 ? 1 : -1;
     kafa(g, x, y, p, b1); kafa(g, x2, y, p, b2);
     make('path', { d: `M${x + 3} ${y + yon * 8}Q${(x + x2) / 2} ${y + yon * 17} ${x2 - 3} ${y + yon * 8}`, class: 'bag' }, g);
     for (let l = 6; l <= Math.abs(p); l += 2) make('line', { x1: x2 - 11, x2: x2 + 11, y1: -Math.sign(p) * l * 5, y2: -Math.sign(p) * l * 5, class: 'ln' }, g);
