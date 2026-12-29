@@ -12,11 +12,10 @@ test('hazır parçalar flütün ses alanında, süreleri çizilebilen nota değe
   }
 });
 test('ölçüler tam: hiçbir nota ölçü çizgisini aşmaz', () => {
-  // [ölçüdeki vuruş, baştaki eksik ölçü, sondaki es]
-  const olcu = { greensleeves: [6, 1, 3], gymnopedie: [3, 2, 0], kugu: [4, 0, 1], katibim: [4, 0, 1], gulnihal: [3, 0, 0], ari: [4, 0, 2], bint: [2, 1.5, 0], elise: [1.5, 0.5, 0.5], gece: [4, 0, 2], tuna: [3, 0, 2] };
+  const sonEs = { greensleeves: 0, gymnopedie: 0, kugu: 1, katibim: 1, gulnihal: 0, ari: 2, bint: 0, elise: 0.5, gece: 2, tuna: 2 };
   for (const t of hazir) {
-    const [n, bas, son] = olcu[t.id];
-    let at = (n - bas) % n;
+    const n = (t.olcu[0] * 4) / t.olcu[1], son = sonEs[t.id];
+    let at = t.giris ?? 0;
     t.notalar.forEach(([, b, es = 0], i) => { assert.ok((at % n) + b <= n || b > n, `${t.id} ${i}. nota`); at += b + es; });
     assert.equal((at + son) % n, 0, `${t.id} ${at}`);
   }

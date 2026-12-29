@@ -1,6 +1,7 @@
 /*
  * Defterim'deki parçalar. Hepsinin ezgisi telifsiz: bestecisi öleli 70 yılı geçmiş ya da anonim. Tek ses için kendimiz sadeleştirdik.
  * notalar: [nota, vuruş, ardındaki es (vuruş)?]. vurus: bir vuruşun süresi (ms).
+ * olcu: yazıldığı ölçü, [3, 4] gibi. giris: ilk nota ölçü başında değilse ondan önceki vuruş.
  * diyez: bemol yerine diyez yazılacak sesler (3: Re♯, 8: Sol♯, 10: La♯).
  * notalar yoksa çalan kişi parçayı bir kez çalar (ya da elle girer), telefonunda saklanır.
  */
@@ -83,16 +84,16 @@ const TUNA = [...T(62, 66, 69, 69, 81, 78), [62, 1], ...T(62, 66, 69, 69, 81, 79
   [78, 2], [76, 1], [83, 2], [81, 1], [74, 1]];
 
 export const TUNES = [
-  { id: 'greensleeves', name: 'Greensleeves', vurus: 420, notalar: GREENSLEEVES },
-  { id: 'gymnopedie', name: 'Gymnopédie', vurus: 740, notalar: GYMNOPEDIE },
-  { id: 'kugu', name: 'Kuğu Gölü', vurus: 720, diyez: [8], notalar: KUGU },
-  { id: 'katibim', name: 'Kâtibim', vurus: 600, notalar: KATIBIM },
-  { id: 'gulnihal', name: 'Gülnihal', vurus: 420, diyez: [3], notalar: GULNIHAL },
-  { id: 'ari', name: 'Arının Uçuşu', vurus: 320, diyez: [3, 8], notalar: ARI },
-  { id: 'bint', name: 'Bint el Şalabiya', vurus: 840, notalar: BINT },
-  { id: 'elise', name: 'Für Elise', vurus: 900, diyez: [3, 8], notalar: ELISE },
-  { id: 'gece', name: 'Gece Müziği', vurus: 560, notalar: GECE },
-  { id: 'tuna', name: 'Mavi Tuna', vurus: 400, diyez: [8], notalar: TUNA },
+  { id: 'greensleeves', name: 'Greensleeves', vurus: 420, olcu: [3, 4], giris: 2, notalar: GREENSLEEVES },
+  { id: 'gymnopedie', name: 'Gymnopédie', vurus: 740, olcu: [3, 4], giris: 1, notalar: GYMNOPEDIE },
+  { id: 'kugu', name: 'Kuğu Gölü', vurus: 720, olcu: [4, 4], diyez: [8], notalar: KUGU },
+  { id: 'katibim', name: 'Kâtibim', vurus: 600, olcu: [4, 4], notalar: KATIBIM },
+  { id: 'gulnihal', name: 'Gülnihal', vurus: 420, olcu: [3, 4], diyez: [3], notalar: GULNIHAL },
+  { id: 'ari', name: 'Arının Uçuşu', vurus: 320, olcu: [4, 4], diyez: [3, 8], notalar: ARI },
+  { id: 'bint', name: 'Bint el Şalabiya', vurus: 840, olcu: [2, 4], giris: 0.5, notalar: BINT },
+  { id: 'elise', name: 'Für Elise', vurus: 900, olcu: [3, 8], giris: 1, diyez: [3, 8], notalar: ELISE },
+  { id: 'gece', name: 'Gece Müziği', vurus: 560, olcu: [4, 4], notalar: GECE },
+  { id: 'tuna', name: 'Mavi Tuna', vurus: 400, olcu: [3, 4], diyez: [8], notalar: TUNA },
   { id: 'valse', name: 'Valse', info: 'Evgeny Grinko' },
 ];
 export const LEVELS = [
