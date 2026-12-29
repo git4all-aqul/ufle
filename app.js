@@ -97,7 +97,7 @@ function setGoal(d) { store.goal = HEDEFLER[Math.max(0, Math.min(HEDEFLER.length
 /* ---------- ekranlar ---------- */
 const listener = new NoteListener(store.a4);
 const TITLES = { uzun: 'Üfle', av: 'Nota avı', parmak: 'Parmaklar', ezgi: 'Defterim', takip: 'Çalışma', bugun: 'Bugünün çalışması' };
-const views = { bugun: { enter: bEnter, frame: bFrame, leave: bLeave }, uzun: { enter: uEnter, frame: uFrame, leave: () => tracker.finish() }, av: { enter: aEnter, frame: aFrame, leave: () => clearTimeout(hunt?.timer) }, parmak: { enter: pEnter, leave: stopNotes }, takip: { enter: tEnter }, ezgi: { enter: eEnter, frame: eFrame, leave: () => { eSilence(); ritimBitir(); } } };
+const views = { bugun: { enter: bEnter, frame: bFrame, leave: bLeave }, uzun: { enter: uEnter, frame: uFrame, leave: () => tracker.finish() }, av: { enter: aEnter, frame: aFrame, leave: () => clearTimeout(hunt?.timer) }, parmak: { enter: pEnter, leave: stopNotes }, takip: { enter: tEnter }, ezgi: { enter: eEnter, frame: eFrame, leave: eSilence } };
 let view = null;
 const sessiz = () => view === 'parmak' || view === 'takip' || (view === 'bugun' && !adim); // mikrofonsuz ekranlar
 
@@ -396,7 +396,6 @@ function eEnter() {
   eSilence();
   loadFlute();
   tune = null;
-  ritimBitir();
   olcerYaz();
   $('tune').hidden = true;
   $('tunes').hidden = $('tunesAlt').hidden = false;
@@ -507,7 +506,7 @@ function ePractice() {
   eGo(0);
   if (was) listen();
 }
-function eGo(n) { olcerYaz(); tut = null; oto = -1; eKonum(n); listener.reset(); eShow(); say('eSay', `${ad(song()[n])} ile başla`); }
+function eGo(n) { olcerYaz(); metronom.dur(); tut = null; oto = -1; eKonum(n); listener.reset(); eShow(); say('eSay', `${ad(song()[n])} ile başla`); }
 
 function eKonum(n) { gecilen = n ? gecilen + Math.max(0, n - step) : 0; step = n; } // atlanan notalar çalınmış sayılmaz
 /** Dizekte dokunulan notaya gider; örnek çalıyorsa oradan çalmayı sürdürür */
@@ -542,11 +541,11 @@ function ePlay() {
 function eOrnek(i) {
   const ms = lens()[i] ?? 450;
   eShow(i, 0);
-  if (tune.notalar) metronom.esitle(vurusYeri(i), 0);
+  if (tune.notalar) metronom.vur(vurusYeri(i), 0);
   akis.doldur(i - 1, 1);
   if (!akis.bakiyor) akis.git(i + 1, ms + es(i) * hizi(i), ms);
 }
-function eSilence() { hearing = false; tut = null; stopNotes(); text('ePlay', 'Bana çal'); text('eHear', 'Dinle'); }
+function eSilence() { hearing = false; metronom.dur(); tut = null; stopNotes(); text('ePlay', 'Bana çal'); text('eHear', 'Dinle'); }
 function eHush(then, ended = false) {
   const was = ended || isPlaying();
   eSilence();
@@ -554,26 +553,17 @@ function eHush(then, ended = false) {
   if (was) listen();
 }
 
-/* Parçanın ölçüsü ve hızı başlığın altında, sallanan silik metronom kolu arkada (metronom.js) */
-const metronom = new Metronom($('eMetro').firstChild);
+/* Parçanın ölçüsü ve hızı başlığın altında, küçük metronom notaların altında (metronom.js) */
+const metronom = new Metronom($('eMetro'));
 const birim = () => 4 / (tune.olcu?.[1] ?? 4); // metronomun bir vuruşu, dörtlük cinsinden
-let ritimli = ''; // şu an gösterilen parça ve hız
-function ritimBitir() { ritimli = ''; $('eRitim').hidden = true; metronom.dur(); }
 /** i. nota parçanın kaçıncı vuruşunda başlar */
 const vurusYeri = (i) => tune.notalar.slice(0, i).reduce((x, [, b, e = 0]) => x + b + e, tune.giris ?? 0) / birim();
-function eRitim() {
-  const i = Math.min(step, song().length - 1), hiz = !teaching && tune?.notalar ? hizi(i) : 0, anahtar = hiz ? `${tune.id} ${hiz}` : '';
-  if (anahtar === ritimli) return;
-  ritimBitir();
-  ritimli = anahtar;
-  if (!hiz) return;
-  text('eRitim', `${tune.olcu ? `${tune.olcu.join('/')} ölçü, d` : 'D'}akikada ${Math.round(60000 / hiz / birim())} vuruş`);
-  $('eRitim').hidden = false;
-  // Kol, ilerleme çubuğundan yazının altına kadar uzanır
-  const ust = $('eRitim').getBoundingClientRect().bottom + 10, y = (el) => el.getBoundingClientRect().top - ust;
-  $('eMetro').style.top = `${ust}px`;
-  $('eMetro').style.height = `${y($('eBar').parentNode)}px`;
-  metronom.basla(hiz * birim(), vurusYeri(i), y($('eAkis')) - 50); // ağırlık notaların üstünde kalır
+function eRitim(i) {
+  const hiz = !teaching && tune.notalar ? hizi(Math.max(0, Math.min(i, song().length - 1))) * birim() : 0;
+  $('eRitim').hidden = $('eMetro').hidden = !hiz;
+  if (!hiz) return metronom.dur();
+  text('eRitim', `${tune.olcu ? `${tune.olcu.join('/')} ölçü, d` : 'D'}akikada ${Math.round(60000 / hiz)} vuruş`);
+  metronom.kur(hiz);
 }
 
 /* Çalarken: notalar ortadaki çizgiye akar (akis.js). ms: sıradaki notanın çizgiye varma süresi, 0 ise yerinde kalır */
@@ -644,7 +634,7 @@ function eShow(at = teaching ? sel : step, ms = 250) {
   $('eAkis').hidden = teaching;
   $('ePrev').hidden = $('eNext').hidden = !teaching;
   if (teaching) {
-    eRitim();
+    eRitim(at);
     eCiz();
     $('eDefter').querySelectorAll('.nt').forEach((g, i) => g.setAttribute('class', `nt ${i === at ? 'now' : ''}`));
     eGetir(Math.floor(Math.max(0, Math.min(at, s.length - 1)) / SATIR));
@@ -657,7 +647,7 @@ function eShow(at = teaching ? sel : step, ms = 250) {
     return;
   }
   eAkit(at, ms);
-  eRitim();
+  eRitim(at);
   $('eTakil').disabled = end;
   $('eAkis').setAttribute('aria-label', end ? `${s.length} nota` : `Sıradaki nota ${full(s[at])}`);
   $('eBar').style.width = `${s.length ? (at / s.length) * 100 : 0}%`;
@@ -692,8 +682,9 @@ function eSonraki(t) {
   takilKapat();
   eShow(step, 0);
   eTutBasla(step - 1, t);
-  if (tune.notalar) metronom.esitle(vurusYeri(step - 1) + DUYMA_MS / hizi(step - 1) / birim());
+  if (tune.notalar) metronom.vur(vurusYeri(step - 1) + DUYMA_MS / hizi(step - 1) / birim());
   if (step < s.length) return say('eSay', '');
+  if (tune.notalar) setTimeout(() => { if (tune && step >= song().length) metronom.dur(); }, lens().at(-1)); // son nota da sayılsın
   olcerYaz();
   if (gecilen * 2 <= s.length) store.tunes[tune.id] = (store.tunes[tune.id] ?? 0) + 1;
   save();
