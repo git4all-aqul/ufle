@@ -44,6 +44,14 @@ h1 { font-size: 34px; font-weight: 800; letter-spacing: -.025em; }
 #scene { flex: 1 1 200px; min-height: 190px; margin: -60px -20px -24px; position: relative; overflow: hidden; }
 #scene .art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 #home > header { position: relative; z-index: 1; }
+/* Çalan karakter: kalkan parmak kökünden kısalır ya da döner, dudaklar üflerken büzülür. Sınıfları calan.js koyar */
+#scene .art + .art { will-change: transform; }
+.parmak, .agiz { transform-box: fill-box; transform-origin: 50% 0; transition: transform .11s ease-out; }
+.parmak.sol { transform-origin: 100% 100%; }
+.parmak.kalkik { transform: translateY(-1.800px) scaleY(.77); }
+.parmak.sol.kalkik { transform: rotate(6deg); } .parmak.sol.L2.kalkik, .parmak.sol.Gis.kalkik { transform: rotate(4deg); }
+.agiz { transform-origin: 50% 40%; transition-duration: .16s; }
+.agiz.ufler { transform: scale(.8, 1.06); } .agiz.ufler.dil { transform: scale(.9, .93); transition-duration: .05s; }
 .art { display: block; stroke: none; stroke-linecap: butt; }
 .art text { font-size: 14px; font-family: Bric, sans-serif; text-anchor: middle; stroke: none; }
 

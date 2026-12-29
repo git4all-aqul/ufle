@@ -8,6 +8,7 @@ import { Akis } from './akis.js';
 import { pressed, fingers } from './fingering.js';
 import { fluteChart, TILES, COVERS } from './art.js';
 import { afis, KAPAK_DOKU } from './resim.js';
+import { calmayaBasla, calmaBitir } from './calan.js';
 import { HEDEFLER, gunAnahtari as dayKey, hafta, seri, ay, sure } from './takip.js';
 import { EZGILER, HAFTA, NEFES, TEKRAR, EZGI_TEKRAR, OLCU, TAMAM, nefesHedefi, bosKayit, gecisDizisi, bittiMi, siradaki, bugune, isaretle, Izleyici } from './calisma.js';
 import { yedekle, yedekOku } from './yedek.js';
@@ -43,6 +44,7 @@ function paintHome() {
   bGuncelle();
   text('heroAlt', bittiMi(store.pratik) ? 'Bugünkü tamam, yarın devam' : `${store.pratik.gun + 1}. gün, yaklaşık 5 dakika`);
   $('scene').innerHTML = afis(store.hat);
+  calmayaBasla($('scene'));
   text('today', ms < 1000 ? 'Bugün bir ses ver' : `Bugün ${sure(ms)} çaldın`);
   $('today').classList.toggle('sigdir', ms >= 3600000); // saatli yazı uzun
   text('goalLeft', kalan() <= 0 ? 'Hedef tamam' : `Hedef ${store.goal} dk`);
@@ -110,6 +112,7 @@ async function route() {
   $('work').hidden = !view;
   scrollTo(0, 0);
   if (!view) { mic.stop(); paintHome(); return; }
+  calmaBitir();
   text('title', TITLES[view]);
   views[view].enter();
   if (!sessiz()) return listen();
