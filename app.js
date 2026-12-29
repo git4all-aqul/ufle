@@ -562,7 +562,7 @@ function eRitim(i) {
   const hiz = !teaching && tune.notalar ? hizi(Math.max(0, Math.min(i, song().length - 1))) * birim() : 0;
   $('eRitim').hidden = $('eMetro').hidden = !hiz;
   if (!hiz) return metronom.dur();
-  text('eRitim', `${tune.olcu ? `${tune.olcu.join('/')} ölçü, d` : 'D'}akikada ${Math.round(60000 / hiz)} vuruş`);
+  text('eRitim', `${tune.olcu ? `${tune.olcu.join('/')} ölçü · ` : ''}BPM: ${Math.round(60000 / hiz)}`);
   metronom.kur(hiz);
 }
 
