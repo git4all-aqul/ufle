@@ -65,8 +65,9 @@ function izle(notalar, calinan) {
 }
 test('sıradaki nota yarım sesten biraz fazla kaysa da sayılır, komşu nota sayılmaz', () => {
   assert.equal(izle([71], [[hzToMidi(510), 300]]), 1);
-  assert.equal(izle([71], [[70.42, 300]]), 1);
-  assert.equal(izle([71], [[71.65, 300]]), 0);
+  assert.equal(izle([71], [[hzToMidi(478.5), 300]]), 1);
+  assert.equal(izle([71], [[hzToMidi(511), 300]]), 0);
+  assert.equal(izle([71], [[hzToMidi(477), 300]]), 0);
 });
 test('hep tiz ya da pes çalan Si Do Re Do Si takılmaz', () => {
   const n = [71, 72, 74, 72, 71];
