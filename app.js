@@ -369,13 +369,19 @@ function klavye(id, tap) {
 function ortala(id, m) {
   requestAnimationFrame(() => { const b = $(id).querySelector(`[data-m="${m}"]`); $(id).scrollLeft = b.offsetLeft + b.offsetWidth / 2 - $(id).clientWidth / 2; });
 }
+/** Flütü ve basan parmakları çizer; parmak adları yalnız ekran okuyucuya söylenir */
+function flutCiz(id, m) {
+  $(id).hidden = m === null;
+  if (m === null) return;
+  const { left, right } = fingers(m);
+  $(id).innerHTML = fluteChart(pressed(m), id);
+  $(id).setAttribute('aria-label', `Sol el: ${left.join(', ') || 'boş'}. Sağ el: ${right.join(', ') || 'boş'}`);
+}
 function pShow(m) {
   store.finger = m; save();
-  const { left, right } = fingers(m);
   $('pName').innerHTML = `${noteName(m)}<small>${octave(m)}</small>`;
   drawStaff($('pStaff'), [{ m, plain: true }], 1);
-  $('pFlute').innerHTML = fluteChart(pressed(m));
-  $('pFlute').setAttribute('aria-label', `Sol el: ${left.join(', ') || 'boş'}. Sağ el: ${right.join(', ') || 'boş'}`);
+  flutCiz('pFlute', m);
   for (const b of $('pKeys').firstChild.children) b.setAttribute('aria-pressed', +b.dataset.m === m);
 }
 function pTap(m) { playKey(m, store.a4, 900); pShow(m); }
@@ -953,11 +959,8 @@ function takildim() {
   olcer.zorlandi();
   if (view === 'av') { hunt.hinted = true; aShow(); }
   if (view === 'bugun' && adim.av) { adim.ipucu = true; bGoster(); say('bSay', `Bu ${full(m)}`); }
-  const flutte = m >= FLUTE_LOW && m <= FLUTE_HIGH, { left, right } = flutte ? fingers(m) : { left: [], right: [] };
   text('kTitle', full(m));
-  $('kFlute').innerHTML = flutte ? fluteChart(pressed(m)) : '';
-  text('kLeft', left.join(', ') || 'boş');
-  text('kRight', right.join(', ') || 'boş');
+  flutCiz('kFlute', m >= FLUTE_LOW && m <= FLUTE_HIGH ? m : null);
   text('kGec', view === 'bugun' ? 'Çaldım ama duymadı' : 'Bu notayı geç'); // günlük çalışmada geçmek yok, duyulmayan da ilerler
   $('takil').showModal();
 }

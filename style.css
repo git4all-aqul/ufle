@@ -157,7 +157,7 @@ h3 { font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -.02e
 .ghost { flex: 1; min-height: 56px; border-radius: 16px; background: var(--well); font-size: 18px; font-weight: 600; }
 
 .ghost.tek { flex: none; width: 100%; }
-#kFlute { margin: 0 -20px; } #yOnay .main { flex: 1; width: auto; min-height: 56px; font-size: 18px; }
+#kFlute { margin: 10px -20px 26px; } #yOnay .main { flex: 1; width: auto; min-height: 56px; font-size: 18px; }
 
 .link { width: 100%; min-height: 48px; margin-top: 6px; color: var(--dim); }
 #eTeach .main { margin-top: 12px; }
@@ -240,8 +240,6 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 .note small { font-size: .5em; color: var(--dim); margin-left: .08em; letter-spacing: 0; }
 .note .staff { flex: 1; width: 50%; height: clamp(100px, 20vh, 170px); margin: 0; }
 #pFlute { margin: auto -20px; }
-.eller { display: grid; gap: 4px; margin: 0 0 12px; font-size: clamp(17px, 4.9vw, 21px); line-height: 1.25; }
-.eller div { display: flex; gap: 10px; } .eller dt { color: var(--dim); flex: none; width: 3.2em; } .eller dd { margin: 0; font-weight: 600; }
 /* Kenarda yarım tuş görünür ki kaydığı anlaşılsın */
 .kayan { --tus: calc(min(100vw, 520px) / 7.5); margin: 0 -20px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 .kayan::-webkit-scrollbar { display: none; }
