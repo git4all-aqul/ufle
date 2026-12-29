@@ -20,7 +20,7 @@ export const TILES = {
 /** Defterim'deki küçük metronom, 90x100. Kolu ve ağırlığı metronom.js oynatır */
 export const METRONOM = svg(90, 100, `${gk('M35 6H55C57 6 58 7 58.500 9L74 92C74 94 73 95 71 95H19C17 95 16 94 16 92L31.500 9C32 7 33 6 35 6Z', 'yun')}${f('M50 6H55C57 6 58 7 58.500 9L74 92C74 94 73 95 71 95H61Z', 'yunK')}
   ${f('M37 14H52L60 70H29Z', 'krem')}${l('M41 24H49M40 34H50M39 44H51M37 54H53', 'gumusK', 1.6)}
-  <g class="kol">${l('M45 78L45 8', 'kirmizi', 3)}<g class="agir">${f('M38 17H52L50 30H40Z', 'murekkep')}</g></g>${f('M24 74H66L68 84H22Z', 'yunK')}${daire(45, 79, 2.6, 'altin')}`);
+  <g class="kol">${l('M45 78L45 3', 'murekkep', 7.8)}${l('M45 78L45 3', 'altin', 4.4)}<g class="agir">${f('M34 13H56L52.500 31H37.500Z', 'altin', 'stroke="var(--r-murekkep)" stroke-width="2"')}</g></g>${f('M24 74H66L68 84H22Z', 'yunK')}${daire(45, 79, 2.6, 'altin')}`);
 
 /** Parmaklar: gerçek flütün perde düzeni, çalanın gözünden, ağız tarafı solda. on: fingering.js'teki basılan perdeler. 390x168
     Krem perdelere parmak basar, basılan altın olur. Gümüş kapaklar mekanizmayla kendiliğinden iner kalkar.
