@@ -11,6 +11,10 @@ export const TILES = {
   uzun: svg(80, 80, f('M12 22C24 4 58 2 70 20C80 36 78 62 60 72C40 82 14 76 8 56C4 42 4 34 12 22Z', 'lila') + f('M20 74C22 48 34 20 62 8C66 34 50 58 26 66Z', 'krem') + f('M20 74C34 54 48 34 62 8C66 34 50 58 26 66Z', 'altin') + l('M16 78C26 56 42 34 58 14M27 58L24 46M37 44L36 32M35 52L46 50M45 38L56 35', 'murekkep', 2.2)),
   // Bir nota
   av: svg(80, 80, f('M10 28C16 8 46 2 62 14C78 26 78 54 64 68C48 80 18 76 10 58C4 46 6 40 10 28Z', 'mercan') + f('M47 14C50 26 66 28 64 46C60 38 54 36 51 36V58A12 9 -18 1 1 45 51V14Z', 'murekkep')),
+  // Dil vuruşu: art arda kısa notalar
+  dil: svg(80, 80, f('M10 28C16 8 46 2 62 14C78 26 78 54 64 68C48 80 18 76 10 58C4 46 6 40 10 28Z', 'altin') + [16, 34, 52].map((x) => f(`M${x + 11} 20L${x + 15} 20V52A7.500 5.800 -18 1 1 ${x + 11} 47Z`, 'murekkep') + daire(x + 8, 65, 2.6, 'kirmizi')).join('')),
+  // Kupa: günün meydan okuması
+  gorev: svg(80, 80, f('M12 22C24 4 58 2 70 20C80 36 78 62 60 72C40 82 14 76 8 56C4 42 4 34 12 22Z', 'deniz') + l('M27 24C12 22 14 42 31 42M53 24C68 22 66 42 49 42', 'altinK', 4) + f('M25 16H55C56 34 52 46 43 49V58H37V49C28 46 24 34 25 16Z', 'altin') + f('M44 16H55C56 34 52 46 43 49L40 50C46 42 46 28 44 16Z', 'altinK') + f('M27 58L54 57L56 66L25 67Z', 'murekkep')),
   // Perdelere basan parmaklar
   parmak: svg(80, 80, f('M8 34C8 12 36 2 56 10C76 18 80 46 70 62C58 78 26 78 14 62C8 54 8 44 8 34Z', 'altin') + PARMAK_SIMGE),
   // Notaların yazıldığı defter

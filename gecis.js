@@ -34,10 +34,8 @@ export function gecisEkle(kayit, ornek) {
 
 export const zorMu = (kayit, [a, b]) => { const g = kayit[anahtar(a, b)]; return !!g && g.z >= ESIK && Math.round(g.n * g.z) >= EN_AZ; };
 
-/** En zor geçiş: [nota, nota]; yoksa null. dizi'de zaten yan yana olan seçilmez */
-export function zorGecis(kayit, dizi) {
-  if (!Array.isArray(dizi)) return null; // son gün karışık nota çalınır
-  const yanYana = new Set(dizi.map((m, i) => anahtar(m, dizi[(i + 1) % dizi.length])));
-  const [en] = Object.keys(kayit).filter((k) => !yanYana.has(k) && zorMu(kayit, k.split('-').map(Number))).sort((a, b) => kayit[b].z - kayit[a].z || kayit[b].n - kayit[a].n);
+/** En zor geçiş: [nota, nota]; yoksa null */
+export function zorGecis(kayit) {
+  const [en] = Object.keys(kayit).filter((k) => zorMu(kayit, k.split('-').map(Number))).sort((a, b) => kayit[b].z - kayit[a].z || kayit[b].n - kayit[a].n);
   return en ? en.split('-').map(Number) : null;
 }

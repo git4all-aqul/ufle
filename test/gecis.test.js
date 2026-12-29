@@ -21,21 +21,19 @@ function cal(dizi, { vurus = 700, yavas, yanlis, tur = 3 } = {}) {
 const EZGI = [[67, 1], [67, 1], [74, 2], [72, 1], [71, 0.5], [69, 1.5], [67, 1]];
 
 test('düzgün çalınca zor geçiş çıkmaz, ağır ya da hızlı çalmak fark etmez', () => {
-  for (const vurus of [350, 700, 2500]) assert.equal(zorGecis(cal(EZGI, { vurus }), [71, 72]), null);
+  for (const vurus of [350, 700, 2500]) assert.equal(zorGecis(cal(EZGI, { vurus })), null);
 });
 test('yavaşlanan ya da yanlış ses çıkan geçiş bulunur', () => {
-  assert.deepEqual(zorGecis(cal(EZGI, { yavas: '67-74' }), [71, 72]), [67, 74]);
-  assert.deepEqual(zorGecis(cal(EZGI, { yanlis: '72-71' }), [67, 69]), [71, 72]);
+  assert.deepEqual(zorGecis(cal(EZGI, { yavas: '67-74' })), [67, 74]);
+  assert.deepEqual(zorGecis(cal(EZGI, { yanlis: '72-71' })), [71, 72]);
 });
 test('iki denemenin ikisi de zorsa yeter, biri yetmez', () => {
   const k = '67-71', o = (zor) => ({ k, oran: 1, zor });
   assert.ok(zorMu(gecisEkle({}, [o(true), o(true)]), [67, 71]));
   assert.ok(!zorMu(gecisEkle({}, [o(true), o(false)]), [67, 71]));
 });
-test('tek sefer takılmak yetmez; gün zaten çalıştırıyorsa eklenmez', () => {
-  assert.equal(zorGecis(cal(EZGI, { yavas: '67-74', tur: 1 }), [71, 72]), null);
-  assert.equal(zorGecis(cal(EZGI, { yavas: '67-74' }), [67, 74]), null);
-  assert.equal(zorGecis(cal(EZGI, { yavas: '67-74' }), 'av'), null);
+test('tek sefer takılmak yetmez', () => {
+  assert.equal(zorGecis(cal(EZGI, { yavas: '67-74', tur: 1 })), null);
 });
 test('düzelen geçiş listeden çıkar', () => {
   let k = cal(EZGI, { yavas: '67-74' });
