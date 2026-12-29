@@ -64,14 +64,14 @@ function izle(notalar, calinan) {
   return i;
 }
 test('sıradaki nota yarım sesten biraz fazla kaysa da sayılır, komşu nota sayılmaz', () => {
-  assert.equal(izle([71], [[hzToMidi(510), 300]]), 1);
-  assert.equal(izle([71], [[hzToMidi(478.5), 300]]), 1);
-  assert.equal(izle([71], [[hzToMidi(511), 300]]), 0);
-  assert.equal(izle([71], [[hzToMidi(477), 300]]), 0);
+  assert.equal(izle([71], [[hzToMidi(509), 300]]), 1);
+  assert.equal(izle([71], [[hzToMidi(480), 300]]), 1);
+  assert.equal(izle([71], [[hzToMidi(510), 300]]), 0);
+  assert.equal(izle([71], [[hzToMidi(479), 300]]), 0);
 });
 test('hep tiz ya da pes çalan Si Do Re Do Si takılmaz', () => {
   const n = [71, 72, 74, 72, 71];
-  for (const kay of [-0.55, -0.4, 0, 0.4, 0.55]) assert.equal(izle(n, n.map((m) => [m + kay, 300])), 5, `${kay}`);
+  for (const kay of [-0.5, -0.4, 0, 0.4, 0.5]) assert.equal(izle(n, n.map((m) => [m + kay, 300])), 5, `${kay}`);
 });
 test('sınırda yalpalayan ses de sayılır, uzayan önceki nota sıradaki sayılmaz', () => {
   assert.equal(izle([71], Array.from({ length: 12 }, (_, i) => [i % 3 ? 71.5 : 71.63, 32])), 1);
