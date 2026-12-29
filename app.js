@@ -563,14 +563,15 @@ function eHush(then, ended = false) {
 
 /* Parçanın ölçüsü ve hızı başlığın altında, küçük metronom notaların altında (metronom.js) */
 const metronom = new Metronom($('eMetro'));
-const birim = () => 4 / (tune.olcu?.[1] ?? 4); // metronomun bir vuruşu, dörtlük cinsinden
+const olcusu = (i) => tune.olculer?.findLast(([bas]) => i >= bas)?.[1] ?? tune.olcu; // o notadaki ölçü
+const birim = (i) => 4 / (olcusu(i)?.[1] ?? 4); // metronomun bir vuruşu, dörtlük cinsinden
 /** i. nota parçanın kaçıncı vuruşunda başlar */
-const vurusYeri = (i) => tune.notalar.slice(0, i).reduce((x, [, b, e = 0]) => x + b + e, tune.giris ?? 0) / birim();
+const vurusYeri = (i) => tune.notalar.slice(0, i).reduce((x, [, b, e = 0], k) => x + (b + e) / birim(k), (tune.giris ?? 0) / birim(0));
 function eRitim(i) {
-  const hiz = !teaching && tune.notalar ? hizi(Math.max(0, Math.min(i, song().length - 1))) * birim() : 0;
+  const n = Math.max(0, Math.min(i, song().length - 1)), hiz = !teaching && tune.notalar ? hizi(n) * birim(n) : 0;
   $('eRitim').hidden = $('eMetro').hidden = !hiz;
   if (!hiz) return metronom.dur();
-  text('eRitim', `${tune.olcu ? `${tune.olcu.join('/')} ölçü · ` : ''}BPM: ${Math.round(60000 / hiz)}`);
+  text('eRitim', `${tune.olcu ? `${olcusu(n).join('/')} ölçü · ` : ''}BPM: ${Math.round(60000 / hiz)}`);
   metronom.kur(hiz);
 }
 
@@ -580,7 +581,7 @@ let akan = ''; // dizekte şu an akan
 const eNotalar = () => { const l = lens(); return song().map((m, i) => { const beats = vurusu(i, l); return { m, beats, plain: !beats, diyez: tune.diyez?.includes(m % 12), nefes: es(i) > 0, label: ad(m), i, sure: tune.notalar ? beats : (l[i] ?? BEAT) / BEAT, es: es(i), carpma: carpma(i).map((c) => ({ m: c, label: ad(c) })) }; }); };
 function eAkit(at, ms) {
   const anahtar = JSON.stringify([tune.id, song(), lens()]);
-  if (anahtar !== akan) { akan = anahtar; akis.ciz(eNotalar(), tune); }
+  if (anahtar !== akan) { akan = anahtar; tut.sifirla(); akis.ciz(eNotalar(), tune); }
   akis.boya(at);
   if (ms) akis.git(at, ms);
 }
@@ -657,7 +658,7 @@ function eFrame(r, _, t) {
     return;
   }
   // Tekrar eden nota: yeniden dil vur ya da biraz daha tut. Arada es varsa uzayan ses tekrar değildir, daha çok beklenir
-  if (!(r.played || (!repeat && r.held > 0) || (repeat && t - tuneT > (es(step - 1) ? lens()[step - 1] + es(step - 1) * hizi(step - 1) + 1000 : Math.max(500, (lens()[step - 1] ?? 0) + 100))))) return;
+  if (!(r.played || (!repeat && r.held > 0) || (repeat && t - tuneT > (es(step - 1) ? lens()[step - 1] + es(step - 1) * hizi(step - 1) + 1000 : Math.max(500, (lens()[step - 1] ?? 0) * Math.max(1, tut.tempo) + 100))))) return;
   olcer.nota(want, t, lens()[step] ?? 450);
   if (repeat && !r.played) oto = step;
   eSonraki(t);
@@ -669,7 +670,7 @@ function eSonraki(t) {
   takilKapat();
   eShow(step, 0);
   eTutBasla(step - 1, t);
-  if (tune.notalar) metronom.vur(vurusYeri(step - 1) + DUYMA_MS / hizi(step - 1) / birim());
+  if (tune.notalar) metronom.vur(vurusYeri(step - 1) + DUYMA_MS / hizi(step - 1) / birim(step - 1));
   if (step < s.length) return say('eSay', '');
   if (tune.notalar) setTimeout(() => { if (tune && step >= song().length) metronom.dur(); }, lens().at(-1)); // son nota da sayılsın
   olcerYaz();
@@ -779,7 +780,8 @@ const bHiz = (a) => (a.hizlar[Math.min(a.hizlar.length - 1, Math.floor(a.izle.i 
 function bAkan(parca, hizlar) {
   const s = bolum(parca), bir = s.flat(), eski = parca.eski < parca.satir ? s.slice(0, parca.eski).flat().length : 0;
   const a = { kip: 'parca', parca, s, bir, eski, hizlar };
-  a.izle = new Izleyici(Array(hizlar.length).fill(bir.map(([m]) => m)).flat(), 0, (i) => (i % bir.length ? bir[i % bir.length - 1][1] * bHiz(a) : null));
+  bTut.sifirla();
+  a.izle = new Izleyici(Array(hizlar.length).fill(bir.map(([m]) => m)).flat(), 0, (i) => (i % bir.length ? bir[i % bir.length - 1][1] * bHiz(a) * Math.max(1, bTut.tempo) : null));
   bAkis.ciz(bir.map(([m, sure], i) => ({ m, beats: sure, sure, es: 0, label: noteName(m), i })), { olcu: [4, 4], devam: parca.satir < EZGILER[parca.ezgi].satirlar.length });
   if (eski) bAkis.nt.forEach((g, i) => g.toggleAttribute('data-yeni', i >= eski));
   return a;

@@ -13,9 +13,13 @@ test('çarpma, hız değişimi ve uzun bağlı nota okunur', () => {
   const n = { hizlar: [[1, 700]], notalar: [[60, 3.5], [62, 8, 0, [64, 65]]] };
   assert.deepEqual(parcaOku(yaz(n)), { ...p, ...n });
 });
+test('ölçü, giriş vuruşu ve parça içinde değişen ölçü okunur', () => {
+  const o = { olcu: [3, 8], giris: 1, olculer: [[2, [4, 4]]] };
+  assert.deepEqual(parcaOku(yaz(o)), { ...p, ...o });
+});
 test('bozuk ya da başka dosya kabul edilmez', () => {
   for (const m of ['', 'merhaba', 'null', '[]', yaz().slice(0, 40), yaz({ uygulama: 'ufle' })]) assert.equal(parcaOku(m), null);
-  for (const kotu of [{ ad: '' }, { ad: 5 }, { vurus: 0 }, { diyez: [1] }, { notalar: [] }, { notalar: [[59, 1]] }, { notalar: [[60, 0.3]] }, { notalar: [['60', 1]] }, { notalar: [[60, 1, -1]] }, { notalar: [[60, 1, 0, [20]]] }, { hizlar: [[0, 5]] }]) assert.equal(parcaOku(yaz(kotu)), null, JSON.stringify(kotu));
+  for (const kotu of [{ ad: '' }, { ad: 5 }, { vurus: 0 }, { diyez: [1] }, { notalar: [] }, { notalar: [[59, 1]] }, { notalar: [[60, 0.3]] }, { notalar: [['60', 1]] }, { notalar: [[60, 1, -1]] }, { notalar: [[60, 1, 0, [20]]] }, { hizlar: [[0, 5]] }, { olcu: [3] }, { olcu: [4, 3] }, { giris: 1 }, { olculer: [[1, [2, 4]]] }, { olcu: [4, 4], olculer: [[0, 1]] }]) assert.equal(parcaOku(yaz(kotu)), null, JSON.stringify(kotu));
 });
 test('aynı adlı parça yenisiyle değişir, diğerleri kalır', () => {
   const b = { ...p, ad: 'Başka' }, yeni = { ...p, vurus: 500 };

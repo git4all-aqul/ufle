@@ -189,7 +189,8 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 .akis { position: relative; flex: none; margin: 0 -20px; touch-action: none; cursor: grab; }
 .akis svg { position: absolute; top: 0; left: 0; height: 100%; max-height: none; }
 .akis .zemin { width: 100%; }
-.akis .serit { left: 50%; will-change: transform; }
+.akis .serit { position: absolute; top: 0; left: 50%; will-change: transform; }
+.akis i { position: absolute; overflow: hidden; border-radius: 5px; pointer-events: none; } .akis u { display: block; height: 100%; background: var(--gold); will-change: transform; }
 .akis > div { position: absolute; inset: 0; overflow: hidden; --sil: linear-gradient(90deg, transparent 44px, #000 76px calc(100% - 36px), transparent); -webkit-mask: var(--sil); mask: var(--sil); }
 .akis .sure { fill: var(--line); stroke: none; opacity: .55; } .akis .dolu { fill: var(--gold); stroke: none; }
 .akis .now .open { fill: var(--bg); }

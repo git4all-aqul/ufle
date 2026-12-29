@@ -36,6 +36,7 @@ export function sinirlar(notes) {
   return [Math.max(8, ...ps) + 3, Math.min(-7, ...ps) - 2];
 }
 
+const OLCU_YER = 24; // parça içinde değişen ölçünün sayılarına ayrılan yer
 const ES_YER = 14, CIZGI_YER = 9; // bir es işaretine ve ölçü çizgisine ayrılan yer
 /** Esin işaretleri: 1.5 -> dörtlük ve sekizlik es. yer: vuruşun neresinde başladığı; önce vuruş tamamlanır */
 export function esler(es, yer = 0) {
@@ -58,34 +59,37 @@ function girisBul(notes) {
   return en;
 }
 /** Notaların nasıl yazılacağı. olcu: [3, 4] gibi, yoksa ölçü çizgisi konmaz. giris: ilk notadan önceki vuruş.
-    devam: parçanın yalnızca başı çalınıyor, bitiş çizgisi konmaz.
-    Her nota için: { kiris (kirişle bağlı notaların sıraları), bagli ([ilk, ikinci] süre), bolen (bağın ortasından ölçü çizgisi geçer), ard: [es süresi | 'cizgi' | 'son'] } */
-export function yazim(notes, { olcu, giris, devam } = {}) {
-  const boy = olcu ? (olcu[0] * 4) / olcu[1] : Infinity, vurus = olcu?.[1] === 8 ? 1.5 : 1;
+    olculer: parça içinde ölçü değişiyorsa [[kaçıncı notadan başlar, [2, 4]]]. devam: parçanın yalnızca başı çalınıyor, bitiş çizgisi konmaz.
+    Her nota için: { kiris (kirişle bağlı notaların sıraları), bagli ([ilk, ikinci] süre), bolen (bağın ortasından ölçü çizgisi geçer), ard: [es süresi | 'cizgi' | 'son'], olcu: burada başlayan yeni ölçü } */
+export function yazim(notes, { olcu, giris, olculer = [], devam } = {}) {
+  const boyu = (o) => (o ? (o[0] * 4) / o[1] : Infinity), vurusu = (o) => (o?.[1] === 8 ? 1.5 : 1);
+  let boy = boyu(olcu), vurus = vurusu(olcu);
   let yer = (giris ?? (olcu ? 0 : girisBul(notes))) % boy;
   const y = notes.map((n, i) => {
+    const yeni = olculer.find(([k]) => k === i)?.[1];
+    if (yeni) { boy = boyu(yeni); vurus = vurusu(yeni); yer = 0; }
     const bas = yer, ard = [], bol = bas + n.sure > boy && !n.plain ? boy - bas : 0;
     const bagli = bol && YAZILIR.includes(bol) && YAZILIR.includes(n.beats - bol) ? [bol, n.beats - bol] : (!n.plain && BAGLI[n.beats]) || null;
     yer += n.sure;
     let es = n.es ?? 0;
-    const cizgi = () => { if (yer >= boy) { if (yer === boy && (devam || i < notes.length - 1)) ard.push('cizgi'); yer %= boy; } };
+    const cizgi = () => { if (yer >= boy) { if (yer % boy === 0 && (devam || i < notes.length - 1)) ard.push('cizgi'); yer %= boy; } };
     cizgi();
     while (es >= 0.25) { const e = Math.min(es, boy - yer); ard.push(...esler(e, yer)); es -= e; yer += e; cizgi(); }
     if (i === notes.length - 1 && !devam) ard.push('son');
-    return { bas, ard, bagli, bolen: !!bol && bagli?.[0] === bol, kiris: null };
+    return { bas, ard, bagli, bolen: !!bol && bagli?.[0] === bol, kiris: null, olcu: yeni, boy, vurus };
   });
   // Kiriş: aynı vuruşa düşen, arasında es olmayan kısa notalar
   let gruplar = [];
   notes.forEach((n, i) => {
     if (n.plain || !(n.beats < 1)) return;
     const son = gruplar.at(-1), o = i - 1;
-    if (son?.at(-1) === o && !y[o].ard.length && Math.floor(y[o].bas / vurus) === Math.floor(y[i].bas / vurus) && y[i].bas > y[o].bas) son.push(i);
+    if (son?.at(-1) === o && !y[o].ard.length && Math.floor(y[o].bas / y[i].vurus) === Math.floor(y[i].bas / y[i].vurus) && y[i].bas > y[o].bas) son.push(i);
     else gruplar.push([i]);
   });
   // Yarım ölçüyü dolduran dört sekizlik tek kirişte
-  if (vurus === 1 && olcu && boy % 2 === 0) gruplar = gruplar.reduce((t, g) => {
+  gruplar = gruplar.reduce((t, g) => {
     const o = t.at(-1), sekiz = (a) => a.length === 2 && a.every((i) => notes[i].beats === 0.5);
-    if (o && sekiz(o) && sekiz(g) && o[1] === g[0] - 1 && y[o[0]].bas % 2 === 0 && y[g[0]].bas === y[o[0]].bas + 1 && !y[o[1]].ard.length) o.push(...g); else t.push(g);
+    if (o && sekiz(o) && sekiz(g) && o[1] === g[0] - 1 && y[g[0]].vurus === 1 && y[g[0]].boy % 2 === 0 && y[o[0]].bas % 2 === 0 && y[g[0]].bas === y[o[0]].bas + 1 && !y[o[1]].ard.length) o.push(...g); else t.push(g);
     return t;
   }, []);
   for (const g of gruplar) if (g.length > 1) for (const i of g) y[i].kiris = g;
@@ -145,8 +149,9 @@ export function drawStaff(svg, notes, slots = SATIR, [hi, lo] = sinirlar(notes))
 export function drawFlow(zemin, serit, notes, olcu = {}) {
   const yz = yazim(notes, olcu), [hi, lo] = sinirlar(notes), [ust, alt] = kirisSiniri(notes, yz);
   const top = Math.min(-hi * 5, ust - 2), bottom = Math.max(-lo * 5, alt - 4) + 34, boy = bottom - top, bas = olcu.olcu ? 62 : 30; // bas: ilk notanın solu
+  const onda = (i) => CARPMA * (notes[i]?.carpma?.length ?? 0) + (yz[i]?.olcu ? OLCU_YER : 0); // notanın önünde duranların yeri
   // Sıradaki notanın diyezi ya da bemolü öncekine değmesin diye önünde yer kalır
-  const ara = notes.map((n, i) => Math.max((ACC[notes[i + 1]?.m % 12] ? 36 : 26) + ardYer(yz[i].ard), 16 + 24 * Math.min(6, n.sure + n.es), yz[i].bagli ? 58 : 0) + CARPMA * (notes[i + 1]?.carpma?.length ?? 0));
+  const ara = notes.map((n, i) => Math.max((ACC[notes[i + 1]?.m % 12] ? 36 : 26) + ardYer(yz[i].ard), 16 + 24 * Math.min(6, n.sure + n.es), yz[i].bagli ? 58 : 0) + onda(i + 1));
   const xs = ara.map(((x) => (a) => (x += a) - a)(bas));
   const en = (xs.at(-1) ?? 0) + Math.max(70, (ara.at(-1) ?? 0) + 10); // son nota bağlıysa bağı da sığsın
   zemin.setAttribute('viewBox', `0 ${top} 2000 ${boy}`);
@@ -158,17 +163,18 @@ export function drawFlow(zemin, serit, notes, olcu = {}) {
   const kirisler = kirisleri(notes, yz, xs);
   notes.forEach((n, i) => {
     const { ard, bagli, bolen } = yz[i], x = xs[i], a = ara[i];
-    nota(serit, { ...n, nefes: false }, x, (ara[i - 1] ?? 40) / 2, a / 2, top, bottom, { bagli, bolen, kiris: kirisler[i] });
+    nota(serit, { ...n, nefes: false }, x, (ara[i - 1] ?? 40) / 2, (a - onda(i + 1)) / 2, top, bottom, { bagli, bolen, kiris: kirisler[i] });
     // Esler notanın süresinden sonraki boşluğa yayılır, ölçü çizgisi sıradaki notanın hemen önünde
-    const sag = i < notes.length - 1 ? x + a - (ACC[notes[i + 1].m % 12] ? 26 : 13) - CARPMA * (notes[i + 1].carpma?.length ?? 0) : x + Math.max(50, a);
-    const sonda = typeof ard.at(-1) === 'string', orta = sonda ? ard.slice(0, -1) : ard, sol = x + Math.max(12, (a * n.sure) / (n.sure + n.es) - 4), yer = sag - (sonda ? 3 : 0) - sol;
+    const sag = i < notes.length - 1 ? x + a - (ACC[notes[i + 1].m % 12] ? 26 : 13) - onda(i + 1) : x + Math.max(50, a);
+    const sonda = typeof ard.at(-1) === 'string', orta = sonda ? ard.slice(0, -1) : ard, sol = x + Math.max(12, ((a - onda(i + 1)) * n.sure) / (n.sure + n.es) - 4), yer = sag - (sonda ? 3 : 0) - sol;
     orta.forEach((e, k) => ardCiz(serit, sol + (yer * (k + 0.5)) / orta.length, e));
     if (sonda) ardCiz(serit, sag, ard.at(-1));
+    if (yz[i + 1]?.olcu) olcuCiz(serit, sag + 14, yz[i + 1].olcu);
   });
   const dolgu = notes.map((n, i) => {
     const w = (ara[i] * n.sure) / (n.sure + n.es) - 4, yer = { x: xs[i], y: bottom - 27, height: 7, rx: 3.5 };
     make('rect', { ...yer, width: w, class: 'sure' }, serit);
-    return { e: make('rect', { ...yer, width: 0, class: 'dolu' }, serit), w };
+    return { e: make('rect', { ...yer, width: 0, class: 'dolu' }, serit), w, x: yer.x, y: yer.y - top, h: yer.height };
   });
   return { xs, en, boy, dolgu };
 }
@@ -185,7 +191,7 @@ function esCiz(g, x, b) {
     Döner: { olcek (dizek biriminden piksele), boy (dizek birimiyle), satirlar: [{ bas, y, top, bottom, xs, ara }] } */
 export function sayfaDuzeni(notes, en, boy, olcu = {}, enCok = EN_BUYUK) {
   const yz = yazim(notes, olcu);
-  const on = notes.map((n) => 11 + (ACC[n.m % 12] ? 11 : 0) + CARPMA * (n.carpma?.length ?? 0)); // notanın solunda gereken yer
+  const on = notes.map((n, i) => 11 + (ACC[n.m % 12] ? 11 : 0) + CARPMA * (n.carpma?.length ?? 0) + (yz[i].olcu ? OLCU_YER : 0)); // notanın solunda gereken yer
   const ard = notes.map((n, i) => Math.max(yz[i].bagli ? (yz[i].bolen ? 50 : 44) : n.beats < 1 && !yz[i].kiris && yz[i].ard.length ? 18 : 13, 9 + 5 * Math.min(4, n.sure + n.es)) + ardYer(yz[i].ard));
   const dene = (olcek) => {
     const satirlar = [];
@@ -225,7 +231,8 @@ export function drawSayfa(svg, notes, en, boy, olcu = {}) {
     if (!bas && olcu.olcu) olcuCiz(g, SOL + 6, olcu.olcu);
     const xs = Array(bas).fill(null).concat(yer.map((n) => n.x)), kirisler = kirisleri(notes, d.yz, xs);
     yer.forEach(({ x, on, ard }, k) => {
-      const { ard: es, bagli, bolen } = d.yz[bas + k];
+      const { ard: es, bagli, bolen, olcu: yeni } = d.yz[bas + k];
+      if (yeni) olcuCiz(g, x - on + 12, yeni);
       nota(g, { ...notes[bas + k], i: undefined, nefes: false, bag: bolen ? 34 : 28 }, x, on, ard, top, bottom, { bagli, bolen, kiris: kirisler[bas + k] });
       let ex = x + ard - ardYer(es);
       for (const e of es) { const en = ardYer([e]); ardCiz(g, ex + en / 2, e); ex += en; }

@@ -55,3 +55,8 @@ test('parçanın yalnızca başı çalınırken bitiş çizgisi çıkmaz', () =>
   const son = (n) => yaz(Array(n).fill([71, 1]), { olcu: [4, 4], devam: true }).at(-1).ard;
   assert.deepEqual([son(4), son(5)], [['cizgi'], []]);
 });
+test('parça içinde ölçü değişince çizgiler ve kirişler yeni ölçüye uyar', () => {
+  const y = yaz([...Array(3).fill([71, 0.5]), ...Array(8).fill([72, 0.5]), [71, 1]], { olcu: [3, 8], olculer: [[3, [4, 4]]] });
+  assert.deepEqual(gruplar(y), [[0, 1, 2], [3, 4, 5, 6], [7, 8, 9, 10]]);
+  assert.deepEqual([y[2].ard, y[3].olcu, y[10].ard, y[4].olcu], [['cizgi'], [4, 4], ['cizgi'], undefined]);
+});

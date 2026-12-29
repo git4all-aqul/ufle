@@ -12,20 +12,23 @@ export class Akis {
     this.yer = 0;    // çizgideki yer (px)
     this.kare = 0;
     this.elde = -Infinity;
-    el.innerHTML = '<svg class="staff zemin" preserveAspectRatio="xMinYMid slice" aria-hidden="true"></svg><b></b><div><svg class="staff serit" aria-hidden="true"></svg></div>';
-    [this.zemin, this.serit] = el.querySelectorAll('svg');
+    el.innerHTML = '<svg class="staff zemin" preserveAspectRatio="xMinYMid slice" aria-hidden="true"></svg><b></b><div><div class="serit"><svg class="staff" aria-hidden="true"></svg><i><u></u></i></div></div>';
+    [this.zemin, this.notalar] = el.querySelectorAll('svg');
+    this.serit = el.querySelector('.serit');
+    this.akan = el.querySelector('i'); // dolmakta olan şerit; her karede bütün dizek yeniden çizilmesin diye ayrı durur
     this.dolgu = [];
     this.#surukle(dokun);
   }
 
   /** olcu: { olcu, giris }, tunes.js'teki gibi; yoksa ölçü çizgisi çıkmaz */
   ciz(notalar, olcu) {
-    const { xs, en, boy, dolgu } = drawFlow(this.zemin, this.serit, notalar, olcu);
+    const { xs, en, boy, dolgu } = drawFlow(this.zemin, this.notalar, notalar, olcu);
     this.xs = xs.map((x) => x * OLCEK);
-    this.dolgu = dolgu;
+    this.dolgu = dolgu.map((d) => ({ ...d, oran: 0 }));
+    this.akanda = -1; this.akan.hidden = true;
     this.el.style.height = this.serit.style.height = `${boy * OLCEK}px`;
     this.serit.style.width = `${en * OLCEK}px`;
-    this.nt = [...this.serit.querySelectorAll('.nt')];
+    this.nt = [...this.notalar.querySelectorAll('.nt')];
     this.dur();
     this.#koy(0);
   }
@@ -33,24 +36,37 @@ export class Akis {
   /** at: sıradaki nota. calan: ondan önceki nota hâlâ ses veriyor. at === nota sayısı: hepsi çalındı */
   boya(at, calan = false) {
     const n = this.nt.length, simdi = calan ? at - 1 : at;
-    this.nt.forEach((g, i) => g.setAttribute('class', `nt ${simdi >= n || i === simdi ? 'now' : i < simdi ? 'done' : ''}`));
+    this.nt.forEach((g, i) => { const c = `nt ${simdi >= n || i === simdi ? 'now' : i < simdi ? 'done' : ''}`; if (g.getAttribute('class') !== c) g.setAttribute('class', c); });
     if (!calan) for (let i = at; i < n; i++) this.doldur(i, 0);
   }
 
   /** i. notanın şeridini boyar. oran: 0-1 */
-  doldur(i, oran) { const d = this.dolgu[i]; d?.e.setAttribute('width', d.w * Math.min(1, oran)); }
+  doldur(i, oran) {
+    const d = this.dolgu[i], o = Math.min(1, oran);
+    if (!d) return;
+    const doluyor = o > 0 && o < 1;
+    if (this.akanda >= 0 && (this.akanda !== i || !doluyor)) { const a = this.dolgu[this.akanda]; this.akanda = -1; this.akan.hidden = true; this.#yaz(a, a.oran); }
+    if (!doluyor) return this.#yaz(d, o);
+    if (this.akanda !== i) {
+      this.akanda = i; this.akan.hidden = false;
+      Object.assign(this.akan.style, { left: `${d.x * OLCEK}px`, top: `${d.y * OLCEK}px`, width: `${d.w * OLCEK}px`, height: `${d.h * OLCEK}px` });
+    }
+    d.oran = o;
+    this.akan.firstChild.style.transform = `translate3d(${(o - 1) * 100}%, 0, 0)`;
+  }
+  #yaz(d, oran) { d.oran = oran; if (d.yazili !== oran) d.e.setAttribute('width', d.w * (d.yazili = oran)); }
 
-  /** i. notayı ms içinde çizgiye getirir. tut: bu sırada bir önceki notanın şeridi bu sürede dolar (ms) */
-  git(i, ms, tut = 0) {
+  /** i. notayı ms içinde çizgiye getirir. tut: bu sırada bir önceki notanın şeridi bu sürede dolar (ms). yumusak: birden durmaz, çizgiye yaklaşırken yavaşlar */
+  git(i, ms, tut = 0, yumusak = false) {
     const bas = this.yer, son = this.xs[Math.max(0, Math.min(this.xs.length - 1, i))], t0 = performance.now(), hareket = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.dur();
     if (!(ms > 0)) return this.#koy(son);
     if (!hareket) this.#koy(son);
     const adim = (t) => {
-      const gecen = Math.max(0, t - t0), p = Math.min(1, gecen / ms);
+      const gecen = Math.max(0, t - t0), u = gecen / ms, p = yumusak && u > 0.7 ? (u > 2.5 ? 1 : 1 - 0.3 * Math.exp((0.7 - u) / 0.3)) : Math.min(1, u);
       if (hareket) this.#koy(bas + (son - bas) * p);
       if (tut) this.doldur(i - 1, gecen / tut);
-      if (p < 1 && (hareket || tut)) this.kare = requestAnimationFrame(adim);
+      if ((p < 1 && hareket) || gecen < tut) this.kare = requestAnimationFrame(adim);
     };
     this.kare = requestAnimationFrame(adim);
   }
@@ -105,27 +121,43 @@ export class Akis {
 
 const KOPMA_MS = 150; // bundan uzun kesilen ses bitmiştir
 export const DUYMA_MS = 100; // notanın başlamasıyla duyulması arası
-/** Çalanın tuttuğu nota: şeridi dolar, sıradaki nota onun süresi kadar sonra çizgiye varır */
+/** Çalanın hızı: yazılı sürenin kaç katında çaldığı. Son beş notanın ortancası; dörtten uzunu duraklamadır, sayılmaz */
+export function calisHizi(oranlar, yeni) {
+  if (yeni < 4) oranlar.push(yeni);
+  if (oranlar.length > 5) oranlar.shift();
+  const s = [...oranlar].sort((a, b) => a - b), k = s.length >> 1;
+  return s.length ? Math.max(0.7, Math.min(2.5, s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2)) : 1;
+}
+/** Notanın yazılı süresinin ne kadarı tutuldu; beşte dördü yeter, tam sayılır */
+const tutulan = (n) => { const o = (n.son - n.t + DUYMA_MS) / n.ms; return o < 0.8 ? o : 1; };
+/** Çalanın tuttuğu nota: şeridi dolar, sıradaki nota onun süresi kadar sonra çizgiye varır. Süreler çalanın kendi hızına göre uzar */
 export class Tutma {
-  constructor(akis) { this.akis = akis; this.nota = null; }
-  birak() { this.nota = null; }
+  constructor(akis) { this.akis = akis; this.sifirla(); }
+  birak() { this.nota = this.once = null; }
+  /** Yeni parça: çalanın hızı henüz bilinmiyor */
+  sifirla() { this.birak(); this.oranlar = []; this.tempo = 1; }
   /** i. nota (m) t anında duyuldu. ms: yazılı süresi, es: ardındaki es (ms) */
   basla(i, m, ms, es, t) {
-    this.nota = { i, m, t, ms, son: t };
+    const n = this.nota, o = this.once;
+    if (n) this.akis.doldur(n.i, tutulan(n)); // sıradaki nota erken geldi
+    if (o && i === o.i + 1 && t > o.t) this.tempo = calisHizi(this.oranlar, (t - o.t) / o.sure);
+    this.once = { i, t, sure: ms + es };
+    const gor = ms * this.tempo, ara = (ms + es) * this.tempo;
+    this.nota = { i, m, t, ms, gor, ara, son: t };
     this.akis.boya(i + 1, true);
-    this.akis.git(i + 1, Math.max(60, ms + es - DUYMA_MS), Math.max(60, ms - DUYMA_MS));
+    this.akis.git(i + 1, Math.max(60, ara - DUYMA_MS), Math.max(60, gor - DUYMA_MS), true);
   }
-  /** Ses sürdükçe şerit dolar; erken kesilirse yarım kalır ve sıradaki nota beklemeden çizgiye gelir */
+  /** Ses sürdükçe şerit dolar; erken kesilirse yarım kalır, notalar akmayı sürdürür */
   kare(r, t, sira) {
     const n = this.nota;
     if (!n) return;
     // Ses bir an oktavına sıçrar ya da kaybolursa nota kesilmiş sayılmaz
     if (r.note !== null && (r.note - n.m) % 12 === 0) n.son = t;
-    const oran = (n.son - n.t + DUYMA_MS) / n.ms;
-    if (oran < 1 && t - n.son < KOPMA_MS) return;
+    const oran = tutulan(n), gecen = t - n.t + DUYMA_MS;
+    if (oran < 1 ? t - n.son < KOPMA_MS : gecen < n.gor) return;
     this.nota = null;
-    if (oran < 0.8) this.akis.git(sira, 200);
-    this.akis.doldur(n.i, oran < 0.8 ? oran : 1);
+    if (oran < 1) this.akis.git(sira, Math.max(200, n.ara - gecen), 0, true);
+    this.akis.doldur(n.i, oran);
     this.akis.boya(sira);
   }
 }
