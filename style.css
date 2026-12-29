@@ -95,7 +95,7 @@ h2 { font-size: 20px; font-weight: 600; }
 .disc { background: var(--card) var(--kagit); border-radius: 50% 48% 52% 49% / 49% 52% 48% 51%; transition: background-color .3s, color .3s; }
 .disc.good, .disc:has(.nt.good) { background-color: var(--gold); color: var(--ink); }
 .big.disc span { color: var(--dim); } .big.disc.good span { color: var(--ink); }
-#uNote.disc { flex: none; display: grid; align-content: center; width: min(48vw, 24vh, 210px); aspect-ratio: 1; margin: 0 auto; } #uNote b { font-size: min(14.500vw, 7.200vh, 64px); } #uNote span, #bDisc span { min-height: 0; line-height: 1.35; }
+#uNote.disc, #bDisc.disc { flex: none; display: grid; align-content: center; width: min(48vw, 24vh, 210px); aspect-ratio: 1; margin: 0 auto; } #uNote b, #bDisc b { font-size: min(14.500vw, 7.200vh, 64px); } #uNote span, #bDisc span { min-height: 0; line-height: 1.35; }
 #av .disc { width: min(84vw, 44vh, 350px); aspect-ratio: 1; margin: auto; display: grid; }
 #av .staff.one { width: 62%; height: 66%; }
 .disc:has(.nt.good) { --line: var(--ink); --dim: var(--ink); } .disc .nt.good { color: var(--ink); }
@@ -186,22 +186,27 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 .ver { color: var(--dim); font-size: 14px; padding-top: 8px; }
 
 /* Akan dizek: çizgi ortada durur, notalar sola akar, anahtarın önünde silinir */
-#eAkis { position: relative; flex: none; margin: 0 -20px; touch-action: none; cursor: grab; }
-#eAkis svg { position: absolute; top: 0; left: 0; height: 100%; max-height: none; }
-#eAkis .zemin { width: 100%; }
-#eAkis .serit { left: 50%; will-change: transform; }
-#eAkis > div { position: absolute; inset: 0; overflow: hidden; --sil: linear-gradient(90deg, transparent 44px, #000 76px calc(100% - 36px), transparent); -webkit-mask: var(--sil); mask: var(--sil); }
-#eAkis .sure { fill: var(--line); stroke: none; opacity: .55; } #eAkis .dolu { fill: var(--gold); stroke: none; }
-#eAkis .now .open { fill: var(--bg); }
-#eAkis b { position: absolute; left: 50%; top: 0; bottom: 20px; width: 3px; margin-left: -1.500px; border-radius: 2px; background: var(--r-mercan); }
+.akis { position: relative; flex: none; margin: 0 -20px; touch-action: none; cursor: grab; }
+.akis svg { position: absolute; top: 0; left: 0; height: 100%; max-height: none; }
+.akis .zemin { width: 100%; }
+.akis .serit { left: 50%; will-change: transform; }
+.akis > div { position: absolute; inset: 0; overflow: hidden; --sil: linear-gradient(90deg, transparent 44px, #000 76px calc(100% - 36px), transparent); -webkit-mask: var(--sil); mask: var(--sil); }
+.akis .sure { fill: var(--line); stroke: none; opacity: .55; } .akis .dolu { fill: var(--gold); stroke: none; }
+.akis .now .open { fill: var(--bg); }
+/* Bugün eklenen satırların notaları */
+.akis [data-yeni]:not(.now):not(.done) { color: var(--off); }
+.akis b { position: absolute; left: 50%; top: 0; bottom: 20px; width: 3px; margin-left: -1.500px; border-radius: 2px; background: var(--r-mercan); }
 
 /* Parçanın ölçüsü ve hızı */
-#eRitim { margin-top: 4px; text-align: center; color: var(--dim); font-size: 16px; font-variant-numeric: tabular-nums; }
+/* Dil vuruşu: dört vuruş, dört büyük nokta */
+#bStep:is(.dil, .fisilti) .dots { margin: auto 0; gap: 18px; } #bStep:is(.dil, .fisilti) .dots i { width: 34px; height: 34px; border-width: 3px; } #bStep:is(.dil, .fisilti) #bMetro { margin-top: 2vh; }
+#bIpucu { margin-top: 8px; text-align: center; color: var(--dim); font-size: 16px; }
+#eRitim, #bRitim { margin-top: 4px; text-align: center; color: var(--dim); font-size: 16px; font-variant-numeric: tabular-nums; }
 
 /* Küçük sessiz metronom, notaların altında */
-#eMetro { flex: none; align-self: center; height: clamp(64px, 13vh, 112px); aspect-ratio: .9; margin-bottom: 4px; }
-#eMetro .art { display: block; width: 100%; height: 100%; overflow: visible; }
-#eMetro .kol { transform-origin: 45px 78px; will-change: transform; }
+#eMetro, #bMetro { flex: none; align-self: center; height: clamp(64px, 13vh, 112px); aspect-ratio: .9; margin-bottom: 4px; }
+#eMetro .art, #bMetro .art { display: block; width: 100%; height: 100%; overflow: visible; }
+#eMetro .kol, #bMetro .kol { transform-origin: 45px 78px; will-change: transform; }
 
 /* Nota kâğıdı: bütün parça ekranı kaplayan tek sayfada */
 #sayfa { max-width: none; height: 100dvh; max-height: none; border-radius: 0; padding: calc(var(--top) + 4px) max(12px, env(safe-area-inset-right, 0px)) calc(var(--bot) + 8px) max(12px, env(safe-area-inset-left, 0px)); }
@@ -272,15 +277,15 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 /* ---- bugünün çalışması ---- */
 #bList, #bStep { flex: 1; display: flex; flex-direction: column; }
 #bSteps { list-style: none; padding: 4px 16px; margin: 22px 0 0; border-radius: 22px; background: var(--card) var(--kagit); color: var(--ink); }
-#bSteps button { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 0; text-align: left; } #bSteps button:disabled { opacity: .5; cursor: default; } #bSteps li + li { border-top: 1.500px solid #dfca98; }
-#bSteps i { width: 60px; flex: none; } #bSteps .art { border-radius: 12px; } #bSteps p { flex: 1; }
+#bSteps button { width: 100%; display: flex; align-items: center; gap: 14px; padding: 12px 0; text-align: left; } #bSteps button:disabled { opacity: .5; cursor: default; } #bSteps li + li { border-top: 1.500px solid #dfca98; }
+#bSteps i { width: min(60px, 7vh); flex: none; } #bSteps .art { border-radius: 12px; } #bSteps p { flex: 1; }
 #bSteps strong { display: block; font: 700 20px/1.25 var(--serif); letter-spacing: -.015em; } #bSteps span { color: #62553f; }
 #bSteps em { width: 28px; height: 28px; flex: none; border-radius: 50%; border: 2.500px solid #a3916a; }
 #bSteps .tam em { border: 0; background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23241a4d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.500 14.500l4 4 7.500-8.500'/%3E%3C/svg%3E"); }
 #bTip { margin: auto 0; padding: 16px 0; min-height: 0; }
 #bBar { display: flex; gap: 6px; margin: 4px 0 12px; } #bBar i { flex: 1; height: 6px; border-radius: 3px; background: var(--well); }
 #bBar .tam { background: var(--gold); } #bBar .simdi { background: var(--text); }
-#bDisc { flex: none; display: grid; align-content: center; width: min(62vw, 30vh, 260px); aspect-ratio: 1; margin: 5vh auto 2vh; } #bStep .dots { margin-top: auto; } #bDisc b { font-size: min(19vw, 9vh, 80px); }
+#bDisc.disc { margin: 2vh auto 0; } #bStep .dots { margin-top: 4px; }
 .staves { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; min-height: 0; } .staves .staff { margin: 0; max-height: 30vh; }
 #bStep .say { margin-top: 12px; } #bStep .row { margin-top: 8px; }
 #bPick { margin: auto 0; display: grid; gap: 18px; }

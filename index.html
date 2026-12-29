@@ -68,7 +68,7 @@
       <h3 id="eName"></h3>
       <p id="eRitim" hidden></p>
       <div class="seg" id="eMode" hidden></div>
-      <div class="staves"><div id="eDefter" role="img"></div><div id="eAkis" role="img"></div></div>
+      <div class="staves"><div id="eDefter" role="img"></div><div id="eAkis" class="akis" role="img"></div></div>
       <div id="eMetro" aria-hidden="true" hidden></div>
       <div class="nav"><button class="round" id="ePrev" aria-label="Önceki nota"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><p class="say" id="eSay" role="status"></p><button class="round" id="eNext" aria-label="Sonraki nota"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button></div>
       <div id="ePractice"><div class="bar"><i id="eBar"></i></div>
@@ -93,12 +93,16 @@
     </div>
     <div id="bStep" hidden>
       <div id="bBar" role="img"></div>
-      <div class="big disc" id="bDisc"><b id="bName"></b><span id="bReg"></span><span id="bHz"></span></div>
-      <p class="time" id="bTime"><b id="bSecs">0,0</b> sn</p>
-      <div id="bStaves" class="staves"><svg class="staff" id="bStaff" role="img"></svg><svg class="staff" id="bStaff2" aria-hidden="true"></svg></div>
+      <button class="big disc" id="bDisc" aria-label="Bu notanın parmaklarını göster"><b id="bName"></b><span id="bReg"></span><span id="bHz"></span></button>
+      <p id="bIpucu">Parmakları için notaya dokun</p>
+      <p id="bRitim" hidden></p>
+      <div id="bStaves" class="staves"><svg class="staff" id="bStaff" role="img"></svg><svg class="staff" id="bStaff2" aria-hidden="true"></svg><div id="bAkis" class="akis" role="img"></div></div>
+      <div id="bMetro" aria-hidden="true" hidden></div>
       <p class="say" id="bSay" role="status"></p>
+      <canvas id="bRibbon" aria-hidden="true"></canvas>
+      <p class="time" id="bTime"><b id="bSecs">0,0</b> sn</p>
       <div class="dots" id="bDots" role="img"></div>
-      <div class="row"><button class="ghost" id="bPlay">Bana çal</button><button class="ghost" id="bTakil">Takıldım</button></div>
+      <div class="row" id="bAlt"><button class="ghost" id="bPlay">Bana çal</button><button class="ghost" id="bTakil">Takıldım</button></div>
     </div>
     <div id="bPick" hidden></div>
   </section>

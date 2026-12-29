@@ -1,6 +1,6 @@
 // Kayıtların yedeği: dosyaya yazılacak metin ve geri okurken denetim. Tarayıcıya bağlı değil.
 import { HEDEFLER } from './takip.js';
-import { HAFTA } from './calisma.js';
+import { GUN_SAYISI, EZGILER, ADIMLAR } from './calisma.js';
 import { FLUTE_LOW, FLUTE_HIGH } from './pitch.js';
 import { LEVELS } from './tunes.js';
 import { parcaMi } from './parca.js';
@@ -24,9 +24,11 @@ const ALAN = {
   gecisler: (x) => hepsi((g) => nesne(g) && tam(g.n, 1) && sayi(g.z, 0, 1))(x) && Object.keys(x).every((k) => /^\d+-\d+$/.test(k) && k.split('-').every((m) => nota(+m))),
   parcalar: dizi(parcaMi),
   songs: hepsi(dizi(ses)), lens: hepsi(dizi((x) => x === null || sayi(x))),
-  pratik: (p) => nesne(p) && tam(p.hafta, 0) && tam(p.gun, 0, HAFTA.length - 1) && (p.tarih === null || typeof p.tarih === 'string')
-    && dizi((a) => tam(a, 0, 2))(p.adim) && p.adim.length === 3 && sayi(p.ilk) && sayi(p.son) && nesne(p.bitti)
-    && (p.zor == null || (dizi(nota)(p.zor) && p.zor.length === 2)),
+  pratik: (p) => nesne(p) && tam(p.hafta, 0) && tam(p.gun, 0, GUN_SAYISI - 1) && (p.tarih === null || typeof p.tarih === 'string')
+    && (Array.isArray(p.adim) ? p.adim.length === 3 && p.adim.every((a) => tam(a, 0, 2)) : nesne(p.adim) && Object.entries(p.adim).every(([a, x]) => Object.hasOwn(ADIMLAR, a) && x === 1)) // dizi: Sürüm 46 ve öncesi
+    && sayi(p.ilk) && sayi(p.son) && nesne(p.bitti)
+    && (p.zor == null || (dizi(nota)(p.zor) && p.zor.length === 2)) && (p.ezgi == null || Object.hasOwn(EZGILER, p.ezgi)),
+  rekor: (x) => hepsi((n) => tam(n, 0))(x) && Object.keys(x).every((k) => /^[a-z0-9-]+$/.test(k)),
 };
 
 /** Yedek metnini okur: { tarih, kayit }. Üfle yedeği değilse ya da bozuksa null; tanımadığı alanı atlar */

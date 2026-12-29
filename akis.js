@@ -102,3 +102,30 @@ export class Akis {
     this.el.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); if (!e.touches.length) sec(e); });
   }
 }
+
+const KOPMA_MS = 150; // bundan uzun kesilen ses bitmiştir
+export const DUYMA_MS = 100; // notanın başlamasıyla duyulması arası
+/** Çalanın tuttuğu nota: şeridi dolar, sıradaki nota onun süresi kadar sonra çizgiye varır */
+export class Tutma {
+  constructor(akis) { this.akis = akis; this.nota = null; }
+  birak() { this.nota = null; }
+  /** i. nota (m) t anında duyuldu. ms: yazılı süresi, es: ardındaki es (ms) */
+  basla(i, m, ms, es, t) {
+    this.nota = { i, m, t, ms, son: t };
+    this.akis.boya(i + 1, true);
+    this.akis.git(i + 1, Math.max(60, ms + es - DUYMA_MS), Math.max(60, ms - DUYMA_MS));
+  }
+  /** Ses sürdükçe şerit dolar; erken kesilirse yarım kalır ve sıradaki nota beklemeden çizgiye gelir */
+  kare(r, t, sira) {
+    const n = this.nota;
+    if (!n) return;
+    // Ses bir an oktavına sıçrar ya da kaybolursa nota kesilmiş sayılmaz
+    if (r.note !== null && (r.note - n.m) % 12 === 0) n.son = t;
+    const oran = (n.son - n.t + DUYMA_MS) / n.ms;
+    if (oran < 1 && t - n.son < KOPMA_MS) return;
+    this.nota = null;
+    if (oran < 0.8) this.akis.git(sira, 200);
+    this.akis.doldur(n.i, oran < 0.8 ? oran : 1);
+    this.akis.boya(sira);
+  }
+}

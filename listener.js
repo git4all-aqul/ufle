@@ -10,20 +10,26 @@ const TITREK_MS = 40;   // perde bir an bandın dışına kaçarsa sayım başta
 const HIGH = 89;        // Fa6 ve üstü: titreşim sesi bir an yok edebilir, yalnızca uzun çöküş dil vuruşudur
 const QUIET_MS = 28;    // titreşim çukuru en çok ~23 ms, dil vuruşu daha uzun
 
-/** level: son ~10 ms'nin şiddeti. quiet: tampondaki QUIET_MS'lik en sessiz aralığın en yüksek şiddeti. */
-export function loudness(buf, sampleRate, quietMs = QUIET_MS) {
+const DIP_MS = 9;       // yumuşak dil vuruşu bu kadar kısa olabilir (dil.js)
+
+/** level: son ~10 ms'nin şiddeti. quiet: tampondaki QUIET_MS'lik en sessiz aralığın en yüksek şiddeti. dip: DIP_MS'lik olanınki */
+export function loudness(buf, sampleRate) {
   let e = 0;
   for (let i = buf.length - 512; i < buf.length; i++) e += buf[i] * buf[i];
-  const size = Math.round(sampleRate * 0.003), need = Math.ceil((quietMs / 1000) * sampleRate / size);
+  const size = Math.round(sampleRate * 0.003);
   const parts = [];
   for (let end = buf.length; end >= size; end -= size) {
     let s = 0;
     for (let i = end - size; i < end; i++) s += buf[i] * buf[i];
     parts.push(Math.sqrt(s / size));
   }
-  let quiet = Infinity;
-  for (let i = 0; i + need <= parts.length; i++) quiet = Math.min(quiet, Math.max(...parts.slice(i, i + need)));
-  return { level: Math.sqrt(e / 512), quiet };
+  const enSessiz = (ms) => {
+    const need = Math.ceil((ms / 1000) * sampleRate / size);
+    let quiet = Infinity;
+    for (let i = 0; i + need <= parts.length; i++) quiet = Math.min(quiet, Math.max(...parts.slice(i, i + need)));
+    return quiet;
+  };
+  return { level: Math.sqrt(e / 512), quiet: enSessiz(QUIET_MS), dip: enSessiz(DIP_MS) };
 }
 
 export class NoteListener {
