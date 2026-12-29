@@ -578,7 +578,7 @@ let akan = ''; // dizekte şu an akan
 const eNotalar = () => { const l = lens(); return song().map((m, i) => { const beats = vurusu(i, l); return { m, beats, plain: !beats, diyez: tune.diyez?.includes(m % 12), nefes: es(i) > 0, label: ad(m), i, sure: tune.notalar ? beats : (l[i] ?? BEAT) / BEAT, es: es(i), carpma: carpma(i).map((c) => ({ m: c, label: ad(c) })) }; }); };
 function eAkit(at, ms) {
   const anahtar = JSON.stringify([tune.id, song(), lens()]);
-  if (anahtar !== akan) { akan = anahtar; akis.ciz(eNotalar()); }
+  if (anahtar !== akan) { akan = anahtar; akis.ciz(eNotalar(), tune); }
   akis.boya(at);
   if (ms) akis.git(at, ms);
 }
@@ -1050,7 +1050,7 @@ $('eGeri').onclick = () => eHush(eGeri);
 let kagitKilit = null, buyuk = false;
 function kagitCiz() {
   const { clientWidth: en, clientHeight: boy } = $('kSayfa');
-  const olcek = drawSayfa($('kNotalar'), eNotalar(), en, buyuk ? Infinity : boy);
+  const olcek = drawSayfa($('kNotalar'), eNotalar(), en, buyuk ? Infinity : boy, tune);
   text('kBoy', buyuk ? 'Tek sayfa' : 'Büyüt');
   $('kBoy').style.visibility = buyuk || olcek < EN_BUYUK ? '' : 'hidden'; // kısa parça zaten en büyük
 }

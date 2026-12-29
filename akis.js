@@ -18,8 +18,9 @@ export class Akis {
     this.#surukle(dokun);
   }
 
-  ciz(notalar) {
-    const { xs, en, boy, dolgu } = drawFlow(this.zemin, this.serit, notalar);
+  /** olcu: { olcu, giris }, tunes.js'teki gibi; yoksa ölçü çizgisi çıkmaz */
+  ciz(notalar, olcu) {
+    const { xs, en, boy, dolgu } = drawFlow(this.zemin, this.serit, notalar, olcu);
     this.xs = xs.map((x) => x * OLCEK);
     this.dolgu = dolgu;
     this.el.style.height = this.serit.style.height = `${boy * OLCEK}px`;
