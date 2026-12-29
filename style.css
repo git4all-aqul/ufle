@@ -41,15 +41,25 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round
 h1, h2, h3, .big b, .note p, #today { font-family: var(--serif); }
 h1 { font-size: 34px; font-weight: 800; letter-spacing: -.025em; }
 #settings { margin-right: -10px; color: var(--text); }
-#scene { flex: 1 1 200px; min-height: 190px; margin: -60px -20px -24px; position: relative; overflow: hidden; }
-#scene .art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#scene { flex: 1 1 200px; container-type: size; min-height: 190px; margin: -60px -20px -24px; position: relative; overflow: hidden; }
 #home > header { position: relative; z-index: 1; }
+/* Karakter olduğu yerde yavaşça süzülür; kâhkül ile atkının ucu onu biraz geriden izler */
+.figur { position: absolute; bottom: 0; left: 50%; width: 100%; width: min(100cqw, 87.440cqh); aspect-ratio: 390 / 446; transform: translateX(-50%); }
+.figur .art, .beden { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.beden { transform-origin: 50% 100%; } .kahkul { transform-origin: 59% 24%; } .atki { transform-origin: 79% 73%; }
+.beden .on, .beden .kahkul, .beden .atki { will-change: transform; }
+@media (prefers-reduced-motion: no-preference) {
+  .beden { animation: suzul 4s ease-in-out infinite alternate; }
+  .kahkul { animation: kahkul 4s ease-in-out -3.200s infinite alternate; } .atki { animation: atki 4s ease-in-out -2.800s infinite alternate; }
+}
+@keyframes suzul { from { transform: translateY(.250%) rotate(-.250deg); } to { transform: translateY(-.900%) rotate(.250deg); } }
+@keyframes kahkul { from { transform: skewX(-1.300deg); } to { transform: skewX(.800deg); } }
+@keyframes atki { from { transform: rotate(-1.600deg); } to { transform: rotate(1deg); } }
 /* Çalan karakter: kalkan parmak kökünden kısalır ya da döner, dudaklar üflerken büzülür. Sınıfları calan.js koyar */
-#scene .art + .art { will-change: transform; }
 .parmak, .agiz { transform-box: fill-box; transform-origin: 50% 0; transition: transform .11s ease-out; }
 .parmak.sol { transform-origin: 100% 100%; }
 .parmak.kalkik { transform: translateY(-1.800px) scaleY(.77); }
-.parmak.sol.kalkik { transform: rotate(6deg); } .parmak.sol.L2.kalkik, .parmak.sol.Gis.kalkik { transform: rotate(4deg); }
+.parmak.sol.kalkik { transform: rotate(6deg); } .parmak.sol.L2.kalkik, .parmak.sol.Gis.kalkik { transform: rotate(4deg); } .parmak.sol.L1.kalkik { transform: rotate(3deg); }
 .agiz { transform-origin: 50% 40%; transition-duration: .16s; }
 .agiz.ufler { transform: scale(.8, 1.06); } .agiz.ufler.dil { transform: scale(.9, .93); transition-duration: .05s; }
 .art { display: block; stroke: none; stroke-linecap: butt; }

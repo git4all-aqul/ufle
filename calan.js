@@ -4,7 +4,7 @@ import { pressed } from './fingering.js';
 // Neşeye Övgü'nün ilk cümlesi: [nota, vuruş]
 const EZGI = [[76, 1], [76, 1], [77, 1], [79, 1], [79, 1], [77, 1], [76, 1], [74, 1], [72, 1], [72, 1], [74, 1], [76, 1], [76, 1.5], [74, 0.5], [74, 2]];
 const VURUS = 400, ILK = 1200, DINLEN = 9000;
-const PARMAK = { Eb: 'Eb', R3: 'R3', R2: 'R2', R1: 'R1', L2: 'L2', L3: 'L3', Gis: 'G#' };
+const PARMAK = { Eb: 'Eb', R3: 'R3', R2: 'R2', R1: 'R1', L1: 'L1', L2: 'L2', L3: 'L3', Gis: 'G#' };
 let kutu = null, zaman = 0, no = -1;
 
 const sonra = (ms, is) => { clearTimeout(zaman); zaman = setTimeout(is, ms); };
