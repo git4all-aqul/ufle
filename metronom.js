@@ -1,58 +1,46 @@
-// Defterim'in arkasındaki sessiz metronom: silik çizgiler parçanın hızında ekran boyunca sağdan sola geçer,
-// her vuruşta bir çizgi ortaya varır. Çalan beklese de durmaz; çalan vuruştan çok kayarsa ona uyar.
-const HIZ = 0.15;           // çizgilerin hızı (px/ms): her parçada aynı, ağır parçada araları açılır
-const PAY = 0.25;           // çalan bu kadar vuruş kaysa da çizgiler yerini korur
-const KAY_MS = 300;         // çalana uyarken yerine oturma süresi
+// Defterim'in arkasındaki sessiz metronom: tek silik kol parçanın hızında sağa sola sallanır, her vuruşta bir yana varır.
+// Çalan beklese de durmaz; çalan vuruştan çok kayarsa ona uyar.
+const PAY = 0.25;           // çalan bu kadar vuruş kaysa da kol temposunu korur
+const KAY_MS = 100;         // çalana uyarken yerine oturma hızı
 
-/** fark: çizgilerin kayacağı vuruş. Tam vuruşlar yalnızca sayıyı değiştirir, göze kayan kısım en çok yarım vuruştur. Döner: [sayının atlaması, kayma] */
-export function uyum(faz, yer, sayi, pay = PAY) {
-  let fark = (((yer - faz) % sayi) + sayi) % sayi;
-  if (fark > sayi / 2) fark -= sayi;
-  if (Math.abs(fark) <= pay) return [0, 0];
-  const tam = Math.round(fark);
-  return [tam, fark - tam];
+/** Kolun yeri: tam sayılarda bir yanda (1: sağ, -1: sol). Salınım yanlarda biraz sert döner ki vuruş anı belli olsun */
+export function kol(faz) {
+  const p = ((faz % 2) + 2) % 2;
+  return 0.6 * Math.cos(Math.PI * p) + 0.4 * (2 * Math.abs(p - 1) - 1);
+}
+/** Kolun çalana uymak için kayacağı vuruş, en çok yarım. yer: çalınan notanın vuruşu */
+export function uyum(faz, yer, pay = PAY) {
+  const fark = yer - faz - Math.round(yer - faz);
+  return Math.abs(fark) <= pay ? 0 : fark;
 }
 
 export class Metronom {
-  constructor(el) { this.el = el; this.kare = 0; this.vurus = 0; }
+  constructor(el) { this.el = el; this.kare = 0; }
 
-  /** vurus: iki çizgi arası (ms). sayi: ölçüdeki vuruş; 0 ise ölçü bilinmiyor, çizgiler eş ve sayısızdır */
-  basla(vurus, sayi, faz = 0) {
+  /** vurus: bir yandan öbürüne geçme süresi (ms). yer: ağırlığın inebileceği yer (px, kolun ucundan) */
+  basla(vurus, faz, yer) {
     this.dur();
     if (!(vurus > 0) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    this.vurus = vurus; this.sayi = sayi || 1; this.kalan = 0;
-    this.ara = Math.max(48, vurus * HIZ);
-    const yan = this.sayi * Math.ceil((this.el.clientWidth / 2 / this.ara + 1) / this.sayi);
-    this.el.replaceChildren(...Array.from({ length: 2 * yan + this.sayi + 1 }, (_, i) => {
-      const c = document.createElement('i'), k = i - yan, no = ((k % this.sayi) + this.sayi) % this.sayi;
-      c.style.left = `${k * this.ara}px`;
-      if (sayi) { c.textContent = no + 1; if (!no) c.className = 'bas'; }
-      return c;
-    }));
-    this.faz = faz;
-    this.t = performance.now();
+    this.el.hidden = false;
+    // Gerçek metronomdaki gibi: hızlı parçada ağırlık aşağıda durur
+    this.el.style.setProperty('--agir', `${12 + Math.max(0, Math.min(1, (1000 - vurus) / 700)) * Math.max(0, yer - 12)}px`);
+    const boy = this.el.clientHeight, aci = Math.min(24, (Math.atan((this.el.parentNode.clientWidth / 2 - 26) / boy) * 180) / Math.PI);
+    this.kalan = 0;
+    let t0 = performance.now();
     const adim = (t) => {
-      const gecen = Math.max(0, t - this.t);
-      this.t = t;
-      const kay = this.kalan * Math.min(1, gecen / KAY_MS * 3);
+      const gecen = Math.max(0, t - t0), kay = this.kalan * Math.min(1, gecen / KAY_MS);
+      t0 = Math.max(t, t0);
       this.kalan -= kay;
-      this.faz += gecen / this.vurus + kay;
-      this.#koy();
+      this.faz += gecen / vurus + kay;
+      this.el.style.transform = `rotate(${kol(this.faz) * aci}deg)`;
       this.kare = requestAnimationFrame(adim);
     };
-    this.#koy();
+    this.faz = faz;
     this.kare = requestAnimationFrame(adim);
   }
 
-  /** yer: şu an ölçünün kaçıncı vuruşunda olunduğu (0'dan). pay: 0 ise tam oturur */
-  esitle(yer, pay) {
-    if (!this.kare) return;
-    const [tam, kay] = uyum(this.faz + this.kalan, yer, this.sayi, pay);
-    this.faz += tam;
-    this.kalan += kay;
-  }
+  /** yer: şu an kaçıncı vuruşta olunduğu. pay: 0 ise tam oturur */
+  esitle(yer, pay) { if (this.kare) this.kalan += uyum(this.faz + this.kalan, yer, pay); }
 
-  dur() { cancelAnimationFrame(this.kare); this.kare = 0; this.vurus = 0; this.el.replaceChildren(); }
-
-  #koy() { this.el.style.transform = `translate3d(${-(((this.faz % this.sayi) + this.sayi) % this.sayi) * this.ara}px, 0, 0)`; }
+  dur() { cancelAnimationFrame(this.kare); this.kare = 0; this.el.hidden = true; }
 }
