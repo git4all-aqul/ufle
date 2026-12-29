@@ -51,3 +51,7 @@ test('hazır parçalarda her ölçünün sonunda bir çizgi var', () => {
     assert.equal(y.at(-1).ard.at(-1), 'son');
   }
 });
+test('parçanın yalnızca başı çalınırken bitiş çizgisi çıkmaz', () => {
+  const son = (n) => yaz(Array(n).fill([71, 1]), { olcu: [4, 4], devam: true }).at(-1).ard;
+  assert.deepEqual([son(4), son(5)], [['cizgi'], []]);
+});

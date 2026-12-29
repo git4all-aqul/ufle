@@ -58,8 +58,9 @@ function girisBul(notes) {
   return en;
 }
 /** Notaların nasıl yazılacağı. olcu: [3, 4] gibi, yoksa ölçü çizgisi konmaz. giris: ilk notadan önceki vuruş.
+    devam: parçanın yalnızca başı çalınıyor, bitiş çizgisi konmaz.
     Her nota için: { kiris (kirişle bağlı notaların sıraları), bagli ([ilk, ikinci] süre), bolen (bağın ortasından ölçü çizgisi geçer), ard: [es süresi | 'cizgi' | 'son'] } */
-export function yazim(notes, { olcu, giris } = {}) {
+export function yazim(notes, { olcu, giris, devam } = {}) {
   const boy = olcu ? (olcu[0] * 4) / olcu[1] : Infinity, vurus = olcu?.[1] === 8 ? 1.5 : 1;
   let yer = (giris ?? (olcu ? 0 : girisBul(notes))) % boy;
   const y = notes.map((n, i) => {
@@ -67,10 +68,10 @@ export function yazim(notes, { olcu, giris } = {}) {
     const bagli = bol && YAZILIR.includes(bol) && YAZILIR.includes(n.beats - bol) ? [bol, n.beats - bol] : (!n.plain && BAGLI[n.beats]) || null;
     yer += n.sure;
     let es = n.es ?? 0;
-    const cizgi = () => { if (yer >= boy) { if (yer === boy && i < notes.length - 1) ard.push('cizgi'); yer %= boy; } };
+    const cizgi = () => { if (yer >= boy) { if (yer === boy && (devam || i < notes.length - 1)) ard.push('cizgi'); yer %= boy; } };
     cizgi();
     while (es >= 0.25) { const e = Math.min(es, boy - yer); ard.push(...esler(e, yer)); es -= e; yer += e; cizgi(); }
-    if (i === notes.length - 1) ard.push('son');
+    if (i === notes.length - 1 && !devam) ard.push('son');
     return { bas, ard, bagli, bolen: !!bol && bagli?.[0] === bol, kiris: null };
   });
   // Kiriş: aynı vuruşa düşen, arasında es olmayan kısa notalar
