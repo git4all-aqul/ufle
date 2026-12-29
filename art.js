@@ -30,29 +30,39 @@ export function fluteChart(on, ad) {
   const yuvar = (x, y, r, renk, ek = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--r-${renk})" ${ek}/>`;
   const halka = (x, y, r, renk, w) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="var(--r-${renk})" stroke-width="${w}"/>`;
   const golge = (d) => `<g transform="translate(1 3)" opacity=".34">${f(d, 'murekkep')}</g>`;
-  // Kapak: çubuktan gelen kol, altındaki gölge, parlak kenar ve ortasındaki sedef
-  const kapak = (id, x, y = 98, r = 12) => {
-    const bas = on.has(id), kol = `${f(`M${x - 3.2} ${y}h6.400L${x + 2} 124h-4z`, 'gumusKK')}${l(`M${x - 0.6} ${y + r}V121`, 'gumusK', 1.3)}`, isik = `M${x - r * 0.62} ${y - r * 0.42}A${r * 0.75} ${r * 0.75} 0 0 1 ${x + r * 0.1} ${y - r * 0.74}`;
-    return `${kol}${yuvar(x + 0.6, y + 2.2, r, 'murekkep', 'opacity=".38"')}${yuvar(x, y, r, bas ? 'altinK' : 'gumusKK')}${yuvar(x, y - 0.7, r - 0.9, bas ? 'altin' : 'gumus')}${
+  // Kapak: mile sivri uçlu kolla bağlanır (mil: milin y'si, kapağın altında ya da üstünde), parlak kenar ve ortasındaki sedef
+  const kapak = (id, x, y = 98, r = 11.4, my = 123) => {
+    const bas = on.has(id), s = my > y ? 1 : -1, b = y + s * r * 0.72;
+    const kol = `M${x - 6.5} ${b}C${x - 3.5} ${b + s * 5} ${x - 2} ${my - s * 9} ${x - 1.9} ${my - s * 4}L${x - 2.8} ${my}L${x} ${my + s * 5}L${x + 2.8} ${my}L${x + 1.9} ${my - s * 4}C${x + 2} ${my - s * 9} ${x + 3.5} ${b + s * 5} ${x + 6.5} ${b}Z`;
+    const isik = `M${x - r * 0.62} ${y - r * 0.42}A${r * 0.75} ${r * 0.75} 0 0 1 ${x + r * 0.1} ${y - r * 0.74}`;
+    return `${f(kol, 'gumusKK')}${f(`M${x - 4.6} ${b}C${x - 2.4} ${b + s * 5} ${x - 1.2} ${my - s * 9} ${x - 1.1} ${my - s * 3}L${x - 1.6} ${my}L${x - 0.2} ${my + s * 3}V${b}Z`, 'gumus')}${yuvar(x + 0.6, y + 2.2, r, 'murekkep', 'opacity=".38"')}${yuvar(x, y, r, bas ? 'altinK' : 'gumusKK')}${yuvar(x, y - 0.7, r - 0.9, bas ? 'altin' : 'gumus')}${
       id ? `${yuvar(x, y - 0.2, r * 0.6, bas ? 'altinK' : 'gumusK')}${yuvar(x, y + 0.5, r * 0.53, bas ? 'altin' : 'krem')}` : halka(x, y - 0.2, r * 0.56, 'gumusK', 1.1)}${l(isik, bas ? 'krem' : 'parlak', 1.7)}`;
   };
-  /** Kulakçık: d şekli, isik üstündeki parlak çizgi */
-  const kulak = (id, d, isik) => { const bas = on.has(id); return `${golge(d)}<g transform="translate(0 1.400)">${f(d, bas ? 'altinK' : 'gumusKK')}</g>${f(d, bas ? 'altin' : 'gumus')}${l(isik, bas ? 'krem' : 'parlak', 1.6)}`; };
-  const direk = (x) => `${f(`M${x - 1.8} 112h3.600l.8 11h-5.200z`, 'gumusKK')}${yuvar(x, 123.5, 3.3, 'gumusK')}${yuvar(x - 0.8, 122.6, 1.2, 'parlak')}`;
-  const mil = (a, b) => `${l(`M${a} 123.500H${b}`, 'gumusKK', 3.4)}${l(`M${a} 122.700H${b}`, 'gumus', 1.1)}`;
+  /** Kulakçık: d şekli, koyu yansıyan karanlık parça, isik üstündeki parlak çizgi */
+  const kulak = (id, d, koyu, isik, w = 1.5) => { const bas = on.has(id); return `${golge(d)}<g transform="translate(0 1.300)">${f(d, bas ? 'altinK' : 'gumusKK')}</g>${f(d, bas ? 'altin' : 'gumus')}${f(koyu, bas ? 'altinK' : 'gumusK')}${l(isik, bas ? 'krem' : 'parlak', w)}`; };
+  const top = (x, y, r = 3.2) => `${yuvar(x, y, r, 'gumusKK')}${yuvar(x - 0.3, y - 0.4, r - 0.8, 'gumusK')}${yuvar(x - 0.9, y - 1, r * 0.36, 'parlak')}`;
+  const direk = (x, y = 123, u = 112) => `${f(`M${x - 1.8} ${u}h3.600l.8 ${y - u}h-5.200z`, 'gumusKK')}${top(x, y)}`;
+  const mil = (a, b, y = 123) => `${l(`M${a} ${y}H${b}`, 'gumusKK', 3.6)}${l(`M${a} ${y - 0.3}H${b}`, 'gumusK', 2.2)}${l(`M${a} ${y - 0.9}H${b}`, 'parlak', 0.9)}`;
   const boru = (a, b, ust, alt) => `${g(`M${a} ${ust}H${b}V${alt}H${a}Z`, 'gumus')}${f(`M${a} ${ust}H${b}V${ust + 1.600}H${a}ZM${a} ${alt - 3}H${b}V${alt}H${a}Z`, 'gumusKK')}${f(`M${a} ${ust + 5}H${b}V${ust + 9}H${a}Z`, 'parlak')}${g(`M${a} ${alt - 10}H${b}V${alt - 3}H${a}Z`, 'gumusK')}`;
   const bilezik = (x, w = 8) => `${g(`M${x} 78H${x + w}V120H${x}Z`, 'gumus')}${f(`M${x} 111H${x + w}V120H${x}Z`, 'gumusKK')}${f(`M${x + 1.500} 78h1.800v42h-1.800zM${x + w - 2.600} 78h1.200v42h-1.200z`, 'gumusK')}${f(`M${x} 84H${x + w}V88H${x}Z`, 'parlak')}`;
+  // Tril dokunuşu: iki kapağın arasında küçük bir badem
+  const tril = (id, x) => `${f(`M${x - 1.5} 108h3V127l-1.500 2-1.500-2z`, 'gumusKK')}${kulak(id, `M${x} 93C${x + 4.4} 93 ${x + 4.6} 99 ${x + 4} 104C${x + 3.4} 110 ${x + 2} 113 ${x} 113C${x - 2} 113 ${x - 3.4} 110 ${x - 4} 104C${x - 4.6} 99 ${x - 4.4} 93 ${x} 93Z`, `M${x + 3.7} 101C${x + 3.6} 108 ${x + 2} 112 ${x} 112.500C${x + 1.6} 108 ${x + 1.4} 104 ${x + 3.7} 101Z`, `M${x - 1.8} 103Q${x - 2} 97 ${x} 95.500`, 1.3)}`;
   return svg(390, 132, `${TABLO_DOKU}<g transform="translate(0 -44)">
-    ${golge('M-6 86H392V124H-6Z')}${boru(-6, 300, 82, 116)}${boru(302, 386, 84, 114)}${bilezik(296)}${bilezik(384, 7)}
-    ${mil(6, 294)}${mil(310, 384)}${[36, 109, 212, 292, 312, 382].map(direk).join('')}
-    ${f('M81 122h4v10h-4zM100 122h4.500v10h-4.500zM317 122h4v10h-4zM343.500 122h4v9h-4zM369.500 122h4v9h-4z', 'gumusKK')}
-    ${kulak('', 'M83 130C90 129 93 134 91.500 141C90 148 80 148 78 141C76.500 135 78 131 83 130Z', 'M81 139Q80.500 134 84 132.500')}
-    ${kulak('T', 'M102 128C108 128 111 134 113.500 142C116 153 111 160 103.500 160C96 160 92 153 94.500 142C96 134 98 128 102 128Z', 'M98.500 147Q98.500 138 102 132')}
-    ${kapak('', 11, 112, 7)}${kapak('', 27, 112, 7)}${kapak('', 50, 98, 8.5)}${kapak('L1', 72, 98, 10.4)}${kapak('', 97)}${kapak('L2', 123)}${kapak('L3', 149, 93)}${kapak('', 175, 93)}${kapak('', 201)}${kapak('R1', 227)}${kapak('R2', 256)}${kapak('R3', 284)}
-    ${f('M163.500 72h6l2 11h-8z', 'gumusKK')}${kulak('G#', 'M163 77C158 70 159.500 57 168.500 54.500C179 52 193 56 192 63.500C191 70 177 69 172.500 77Q168 81 163 77Z', 'M164.500 66Q165.500 58.500 172 58Q179 57.500 185 60')}
-    ${kulak('D', 'M238.800 126L237.600 110C237 101.500 246 101.500 245.400 110L244.200 126Z', 'M240.300 118V109.500')}${kulak('D#', 'M267.300 126L266.100 110C265.500 101.500 274.500 101.500 273.900 110L272.700 126Z', 'M268.800 118V109.500')}
-    ${kapak('', 322, 93)}${kapak('', 348, 100)}${kapak('', 373, 100, 11)}
-    ${kulak('Eb', 'M318.500 128C327 127 332 132 332 139C332 148 326.500 153 319 153C311 153 306 147 306 140C306 133 311 129 318.500 128Z', 'M310.500 141Q310.500 133.500 317.500 132.500')}${kulak('C#', 'M340 129H352C356 129 358 131 358 135V146C358 150 356 152 352 152H340C336 152 334 150 334 146V135C334 131 336 129 340 129Z', 'M338 143V136Q338 133 341 133H346')}${kulak('C', 'M366 129H378C382 129 384 131 384 135V146C384 150 382 152 378 152H366C362 152 360 150 360 146V135C360 131 362 129 366 129Z', 'M364 143V136Q364 133 367 133H372')}</g>`.replaceAll('#gren', '#tablo').replaceAll('tablo', ad));
+    ${golge('M-6 86H392V120H-6Z')}${boru(-6, 278, 82, 116)}${boru(280, 386, 84, 114)}
+    ${kapak('', 69, 135, 12, 137)}
+    ${mil(-6, 272)}${[14, 88, 190, 270].map((x) => direk(x)).join('')}
+    ${kapak('', 6, 108, 7)}${kapak('', 28, 98, 8.5)}${kapak('L1', 50, 98, 10.4)}${kapak('', 75)}${kapak('L2', 101)}${kapak('L3', 127, 93)}${kapak('', 153, 93)}${kapak('', 179)}${kapak('R1', 204)}${kapak('R2', 233)}${kapak('R3', 261)}
+    ${tril('D', 218.5)}${tril('D#', 247)}
+    ${kulak('', 'M157 130.500H76C67 130 61.500 133 61.500 142V150C61.500 156 64 159.500 68.500 159.500C73.500 159.500 75.500 156 75.500 150V143C75.500 137.500 78 135.500 83 135.500H157Z', 'M75.500 144V150C75.500 156 73.500 159.500 69 159.500C72.500 154 70 146 72 140C73.500 136 78 134.500 83 134.500H157V135.500H83C78 135.500 75.500 138 75.500 144Z', 'M65 152V142Q65 134 73 133.200H104')}
+    ${kulak('T', 'M157 138.500H84C80.500 138.500 79 140.500 79 144C79 153 82.500 160 91 160C102 160 106 151 112.500 146C116 143.500 121 142.500 127 142.500H157Z', 'M82 153C84.500 159 90 160.500 95 159.400C103 157.500 107 150 112.500 146C105 147 101 149.500 95 153C90 156 85 156 82 153Z', 'M83 148Q82.500 142 87 141.500H116')}
+    ${l('M120 127V148', 'gumusKK', 3.4)}${l('M119.400 128V147', 'parlak', 0.9)}${top(120, 127.5)}${top(120, 148.5)}${f('M152 124h7v21h-7z', 'gumusKK')}${f('M153 126h2.600v18h-2.600z', 'gumus')}
+    ${l('M178 70V86', 'gumusKK', 3.4)}${kulak('G#', 'M196 76.500H146C141 76.500 138.500 73 138.500 68C138.500 59 144 53.500 152 53.500C162 53.500 164 63 171 68.500C174 71 178 72 183 72H196Z', 'M140 72C146 75 158 74.500 166 71C170 69.500 172 69.500 174.500 70.500C178 72 181 72 185 72H196V76.500H146C143 76.500 141 75 140 72Z', 'M142.500 67Q143 58 151.500 57Q157 57 160.500 62')}${top(178, 70, 3)}${top(178, 79, 3)}${f('M192 70h6v16h-6z', 'gumusKK')}${f('M193 71h2.200v14h-2.200z', 'gumus')}
+    ${bilezik(273)}${bilezik(384, 7)}
+    ${mil(283, 383, 103)}${kapak('', 312, 86, 11, 103)}${[287, 319, 359, 382].map((x) => top(x, 103)).join('')}
+    ${kapak('', 347, 122, 11, 103)}${kapak('', 373, 122, 11, 103)}
+    ${kulak('Eb', 'M302.500 101V140C302.500 145 298 147.500 292.500 147C285 146.500 281.500 140 282.500 131.500C283.500 122 292 119.500 298 116.500V101Z', 'M302.500 104V140C302.500 145 298 147.500 293 147C298 143 298.500 134 298.500 126L299.800 116V103Z', 'M286 136Q286 126 294 122.500')}
+    ${kulak('C#', 'M334 101V123.500H329C325.500 124 325.500 131 323.500 137C321 145 316 147.500 311 147C306 146.500 305 142 305 137V118.500H324L329.500 119.500V101Z', 'M306 140C312 143 318 137 325.500 127C324 136 322.500 147.500 311 147C307.500 146.500 306 144 306 140ZM332.500 101H334V123.500H329L332.500 122Z', 'M308.500 135V122H320')}
+    ${f('M323 101h4.500v14.500h-4.500z', 'gumusKK')}${f('M323.800 101h1.600v14h-1.600z', 'gumus')}${kulak('C', 'M309 107H320C322.500 107 324 108.500 324 111C324 113.500 322.500 115 320 115H309C306.500 115 305 113.500 305 111C305 108.500 306.500 107 309 107Z', 'M306 112.800H323.200C322.500 114.500 321.500 115 320 115H309C307.500 115 306.500 114.500 306 112.800Z', 'M308.500 109.400H320.500')}</g>`.replaceAll('#gren', '#tablo').replaceAll('tablo', ad));
 }
 
 const kusak = (r, renk) => l(`M${50 - r} 72A${r} ${r} 0 0 1 ${50 + r} 72`, renk, 8.4, 'style="stroke-linecap:butt"');
