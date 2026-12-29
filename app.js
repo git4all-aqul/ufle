@@ -7,8 +7,7 @@ import { drawStaff, drawSayfa, EN_BUYUK, SATIR, sayfaBasi, sinirlar } from './st
 import { Akis } from './akis.js';
 import { Metronom } from './metronom.js';
 import { pressed, fingers } from './fingering.js';
-import { TILES, COVERS } from './art.js';
-import { fluteChart } from './tablo.js';
+import { fluteChart, TILES, COVERS } from './art.js';
 import { afis, KAPAK_DOKU } from './resim.js';
 import { calmayaBasla, calmaBitir } from './calan.js';
 import { HEDEFLER, gunAnahtari as dayKey, hafta, seri, ay, sure } from './takip.js';

@@ -10,7 +10,7 @@
 :root {
   --bg: #1b3479; --well: #132557; --line: #6d83c0; --text: #f7ebce; --dim: #c5cbdd; --good: #f2ac3c; --off: #ff9f88; --now: #f2ac3c;
   --card: #efdcb2; --accent: #bd2b21; --kagit: url(img/kagit.png) 0 0 / 200px; --onAccent: #fff6e0; --gold: #f2ac3c; --ink: #17142a;
-  --r-leke: #efdcb2; --r-murekkep: #17142a; --r-sac: #66401f; --r-sacK: #432614; --r-sacIsik: #966330; --r-kas: #3a2114; --r-kirpik: #1d1730; --r-ten: #f5c6a2; --r-golge: #dc8a70; --r-tenIsik: #fcd9bb; --r-dudak: #a31f2a;
+  --r-leke: #efdcb2; --r-murekkep: #17142a; --r-sac: #66401f; --r-sacK: #432614; --r-sacIsik: #966330; --r-kas: #3a2114; --r-kirpik: #1d1730; --r-ten: #f5c6a2; --r-golge: #dc8a70; --r-dudak: #a31f2a;
   --r-kirmizi: #d23a28; --r-kirmiziK: #a0251f; --r-kirmiziC: #7d1a1a; --r-mercan: #ec7350; --r-altin: #f0a733; --r-altinK: #c27a17; --r-lila: #9fbbe2; --r-deniz: #2a9486; --r-krem: #fff4da;
   --r-yun: #2a9486; --r-yunK: #1b6b66; --r-mont: #231f3a; --r-montA: #393260; --r-montC: #7d75ab; --r-cizgiTen: #b9644f; --r-cam: #3f4a80; --r-eldiven: #3a3358; --r-eldivenC: #f0a733;
   --r-gumus: #e3e8f3; --r-gumusK: #a3aecb; --r-gumusKK: #66739c; --r-parlak: #ffffff; --r-cizgi: var(--ink);
@@ -157,7 +157,7 @@ h3 { font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -.02e
 .ghost { flex: 1; min-height: 56px; border-radius: 16px; background: var(--well); font-size: 18px; font-weight: 600; }
 
 .ghost.tek { flex: none; width: 100%; }
-#kFlute { margin: 0 -20px 16px; } #yOnay .main { flex: 1; width: auto; min-height: 56px; font-size: 18px; }
+#kFlute { margin: 10px -20px 26px; } #yOnay .main { flex: 1; width: auto; min-height: 56px; font-size: 18px; }
 
 .link { width: 100%; min-height: 48px; margin-top: 6px; color: var(--dim); }
 #eTeach .main { margin-top: 12px; }
@@ -239,8 +239,7 @@ dialog::backdrop { background: rgb(12 20 50 / .7); }
 .note p { flex: 1; text-align: center; font-size: clamp(56px, 19vw, 84px); font-weight: 750; line-height: 1; letter-spacing: -.04em; white-space: nowrap; }
 .note small { font-size: .5em; color: var(--dim); margin-left: .08em; letter-spacing: 0; }
 .note .staff { flex: 1; width: 50%; height: clamp(100px, 20vh, 170px); margin: 0; }
-/* Kısa ekranda şerit alçalır, bileklerden kırpılır */
-#pFlute { flex: 0 1 auto; min-height: 0; margin: auto -20px; } #pFlute .art { width: 100%; height: min(74.900vw, 385px, 100dvh - 446px); min-height: 200px; } #pFlute, #kFlute { background: #122250; }
+#pFlute { margin: auto -20px; }
 /* Kenarda yarım tuş görünür ki kaydığı anlaşılsın */
 .kayan { --tus: calc(min(100vw, 520px) / 7.5); margin: 0 -20px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 .kayan::-webkit-scrollbar { display: none; }

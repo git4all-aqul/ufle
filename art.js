@@ -1,5 +1,5 @@
 // Uygulamanın küçük resimleri: düz renkli, elle yazılmış SVG. Renkler style.css'teki --r-* değişkenlerinden.
-import { f, l, firca, gk, PARMAK_SIMGE } from './resim.js';
+import { f, l, g, firca, gk, PARMAK_SIMGE, TABLO_DOKU } from './resim.js';
 const svg = (w, h, body, extra = '') => `<svg class="art" viewBox="0 0 ${w} ${h}" ${extra}>${body}</svg>`;
 const daire = (x, y, r, renk) => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--r-${renk})"/>`;
 
@@ -21,6 +21,40 @@ export const TILES = {
 export const METRONOM = svg(90, 100, `${gk('M35 6H55C57 6 58 7 58.500 9L74 92C74 94 73 95 71 95H19C17 95 16 94 16 92L31.500 9C32 7 33 6 35 6Z', 'yun')}${f('M50 6H55C57 6 58 7 58.500 9L74 92C74 94 73 95 71 95H61Z', 'yunK')}
   ${f('M37 14H52L60 70H29Z', 'krem')}${l('M41 24H49M40 34H50M39 44H51M37 54H53', 'gumusK', 1.6)}
   <g class="kol">${l('M45 78L45 3', 'murekkep', 7.8)}${l('M45 78L45 3', 'altin', 4.4)}<g class="agir">${f('M34 13H56L52.500 31H37.500Z', 'altin', 'stroke="var(--r-murekkep)" stroke-width="2"')}</g></g>${f('M24 74H66L68 84H22Z', 'yunK')}${daire(45, 79, 2.6, 'altin')}`);
+
+/** Parmaklar: gerçek flütün perde düzeni, çalanın gözünden, ağız tarafı solda. on: fingering.js'teki basılan perdeler. 390x132
+    Sedefli perdelere parmak basar, basılan altın olur. Düz gümüş kapaklar mekanizmayla kendiliğinden iner kalkar.
+    Üst kenar çalandan uzak yan (Sol♯ kolu orada), alt kenar çalana yakın yan (çubuklar, baş parmak, tril ve ayak kolları).
+    ad: iki çizim aynı sayfada dursun diye beneklerin adı */
+export function fluteChart(on, ad) {
+  const yuvar = (x, y, r, renk, ek = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--r-${renk})" ${ek}/>`;
+  const halka = (x, y, r, renk, w) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="var(--r-${renk})" stroke-width="${w}"/>`;
+  const golge = (d) => `<g transform="translate(1 3)" opacity=".34">${f(d, 'murekkep')}</g>`;
+  // Kapak: çubuktan gelen kol, altındaki gölge, parlak kenar ve ortasındaki sedef
+  const kapak = (id, x, y = 98, r = 12) => {
+    const bas = on.has(id), kol = `${f(`M${x - 3.2} ${y}h6.400L${x + 2} 124h-4z`, 'gumusKK')}${l(`M${x - 0.6} ${y + r}V121`, 'gumusK', 1.3)}`, isik = `M${x - r * 0.62} ${y - r * 0.42}A${r * 0.75} ${r * 0.75} 0 0 1 ${x + r * 0.1} ${y - r * 0.74}`;
+    return `${kol}${yuvar(x + 0.6, y + 2.2, r, 'murekkep', 'opacity=".38"')}${yuvar(x, y, r, bas ? 'altinK' : 'gumusKK')}${yuvar(x, y - 0.7, r - 0.9, bas ? 'altin' : 'gumus')}${
+      id ? `${yuvar(x, y - 0.2, r * 0.6, bas ? 'altinK' : 'gumusK')}${yuvar(x, y + 0.5, r * 0.53, bas ? 'altin' : 'krem')}` : halka(x, y - 0.2, r * 0.56, 'gumusK', 1.1)}${l(isik, bas ? 'krem' : 'parlak', 1.7)}`;
+  };
+  /** Kulakçık: d şekli, isik üstündeki parlak çizgi */
+  const kulak = (id, d, isik) => { const bas = on.has(id); return `${golge(d)}<g transform="translate(0 1.400)">${f(d, bas ? 'altinK' : 'gumusKK')}</g>${f(d, bas ? 'altin' : 'gumus')}${l(isik, bas ? 'krem' : 'parlak', 1.6)}`; };
+  const direk = (x) => `${f(`M${x - 1.8} 112h3.600l.8 11h-5.200z`, 'gumusKK')}${yuvar(x, 123.5, 3.3, 'gumusK')}${yuvar(x - 0.8, 122.6, 1.2, 'parlak')}`;
+  const mil = (a, b) => `${l(`M${a} 123.500H${b}`, 'gumusKK', 3.4)}${l(`M${a} 122.700H${b}`, 'gumus', 1.1)}`;
+  const boru = (a, b, ust, alt) => `${g(`M${a} ${ust}H${b}V${alt}H${a}Z`, 'gumus')}${f(`M${a} ${ust}H${b}V${ust + 1.600}H${a}ZM${a} ${alt - 3}H${b}V${alt}H${a}Z`, 'gumusKK')}${f(`M${a} ${ust + 5}H${b}V${ust + 9}H${a}Z`, 'parlak')}${g(`M${a} ${alt - 10}H${b}V${alt - 3}H${a}Z`, 'gumusK')}`;
+  const bilezik = (x, w = 8) => `${g(`M${x} 78H${x + w}V120H${x}Z`, 'gumus')}${f(`M${x} 111H${x + w}V120H${x}Z`, 'gumusKK')}${f(`M${x + 1.500} 78h1.800v42h-1.800zM${x + w - 2.600} 78h1.200v42h-1.200z`, 'gumusK')}${f(`M${x} 84H${x + w}V88H${x}Z`, 'parlak')}`;
+  return svg(390, 132, `${TABLO_DOKU}<g transform="translate(0 -44)">
+    ${golge('M-6 86H392V124H-6Z')}${boru(-6, 300, 82, 116)}${boru(302, 386, 84, 114)}${bilezik(296)}${bilezik(384, 7)}
+    ${mil(6, 294)}${mil(310, 384)}${[36, 109, 212, 292, 312, 382].map(direk).join('')}
+    ${f('M81 122h4v10h-4zM100 122h4.500v10h-4.500zM317 122h4v10h-4zM343.500 122h4v9h-4zM369.500 122h4v9h-4z', 'gumusKK')}
+    ${kulak('', 'M83 130C90 129 93 134 91.500 141C90 148 80 148 78 141C76.500 135 78 131 83 130Z', 'M81 139Q80.500 134 84 132.500')}
+    ${kulak('T', 'M102 128C108 128 111 134 113.500 142C116 153 111 160 103.500 160C96 160 92 153 94.500 142C96 134 98 128 102 128Z', 'M98.500 147Q98.500 138 102 132')}
+    ${kapak('', 11, 112, 7)}${kapak('', 27, 112, 7)}${kapak('', 50, 98, 8.5)}${kapak('L1', 72, 98, 10.4)}${kapak('', 97)}${kapak('L2', 123)}${kapak('L3', 149, 93)}${kapak('', 175, 93)}${kapak('', 201)}${kapak('R1', 227)}${kapak('R2', 256)}${kapak('R3', 284)}
+    ${f('M163.500 72h6l2 11h-8z', 'gumusKK')}${kulak('G#', 'M163 77C158 70 159.500 57 168.500 54.500C179 52 193 56 192 63.500C191 70 177 69 172.500 77Q168 81 163 77Z', 'M164.500 66Q165.500 58.500 172 58Q179 57.500 185 60')}
+    ${kulak('D', 'M238.800 126L237.600 110C237 101.500 246 101.500 245.400 110L244.200 126Z', 'M240.300 118V109.500')}${kulak('D#', 'M267.300 126L266.100 110C265.500 101.500 274.500 101.500 273.900 110L272.700 126Z', 'M268.800 118V109.500')}
+    ${kapak('', 322, 93)}${kapak('', 348, 100)}${kapak('', 373, 100, 11)}
+    ${kulak('Eb', 'M318.500 128C327 127 332 132 332 139C332 148 326.500 153 319 153C311 153 306 147 306 140C306 133 311 129 318.500 128Z', 'M310.500 141Q310.500 133.500 317.500 132.500')}${kulak('C#', 'M340 129H352C356 129 358 131 358 135V146C358 150 356 152 352 152H340C336 152 334 150 334 146V135C334 131 336 129 340 129Z', 'M338 143V136Q338 133 341 133H346')}${kulak('C', 'M366 129H378C382 129 384 131 384 135V146C384 150 382 152 378 152H366C362 152 360 150 360 146V135C360 131 362 129 366 129Z', 'M364 143V136Q364 133 367 133H372')}</g>`.replaceAll('#gren', '#tablo').replaceAll('tablo', ad));
+}
+
 const kusak = (r, renk) => l(`M${50 - r} 72A${r} ${r} 0 0 1 ${50 + r} 72`, renk, 8.4, 'style="stroke-linecap:butt"');
 /** Ezgilerin plak kapakları, 100x100; anahtar tunes.js'teki id. Valse: yağmur, gökkuşağı, piyano */
 export const COVERS = {
